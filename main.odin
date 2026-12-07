@@ -1,372 +1,190 @@
+// Retarget sandbox: plays every clip in anims/ on glb/player.glb.
+//
+//   odin run tools/fbx2anim -- fbx anims    (once, and whenever fbx/ changes)
+//   odin run .
+//
+// LEFT / RIGHT  previous / next clip        SPACE  pause
+// UP / DOWN     playback speed              M      root motion: travel / in place
+// L             loop / play once            B      mesh, mesh + bones, bones
+// mouse drag    orbit                       wheel  zoom
 package main
 
-import rl "vendor:raylib"
 import "core:fmt"
-import "core:mem"
+import "core:math"
+import "core:math/linalg"
+import rl "vendor:raylib"
+import rlgl "vendor:raylib/rlgl"
 
-// Constants
-WINDOW_WIDTH :: 1920
-WINDOW_HEIGHT :: 1080
-FPS :: 60
-TITLE :: "Steering Behaviour"
-PLAYER_MODEL_PATH :: "assets/player.glb"
+import "anim"
 
-// State Type Enum
-StateType :: enum {
-    Pause,
-    Idle,
-    Run,
+MODEL_PATH :: "glb/player.glb"
+ANIM_DIR :: "anims"
+MODEL_UNITS_PER_METRE :: 100 // player.glb is in centimetres
+TRAVEL_RESET_METRES :: 8      // with root motion on, start over once this far out
+
+Entry :: struct {
+	name:  string,
+	rt:    anim.Retarget,
+	speed: f32, // travel speed in m/s, on this character
 }
 
-// Player Animation Type Enum
-PlayerAnimationType :: enum {
-    Idle,
-    Run,
-    Pause,
-}
-
-// Camera Singleton
-Camera :: struct {
-    is_init: bool,
-    camera: rl.Camera3D,
-}
-
-camera_instance: ^Camera
-
-init_camera :: proc() -> ^Camera {
-    if camera_instance == nil {
-        camera_instance = new(Camera)
-        camera_instance.is_init = false
-    }
-    return camera_instance
-}
-
-camera_init :: proc(cam: ^Camera, position: rl.Vector3) {
-    cam.camera = rl.Camera3D{
-        position = position,
-        target = {0, 0, 0},
-        up = {0, 1, 0},
-        fovy = 45.0,
-        projection = .PERSPECTIVE,
-    }
-    cam.is_init = true
-}
-
-camera_look_at :: proc(cam: ^Camera, target: rl.Vector3) {
-    cam.camera.target = target
-}
-
-// State Machine for Game
-GameStateMachine :: struct {
-    current_state: ^GameState,
-}
-
-// State Machine for Player
-PlayerStateMachine :: struct {
-    current_state: ^PlayerState,
-}
-
-game_state_machine_change_state :: proc(sm: ^GameStateMachine, new_state: ^GameState) {
-    if sm.current_state != nil && sm.current_state.type != new_state.type {
-        sm.current_state.procs.on_exit(sm.current_state)
-    }
-    sm.current_state = new_state
-    sm.current_state.procs.on_enter(sm.current_state)
-}
-
-player_state_machine_change_state :: proc(sm: ^PlayerStateMachine, new_state: ^PlayerState) {
-    if sm.current_state != nil && sm.current_state.type != new_state.type {
-        sm.current_state.procs.on_exit(sm.current_state)
-    }
-    sm.current_state = new_state
-    sm.current_state.procs.on_enter(sm.current_state)
-}
-
-// Player
-Player :: struct {
-    is_init: bool,
-    position: rl.Vector3,
-    model: rl.Model,
-    model_animations: []rl.ModelAnimation,
-    current_animation: rl.ModelAnimation,
-    current_anim_frame: u32,
-    total_animations: i32,
-    state_machine: ^PlayerStateMachine,
-}
-
-player_init :: proc(p: ^Player, position: rl.Vector3) {
-    p.position = position
-    p.model = rl.LoadModel(PLAYER_MODEL_PATH)
-    p.model.transform = rl.MatrixRotateXYZ({rl.DEG2RAD * 90, 0, 0})
-    p.is_init = true
-
-    anim_count: i32
-    anim_ptr := rl.LoadModelAnimations(PLAYER_MODEL_PATH, &anim_count)
-    p.model_animations = mem.slice_ptr(anim_ptr, int(anim_count))
-    p.total_animations = anim_count
-    p.current_anim_frame = 0
-
-    p.state_machine = new(PlayerStateMachine)
-    p.state_machine.current_state = player_state_pause_new(p)
-}
-
-player_render :: proc(p: ^Player) {
-    if p.state_machine.current_state != nil {
-        p.state_machine.current_state.procs.render(p.state_machine.current_state)
-    }
-}
-
-player_update :: proc(p: ^Player, delta_time: f32) {
-    if p.state_machine.current_state != nil {
-        p.state_machine.current_state.procs.on_execute(p.state_machine.current_state, delta_time)
-    }
-}
-
-player_set_animation :: proc(p: ^Player, anim_type: PlayerAnimationType) {
-    p.current_animation = p.model_animations[cast(i32)anim_type]
-    p.current_anim_frame = 0
-}
-
-player_update_animation :: proc(p: ^Player) {
-    p.current_anim_frame = (p.current_anim_frame + 1) % cast(u32)p.current_animation.frameCount
-    rl.UpdateModelAnimation(p.model, p.current_animation, cast(i32)p.current_anim_frame)
-}
-
-player_draw_model :: proc(p: ^Player) {
-    rl.DrawModel(p.model, p.position, 0.01, rl.WHITE)
-}
-
-// Game State Interface
-GameStateProcs :: struct {
-    on_enter: proc(state: ^GameState),
-    on_execute: proc(state: ^GameState, delta_time: f32),
-    on_exit: proc(state: ^GameState),
-    render: proc(state: ^GameState),
-}
-
-GameState :: struct {
-    type: StateType,
-    procs: GameStateProcs,
-    scene: ^Scene,
-    player: ^Player,
-    camera: ^Camera,
-    render_text: cstring,
-}
-
-// Player State Interface
-PlayerStateProcs :: struct {
-    on_enter: proc(state: ^PlayerState),
-    on_execute: proc(state: ^PlayerState, delta_time: f32),
-    on_exit: proc(state: ^PlayerState),
-    render: proc(state: ^PlayerState),
-}
-
-PlayerState :: struct {
-    type: StateType,
-    procs: PlayerStateProcs,
-    player: ^Player,
-}
-
-// Scene
-Scene :: struct {
-    is_init: bool,
-    player: ^Player,
-    state_machine: ^GameStateMachine,
-}
-
-scene_init :: proc(s: ^Scene) {
-    rl.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, TITLE)
-    rl.SetTargetFPS(FPS)
-
-    cam := init_camera()
-    camera_init(cam, {0, 3, 0})
-
-    s.player = new(Player)
-    player_init(s.player, {0, 0, -6})
-    camera_look_at(cam, s.player.position)
-
-    s.state_machine = new(GameStateMachine)
-    s.state_machine.current_state = game_state_pause_new(s)
-    s.is_init = true
-}
-
-scene_start :: proc(s: ^Scene) {
-    if !s.is_init {
-        fmt.eprintln("[X] Scene is not initialized")
-        return
-    }
-
-    for !rl.WindowShouldClose() {
-        s.state_machine.current_state.procs.on_execute(s.state_machine.current_state, rl.GetFrameTime())
-        rl.BeginDrawing()
-        rl.ClearBackground(rl.BLACK)
-        s.state_machine.current_state.procs.render(s.state_machine.current_state)
-        rl.EndDrawing()
-    }
-    rl.CloseWindow()
-}
-
-// Game State Implementations
-game_state_render :: proc(state: ^GameState) {
-    rl.BeginMode3D(state.camera.camera)
-    player_render(state.player) // Fixed: Call player_render procedure
-    rl.DrawGrid(30, 2.0)
-    rl.EndMode3D()
-    rl.DrawText(state.render_text, 10, 20, 20, rl.RED)
-}
-
-game_state_pause_new :: proc(scene: ^Scene) -> ^GameState {
-    state := new(GameState)
-    state.type = .Pause
-    state.scene = scene
-    state.player = scene.player
-    state.camera = init_camera()
-    state.render_text = "Pause State"
-    state.procs = GameStateProcs{
-        on_enter = proc(s: ^GameState) {
-            player_state_machine_change_state(s.player.state_machine, player_state_pause_new(s.player))
-        },
-        on_execute = proc(s: ^GameState, delta_time: f32) {
-            player_update(s.player, delta_time) // Fixed: Call player_update procedure
-            if rl.IsKeyPressed(.ENTER) {
-                game_state_machine_change_state(s.scene.state_machine, game_state_idle_new(s.scene))
-            }
-        },
-        on_exit = proc(s: ^GameState) {},
-        render = game_state_render,
-    }
-    return state
-}
-
-game_state_idle_new :: proc(scene: ^Scene) -> ^GameState {
-    state := new(GameState)
-    state.type = .Idle
-    state.scene = scene
-    state.player = scene.player
-    state.camera = init_camera()
-    state.render_text = "Idle State"
-    state.procs = GameStateProcs{
-        on_enter = proc(s: ^GameState) {
-            player_state_machine_change_state(s.player.state_machine, player_state_idle_new(s.player))
-        },
-        on_execute = proc(s: ^GameState, delta_time: f32) {
-            player_update(s.player, delta_time) // Fixed: Call player_update procedure
-            if rl.IsKeyPressed(.ENTER) {
-                game_state_machine_change_state(s.scene.state_machine, game_state_run_new(s.scene))
-            }
-        },
-        on_exit = proc(s: ^GameState) {},
-        render = game_state_render,
-    }
-    return state
-}
-
-game_state_run_new :: proc(scene: ^Scene) -> ^GameState {
-    state := new(GameState)
-    state.type = .Run
-    state.scene = scene
-    state.player = scene.player
-    state.camera = init_camera()
-    state.render_text = "Run State"
-    state.procs = GameStateProcs{
-        on_enter = proc(s: ^GameState) {
-            player_state_machine_change_state(s.player.state_machine, player_state_run_new(s.player))
-        },
-        on_execute = proc(s: ^GameState, delta_time: f32) {
-            player_update(s.player, delta_time) // Fixed: Call player_update procedure
-            if rl.IsKeyPressed(.ENTER) {
-                game_state_machine_change_state(s.scene.state_machine, game_state_pause_new(s.scene))
-            }
-        },
-        on_exit = proc(s: ^GameState) {},
-        render = game_state_render,
-    }
-    return state
-}
-
-// Player State Implementations
-player_state_pause_new :: proc(player: ^Player) -> ^PlayerState {
-    state := new(PlayerState)
-    state.type = .Pause
-    state.player = player
-    state.procs = PlayerStateProcs{
-        on_enter = proc(s: ^PlayerState) {
-            player_set_animation(s.player, .Pause)
-        },
-        on_execute = proc(s: ^PlayerState, delta_time: f32) {
-            player_update_animation(s.player)
-        },
-        on_exit = proc(s: ^PlayerState) {},
-        render = proc(s: ^PlayerState) {
-            player_draw_model(s.player)
-        },
-    }
-    return state
-}
-
-player_state_idle_new :: proc(player: ^Player) -> ^PlayerState {
-    state := new(PlayerState)
-    state.type = .Idle
-    state.player = player
-    state.procs = PlayerStateProcs{
-        on_enter = proc(s: ^PlayerState) {
-            player_set_animation(s.player, .Idle)
-        },
-        on_execute = proc(s: ^PlayerState, delta_time: f32) {
-            player_update_animation(s.player)
-        },
-        on_exit = proc(s: ^PlayerState) {},
-        render = proc(s: ^PlayerState) {
-            player_draw_model(s.player)
-        },
-    }
-    return state
-}
-
-player_state_run_new :: proc(player: ^Player) -> ^PlayerState {
-    state := new(PlayerState)
-    state.type = .Run
-    state.player = player
-    state.procs = PlayerStateProcs{
-        on_enter = proc(s: ^PlayerState) {
-            player_set_animation(s.player, .Run)
-        },
-        on_execute = proc(s: ^PlayerState, delta_time: f32) {
-            player_update_animation(s.player)
-        },
-        on_exit = proc(s: ^PlayerState) {},
-        render = proc(s: ^PlayerState) {
-            player_draw_model(s.player)
-        },
-    }
-    return state
+View :: enum {
+	Mesh,
+	Mesh_And_Bones,
+	Bones,
 }
 
 main :: proc() {
-    scene: Scene
-    scene_init(&scene)
-    scene_start(&scene)
-    // Cleanup
-    if scene.player != nil {
-        rl.UnloadModel(scene.player.model)
-        for anim in scene.player.model_animations {
-            rl.UnloadModelAnimation(anim)
-        }
-        if scene.player.state_machine != nil {
-            if scene.player.state_machine.current_state != nil {
-                free(scene.player.state_machine.current_state)
-            }
-            free(scene.player.state_machine)
-        }
-        free(scene.player)
-    }
-    if scene.state_machine != nil {
-        if scene.state_machine.current_state != nil {
-            free(scene.state_machine.current_state)
-        }
-        free(scene.state_machine)
-    }
-    if camera_instance != nil {
-        free(camera_instance)
-    }
+	rl.SetConfigFlags({.MSAA_4X_HINT, .WINDOW_RESIZABLE})
+	rl.InitWindow(1280, 800, "animator: retarget sandbox")
+	defer rl.CloseWindow()
+	rl.SetTargetFPS(60)
+
+	model := rl.LoadModel(MODEL_PATH)
+	defer rl.UnloadModel(model)
+	if model.skeleton.boneCount == 0 {
+		fmt.eprintfln("%s has no skeleton", MODEL_PATH)
+		return
+	}
+	scale: f32 = 1.0 / MODEL_UNITS_PER_METRE
+
+	clips := anim.clip_load_folder(ANIM_DIR)
+	defer {
+		for &c in clips do anim.clip_destroy(&c)
+		delete(clips)
+	}
+	entries := make([dynamic]Entry)
+	defer {
+		for &e in entries do anim.retarget_destroy(&e.rt)
+		delete(entries)
+	}
+	for c in clips {
+		if rt, ok := anim.retarget(model, c); ok {
+			travel := rt.root_motion[len(rt.root_motion) - 1] * scale
+			append(&entries, Entry{name = c.name, rt = rt, speed = linalg.length(travel) / rt.duration})
+		}
+	}
+	if len(entries) == 0 {
+		fmt.eprintfln("no clips in %s/ - run: odin run tools/fbx2anim -- fbx %s", ANIM_DIR, ANIM_DIR)
+		return
+	}
+	if entries[0].rt.missing > 0 {
+		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", entries[0].rt.missing)
+	}
+
+	current := 0
+	for e, i in entries {
+		if e.name == "idle" do current = i
+	}
+	time: f32 = 0
+	playback: f32 = 1
+	paused, travel, loop := false, true, true
+	view := View.Mesh
+
+	yaw: f32 = 0.6
+	distance: f32 = 4.5
+	camera := rl.Camera3D{up = {0, 1, 0}, fovy = 45, projection = .PERSPECTIVE}
+
+	for !rl.WindowShouldClose() {
+		defer free_all(context.temp_allocator)
+
+		// Input
+		if rl.IsKeyPressed(.RIGHT) do current, time = (current + 1) % len(entries), 0
+		if rl.IsKeyPressed(.LEFT) do current, time = (current + len(entries) - 1) % len(entries), 0
+		if rl.IsKeyPressed(.UP) do playback = min(playback * 1.25, 4)
+		if rl.IsKeyPressed(.DOWN) do playback = max(playback / 1.25, 0.05)
+		if rl.IsKeyPressed(.SPACE) do paused = !paused
+		if rl.IsKeyPressed(.M) do travel, time = !travel, 0
+		if rl.IsKeyPressed(.L) do loop, time = !loop, 0
+		if rl.IsKeyPressed(.B) {
+			switch view {
+			case .Mesh:           view = .Mesh_And_Bones
+			case .Mesh_And_Bones: view = .Bones
+			case .Bones:          view = .Mesh
+			}
+		}
+		if rl.IsMouseButtonDown(.LEFT) do yaw -= rl.GetMouseDelta().x * 0.01
+		distance = clamp(distance - rl.GetMouseWheelMove() * 0.4, 1.5, 15)
+
+		e := &entries[current]
+		if !paused do time += rl.GetFrameTime() * playback
+
+		// Pose
+		frame := anim.frame_at(e.rt, time, loop)
+		rl.UpdateModelAnimation(model, e.rt.animation, frame)
+
+		// The retarget knows how the model's axes relate to clip space (Y-up, facing +Z),
+		// so standing the model up is just the inverse of that correction.
+		to_world := 1 / e.rt.correction
+		model.transform = rl.QuaternionToMatrix(to_world)
+
+		position: [3]f32
+		if travel {
+			position = linalg.mul(to_world, anim.root_motion_at(e.rt, time, loop)) * scale
+			if linalg.length(position) > TRAVEL_RESET_METRES {
+				time = 0
+				position = {}
+			}
+		}
+
+		camera.target = position + [3]f32{0, 1, 0}
+		camera.position = camera.target + [3]f32{math.sin(yaw) * distance, 0.6, math.cos(yaw) * distance}
+
+		// Draw
+		rl.BeginDrawing()
+		rl.ClearBackground({30, 32, 38, 255})
+		rl.BeginMode3D(camera)
+		rl.DrawGrid(20, 1)
+		if view != .Bones {
+			rl.DrawModel(model, position, scale, rl.WHITE)
+		}
+		if view != .Mesh {
+			rlgl.DrawRenderBatchActive()
+			rlgl.DisableDepthTest()
+			draw_bones(model, to_world, position, scale)
+			rlgl.DrawRenderBatchActive()
+			rlgl.EnableDepthTest()
+		}
+		rl.EndMode3D()
+		draw_hud(entries[:], current, frame, playback, paused, travel, loop, view)
+		rl.EndDrawing()
+	}
+}
+
+draw_bones :: proc(model: rl.Model, to_world: quaternion128, position: [3]f32, scale: f32) {
+	world :: proc(p: [3]f32, to_world: quaternion128, position: [3]f32, scale: f32) -> [3]f32 {
+		return position + linalg.mul(to_world, p) * scale
+	}
+	for i in 0 ..< int(model.skeleton.boneCount) {
+		p := world(model.currentPose[i].translation, to_world, position, scale)
+		rl.DrawSphere(p, 0.012, rl.GOLD)
+		if parent := int(model.skeleton.bones[i].parent); parent >= 0 {
+			rl.DrawLine3D(world(model.currentPose[parent].translation, to_world, position, scale), p, rl.ORANGE)
+		}
+	}
+}
+
+draw_hud :: proc(entries: []Entry, current: int, frame, playback: f32, paused, travel, loop: bool, view: View) {
+	x: i32 = 16
+	y: i32 = 16
+	for e, i in entries {
+		color := rl.RAYWHITE if i == current else rl.Fade(rl.LIGHTGRAY, 0.55)
+		label := fmt.ctprintf("%s %s", ">" if i == current else " ", e.name)
+		rl.DrawText(label, x, y, 18, color)
+		y += 20
+	}
+
+	e := entries[current]
+	lines := [?]cstring {
+		fmt.ctprintf("%s   frame %.1f / %d   %.2f s", e.name, frame, e.rt.animation.keyframeCount - 1, e.rt.duration),
+		fmt.ctprintf("travel %.2f m/s on this character (clip x%.2f size)   bones not in clip: %d", e.speed, e.rt.scale / MODEL_UNITS_PER_METRE, e.rt.missing),
+		fmt.ctprintf("speed x%.2f%s   root motion: %s   %s   view: %v", playback, "  [paused]" if paused else "", "travel" if travel else "in place", "loop" if loop else "once", view),
+		"LEFT/RIGHT clip   SPACE pause   UP/DOWN speed   M root motion   L loop   B bones   drag orbit   wheel zoom",
+	}
+	ly := rl.GetScreenHeight() - i32(len(lines)) * 24 - 12
+	for l in lines {
+		rl.DrawText(l, x, ly, 18, rl.RAYWHITE)
+		ly += 24
+	}
+	rl.DrawFPS(rl.GetScreenWidth() - 90, 12)
 }
