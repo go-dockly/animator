@@ -16,8 +16,8 @@ assets/fbx/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.reta
 ## Run
 
 ```sh
-odin run tools/fbx2anim -- assets/fbx assets/anims   # convert every clip in fbx/ (re-run when you add clips)
-odin run .                             # sandbox: all clips on glb/player.glb
+odin run tools/fbx2anim -- assets/fbx assets/anims   # convert every clip in assets/fbx/ (re-run when you add clips)
+odin run .                                           # sandbox: all clips on assets/glb/player.glb
 ```
 
 The sandbox has three microui panels (the adapter comes from
@@ -52,7 +52,7 @@ odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=N
 ```odin
 import "anim"
 
-clips := anim.clip_load_folder("anims")               // once
+clips := anim.clip_load_folder("assets/anims")        // once
 rt, ok := anim.retarget(soldier_model, clips[i])     // once per (character, clip)
 
 // every frame
@@ -124,8 +124,8 @@ Typos fail the whole file with a message naming each one (unknown clip, state,
 flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.
 
 ```odin
-clips := anim.clip_load_folder("anims")
-chains, ok := anim.chain_load("chains.json", clips[:])   // before retargeting
+clips := anim.clip_load_folder("assets/anims")
+chains, ok := anim.chain_load("assets/chains.json", clips[:])   // before retargeting
 rts := ...                                               // anim.retarget per clip, same order
 
 p: anim.Chain_Player
@@ -174,7 +174,7 @@ On `player.glb`:
 | `run.odin` | sandbox chain runs: per-frame snapshots, seams, holds, fitted ladder |
 | `ui.odin`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
-| `deps/` | ufbx C source, to rebuild the library |
+| `assets/deps/` | ufbx C source, to rebuild the library |
 
 ## Adding characters and clips
 
@@ -189,11 +189,11 @@ On `player.glb`:
 
 ```sh
 # macOS (prebuilt in ufbx/)
-clang -c deps/ufbx.c -o deps/ufbx.o -O3 && clang -dynamiclib -o ufbx/ufbx.dylib deps/ufbx.o && rm deps/ufbx.o
+clang -c assets/deps/ufbx.c -o assets/deps/ufbx.o -O3 && clang -dynamiclib -o ufbx/ufbx.dylib assets/deps/ufbx.o && rm assets/deps/ufbx.o
 # Linux
-clang -c deps/ufbx.c -o deps/ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a deps/ufbx.o && rm deps/ufbx.o
+clang -c assets/deps/ufbx.c -o assets/deps/ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a assets/deps/ufbx.o && rm assets/deps/ufbx.o
 # Windows
-clang -c deps/ufbx.c -o deps/ufbx.obj -target x86_64-pc-windows-msvc -O3 && lib /OUT:ufbx/ufbx.lib deps/ufbx.obj
+clang -c assets/deps/ufbx.c -o assets/deps/ufbx.obj -target x86_64-pc-windows-msvc -O3 && lib /OUT:ufbx/ufbx.lib assets/deps/ufbx.obj
 ```
 
 The previous README linked this tutorial series on state machines and animation in raylib:

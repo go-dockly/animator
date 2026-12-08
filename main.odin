@@ -116,7 +116,7 @@ main :: proc() {
 		delete(clips)
 	}
 	if len(clips) == 0 {
-		fmt.eprintfln("no clips in %s/ - run: odin run tools/fbx2anim -- fbx %s", ANIM_DIR, ANIM_DIR)
+		fmt.eprintfln("no clips in %s/ - run: odin run tools/fbx2anim -- assets/fbx %s", ANIM_DIR, ANIM_DIR)
 		return
 	}
 	s.clips = clips[:]
