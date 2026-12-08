@@ -1,0 +1,487 @@
+package main
+
+// The sandbox's panels.
+//
+//   Library (left)     chains, then every clip grouped by name prefix, with a filter
+//   Inspector (right)  the selection: clip facts or the chain's states, how the run
+//                      fires its flags, its seams (pop, gap, alignment) and, for
+//                      ladder chains, every hand and foot hold measured against the
+//                      fitted ladder; then playback and view settings
+//   Timeline (bottom)  play / pause, step, previous / next seam, and a bar to scrub:
+//                      a chain's states as segments, crossfades shaded, seams ticked
+//                      green / orange / red by how much the hips pop
+
+import "core:fmt"
+import "core:math"
+import "core:slice"
+import "core:strings"
+
+import mu "vendor:microui"
+import rl "vendor:raylib"
+
+import "anim"
+import "gui"
+
+UI_LEFT_W     :: 300
+UI_RIGHT_W    :: 400
+UI_TIMELINE_H :: 112
+UI_MARGIN     :: 10
+UI_KEY_W      :: 120
+
+COL_OK    :: mu.Color{150, 205, 150, 255}
+COL_WARN  :: mu.Color{235, 175, 95, 255}
+COL_BAD   :: mu.Color{235, 110, 95, 255}
+COL_DIM   :: mu.Color{150, 154, 165, 255}
+COL_VALUE :: mu.Color{230, 214, 160, 255}
+COL_SEL   :: mu.Color{70, 92, 140, 255}
+
+POP_OK   :: 0.02 // metres per step²: below this a seam reads as smooth
+POP_BAD  :: 0.05
+HOLD_OK  :: 0.03 // metres off a rung or the ladder's plane
+HOLD_BAD :: 0.08
+
+STATE_COLORS := [?]mu.Color {
+	{70, 104, 150, 255},
+	{86, 128, 96, 255},
+	{140, 104, 70, 255},
+	{116, 86, 140, 255},
+	{136, 76, 88, 255},
+	{70, 128, 132, 255},
+}
+
+Clip_Group :: struct {
+	name:    string,
+	members: []int,
+}
+
+// Clips grouped by the part of the name before the first '_' ("climb", "death",
+// "walk"); groups of one go to "other".
+group_clips :: proc(clips: []anim.Clip) -> []Clip_Group {
+	prefix :: proc(n: string) -> string {
+		if k := strings.index_any(n, "_ "); k > 0 do return n[:k]
+		return n
+	}
+	names := make(map[string][dynamic]int, context.temp_allocator)
+	for c, i in clips {
+		p := prefix(c.name)
+		if p not_in names do names[p] = make([dynamic]int, context.temp_allocator)
+		append(&names[p], i)
+	}
+	groups := make([dynamic]Clip_Group)
+	other := make([dynamic]int)
+	keys := make([dynamic]string, context.temp_allocator)
+	for k in names do append(&keys, k)
+	slice.sort(keys[:])
+	for k in keys {
+		m := names[k]
+		if len(m) == 1 {
+			append(&other, m[0])
+			continue
+		}
+		append(&groups, Clip_Group{strings.clone(k), slice.clone(m[:])})
+	}
+	if len(other) > 0 do append(&groups, Clip_Group{"other", other[:]})
+	return groups[:]
+}
+
+panels :: proc(ui: ^gui.Ui, s: ^Sandbox) {
+	if !ui.visible do return
+	ctx := ui.ctx
+	w, h := rl.GetScreenWidth(), rl.GetScreenHeight()
+	body_h := h - UI_TIMELINE_H - 3 * UI_MARGIN
+	opts := mu.Options{.NO_CLOSE, .NO_RESIZE}
+
+	place(ctx, "Library", {UI_MARGIN, UI_MARGIN, UI_LEFT_W, body_h})
+	if mu.begin_window(ctx, "Library", {UI_MARGIN, UI_MARGIN, UI_LEFT_W, body_h}, opts) {
+		panel_library(ctx, s)
+		mu.end_window(ctx)
+	}
+	right := mu.Rect{w - UI_RIGHT_W - UI_MARGIN, UI_MARGIN, UI_RIGHT_W, body_h}
+	place(ctx, "Inspector", right)
+	if mu.begin_window(ctx, "Inspector", right, opts) {
+		if s.mode == .Chain do panel_chain(ctx, s)
+		else do panel_clip(ctx, s)
+		panel_playback(ctx, s)
+		panel_view(ctx, s)
+		panel_keys(ctx)
+		mu.end_window(ctx)
+	}
+	bottom := mu.Rect{UI_MARGIN, h - UI_TIMELINE_H - UI_MARGIN, w - 2 * UI_MARGIN, UI_TIMELINE_H}
+	place(ctx, "Timeline", bottom)
+	if mu.begin_window(ctx, "Timeline", bottom, opts | {.NO_SCROLL}) {
+		panel_timeline(ctx, s)
+		mu.end_window(ctx)
+	}
+}
+
+// Keep a window where the layout wants it when the app window is resized.
+@(private = "file")
+place :: proc(ctx: ^mu.Context, title: string, r: mu.Rect) {
+	if cnt := mu.get_container(ctx, title); cnt != nil && cnt.rect.w != 0 do cnt.rect = r
+}
+
+// ---------------------------------------------------------------------------
+// Library
+// ---------------------------------------------------------------------------
+
+@(private = "file")
+panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if s.chains != nil && .ACTIVE in mu.header(ctx, fmt.tprintf("Chains (%d)", len(s.chains.chains)), {.EXPANDED}) {
+		mu.layout_row(ctx, {-1})
+		for c, i in s.chains.chains {
+			if select_button(ctx, c.name, s.mode == .Chain && s.chain == i) do select_chain(s, i)
+		}
+	}
+	if .ACTIVE not_in mu.header(ctx, fmt.tprintf("Clips (%d)", len(s.clips)), {.EXPANDED}) do return
+	mu.layout_row(ctx, {52, -1})
+	mu.label(ctx, "filter")
+	mu.textbox(ctx, s.filter[:], &s.filter_len)
+	s.typing = ctx.focus_id != 0 && ctx.focus_id == ctx.last_id
+	filter := strings.to_lower(string(s.filter[:s.filter_len]), context.temp_allocator)
+
+	mu.layout_row(ctx, {-1})
+	if filter != "" {
+		for c, i in s.clips {
+			if !strings.contains(c.name, filter) do continue
+			if select_button(ctx, c.name, s.mode == .Clip && s.clip == i) do select_clip(s, i)
+		}
+		return
+	}
+	for g in s.groups {
+		has_sel := false
+		for m in g.members do if s.mode == .Clip && m == s.clip do has_sel = true
+		mu.push_id(ctx, g.name)
+		if .ACTIVE in mu.begin_treenode(ctx, fmt.tprintf("%s (%d)", g.name, len(g.members)), {.EXPANDED} if has_sel else {}) {
+			mu.layout_row(ctx, {-1})
+			for m in g.members {
+				if select_button(ctx, s.clips[m].name, s.mode == .Clip && s.clip == m) do select_clip(s, m)
+			}
+			mu.end_treenode(ctx)
+		}
+		mu.pop_id(ctx)
+	}
+}
+
+@(private = "file")
+select_button :: proc(ctx: ^mu.Context, label: string, selected: bool) -> bool {
+	old := ctx.style.colors[.BUTTON]
+	ctx.style.colors[.BUTTON] = COL_SEL if selected else {0, 0, 0, 0}
+	defer ctx.style.colors[.BUTTON] = old
+	return .SUBMIT in mu.button(ctx, label, .NONE, {})
+}
+
+// ---------------------------------------------------------------------------
+// Inspector
+// ---------------------------------------------------------------------------
+
+@(private = "file")
+panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if .ACTIVE not_in mu.header(ctx, "Clip", {.EXPANDED}) do return
+	c := s.clips[s.clip]
+	rt := s.rts[s.clip]
+	travel := to_world(rt, rt.root_motion[len(rt.root_motion) - 1], s.scale)
+	value_row(ctx, "name", c.name)
+	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s", c.frame_count, c.fps, rt.duration))
+	value_row(ctx, "travel / cycle", fmt.tprintf("x %.2f  y %.2f  z %.2f m", travel.x, travel.y, travel.z))
+	value_row(ctx, "speed", fmt.tprintf("%.2f m/s", math.sqrt(travel.x * travel.x + travel.z * travel.z) / rt.duration))
+	value_row(ctx, "vertical root", "yes (chains.json)" if travel.y != 0 else "no")
+	value_row(ctx, "bones not in clip", fmt.tprintf("%d", rt.missing))
+	used := strings.builder_make(context.temp_allocator)
+	if s.chains != nil {
+		for ch in s.chains.chains do for st in ch.states do if st.clip == s.clip {
+			fmt.sbprintf(&used, "%s%s.%s", ", " if strings.builder_len(used) > 0 else "", ch.name, st.name)
+		}
+	}
+	value_row(ctx, "in chains", strings.to_string(used) if strings.builder_len(used) > 0 else "-")
+}
+
+@(private = "file")
+panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	set := s.chains
+	c := &set.chains[s.chain]
+	r := &s.run
+	cur := run_current(s)
+
+	if .ACTIVE in mu.header(ctx, "Chain", {.EXPANDED}) {
+		value_row(ctx, "name", c.name)
+		value_row(ctx, "run", fmt.tprintf("%.2f s, %d states%s", run_duration(r), len(r.segments), "  (cut at 60 s)" if r.cut else ""))
+		for st, i in c.states {
+			label := fmt.tprintf("%s%s", st.name, " (start)" if i == c.start else "")
+			mu.layout_row(ctx, {UI_KEY_W, -1})
+			coloured(ctx, label, COL_VALUE if cur != nil && cur.chain == s.chain && cur.state == i else COL_DIM)
+			mu.label(ctx, fmt.tprintf("%s%s%s", s.clips[st.clip].name, ", loop" if st.loop else "", fmt.tprintf(", x%.2f", st.speed) if st.speed != 1 else ""))
+		}
+	}
+
+	// How the run leaves each state that waits for a flag.
+	if .ACTIVE in mu.header(ctx, "Run", {.EXPANDED}) {
+		any := false
+		for &st, i in c.states {
+			exits := state_exits(&st)
+			if len(exits) == 0 do continue
+			any = true
+			mu.push_id(ctx, st.name)
+			if st.loop {
+				mu.layout_row(ctx, {UI_KEY_W, -1})
+				coloured(ctx, fmt.tprintf("%s cycles", st.name), COL_DIM)
+				v := f32(s.opts.cycles[i])
+				if .CHANGE in mu.slider(ctx, &v, 1, 12, 1, "%.0f") {
+					s.opts.cycles[i] = int(v)
+					s.run_dirty = true
+				}
+			}
+			if len(exits) > 1 {
+				widths := make([]i32, len(exits) + 1, context.temp_allocator)
+				widths[0] = UI_KEY_W
+				for k in 1 ..< len(widths) do widths[k] = (UI_RIGHT_W - UI_KEY_W - 40) / i32(len(exits))
+				mu.layout_row(ctx, widths)
+				coloured(ctx, fmt.tprintf("%s exit", st.name), COL_DIM)
+				for f, k in exits {
+					if select_button(ctx, set.flags[f], s.opts.exit[i] == k) {
+						s.opts.exit[i] = k
+						s.run_dirty = true
+					}
+				}
+			} else {
+				value_row(ctx, fmt.tprintf("%s exit", st.name), set.flags[exits[0]])
+			}
+			mu.pop_id(ctx)
+		}
+		if !any {
+			mu.layout_row(ctx, {-1})
+			coloured(ctx, "every state ends with its clip", COL_DIM)
+		}
+	}
+
+	if len(r.segments) > 1 && .ACTIVE in mu.header(ctx, "Seams", {.EXPANDED}) {
+		mu.layout_row(ctx, {-1})
+		coloured(ctx, "pop: sudden change of the hips' movement, cm", COL_DIM)
+		coloured(ctx, "x/y/z: right / up / forward", COL_DIM)
+		for k in 1 ..< len(r.segments) {
+			a, b := r.segments[k - 1], r.segments[k]
+			mu.push_id(ctx, uintptr(k))
+			mu.layout_row(ctx, {-58, -1})
+			name := fmt.tprintf("%s -> %s", seg_name(s, a), seg_name(s, b))
+			if .SUBMIT in mu.button(ctx, name, .NONE, {}) do seek(s, f32(b.first) * RUN_DT)
+			coloured(ctx, fmt.tprintf("%.1f", b.pop * 100), grade(b.pop, POP_OK, POP_BAD))
+			mu.layout_row(ctx, {14, -1})
+			mu.label(ctx, "")
+			// What "align" moved into the root, and what it left for the crossfade to hide.
+			left := b.jump - b.align
+			detail := fmt.tprintf("root moved %.0f/%.0f/%.0f cm", b.align.x * 100, b.align.y * 100, b.align.z * 100) if b.align != {} else "not aligned"
+			if left != {} && math.abs(left.x) + math.abs(left.y) + math.abs(left.z) > 0.005 {
+				detail = fmt.tprintf("%s, %.0f/%.0f/%.0f cm left to the blend", detail, left.x * 100, left.y * 100, left.z * 100)
+			}
+			coloured(ctx, fmt.tprintf("%s, blend %.2f s", detail, f32(b.blend) * RUN_DT), COL_DIM)
+			mu.pop_id(ctx)
+		}
+	}
+
+	if r.ladder.ok && .ACTIVE in mu.header(ctx, "Ladder holds", {.EXPANDED}) {
+		l := r.ladder
+		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, c.states[c.ladder.state].name))
+		mu.layout_row(ctx, {-1})
+		coloured(ctx, "off the rung grid (dy) and the ladder plane (dz), cm", COL_DIM)
+		mu.layout_row(ctx, {46, 70, 76, 60, -1})
+		coloured(ctx, "time", COL_DIM)
+		coloured(ctx, "state", COL_DIM)
+		coloured(ctx, "limb", COL_DIM)
+		coloured(ctx, "dy", COL_DIM)
+		coloured(ctx, "dz", COL_DIM)
+		sorted := slice.clone(r.contacts[:], context.temp_allocator)
+		slice.sort_by(sorted, proc(a, b: Contact) -> bool {return a.first < b.first})
+		for k, i in sorted {
+			if k.chain != s.chain do continue
+			mu.push_id(ctx, uintptr(i))
+			mu.layout_row(ctx, {46, 70, 76, 60, -1})
+			if .SUBMIT in mu.button(ctx, fmt.tprintf("%.2f", f32(k.first) * RUN_DT), .NONE, {}) do seek(s, f32(k.first) * RUN_DT)
+			mu.label(ctx, s.chains.chains[k.chain].states[k.state].name)
+			mu.label(ctx, limb_name(k.limb))
+			if k.ground {
+				coloured(ctx, "floor", COL_DIM)
+				coloured(ctx, "", COL_DIM)
+			} else {
+				coloured(ctx, fmt.tprintf("%+.1f", k.rung_dy * 100), grade(abs(k.rung_dy), HOLD_OK, HOLD_BAD))
+				coloured(ctx, fmt.tprintf("%+.1f", k.plane_dz * 100), grade(abs(k.plane_dz), HOLD_OK, HOLD_BAD))
+			}
+			mu.pop_id(ctx)
+		}
+	}
+}
+
+@(private = "file")
+panel_playback :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if .ACTIVE not_in mu.header(ctx, "Playback", {.EXPANDED}) do return
+	mu.layout_row(ctx, {UI_KEY_W, -1})
+	coloured(ctx, "speed", COL_DIM)
+	mu.slider(ctx, &s.speed, 0.05, 2, 0.05, "x%.2f")
+	mu.layout_row(ctx, {-1})
+	mu.checkbox(ctx, "loop" if s.mode == .Clip else "replay when done", &s.loop)
+	if s.mode == .Clip do mu.checkbox(ctx, "root motion (travel)", &s.travel)
+}
+
+@(private = "file")
+panel_view :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if .ACTIVE not_in mu.header(ctx, "View", {.EXPANDED}) do return
+	mu.layout_row(ctx, {120, 120, -1})
+	mu.checkbox(ctx, "mesh", &s.show_mesh)
+	mu.checkbox(ctx, "bones", &s.show_bones)
+	mu.checkbox(ctx, "follow", &s.follow)
+	mu.checkbox(ctx, "hips path", &s.show_trail)
+	mu.checkbox(ctx, "holds", &s.show_contacts)
+	mu.checkbox(ctx, "ladder", &s.show_ladder)
+	mu.layout_row(ctx, {UI_KEY_W, 80, 80, -1})
+	coloured(ctx, "camera", COL_DIM)
+	if .SUBMIT in mu.button(ctx, "front") do s.yaw, s.pitch = 0, 0.12
+	if .SUBMIT in mu.button(ctx, "side") do s.yaw, s.pitch = math.PI / 2, 0.05
+	if .SUBMIT in mu.button(ctx, "3/4") do s.yaw, s.pitch = 0.7, 0.25
+}
+
+@(private = "file")
+panel_keys :: proc(ctx: ^mu.Context) {
+	if .ACTIVE not_in mu.header(ctx, "Keys") do return
+	rows := [?][2]string {
+		{"SPACE", "play / pause"},
+		{"LEFT / RIGHT", "step a frame"},
+		{"[ / ]", "previous / next seam"},
+		{"HOME", "back to the start"},
+		{"UP / DOWN", "previous / next clip or chain"},
+		{"drag / wheel", "orbit / zoom"},
+		{"F", "follow the hips"},
+		{"F1", "hide the panels"},
+	}
+	for r in rows do value_row(ctx, r[0], r[1])
+}
+
+// ---------------------------------------------------------------------------
+// Timeline
+// ---------------------------------------------------------------------------
+
+@(private = "file")
+panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	total := sandbox_duration(s)
+	mu.layout_row(ctx, {70, 34, 34, 34, 34, -1})
+	if .SUBMIT in mu.button(ctx, "pause" if s.playing else "play") do s.playing = !s.playing
+	if .SUBMIT in mu.button(ctx, "|<") do seek(s, 0)
+	if .SUBMIT in mu.button(ctx, "<") do step_frames(s, -1)
+	if .SUBMIT in mu.button(ctx, ">") do step_frames(s, 1)
+	if .SUBMIT in mu.button(ctx, ">|") do seek_seam(s, 1)
+	status := ""
+	if s.mode == .Chain {
+		if seg := run_segment_at(&s.run, run_step_at(&s.run, s.t)); seg != nil {
+			p := &s.run.steps[run_step_at(&s.run, s.t)].player
+			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[anim.chain_current(p).clip].name,
+				fmt.tprintf("   blending from %s", s.clips[p.from_clip].name) if p.from_clip >= 0 else "")
+		}
+	} else {
+		rt := s.rts[s.clip]
+		status = fmt.tprintf("%s   frame %.1f / %d", s.clips[s.clip].name, anim.frame_at(rt, s.t, s.loop), rt.animation.keyframeCount - 1)
+	}
+	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4)), total, status))
+
+	// The bar.
+	mu.layout_row(ctx, {-1}, 46)
+	r := mu.layout_next(ctx)
+	id := mu.get_id(ctx, "timeline")
+	mu.update_control(ctx, id, r, {.HOLD_FOCUS})
+	if ctx.focus_id == id && .LEFT in ctx.mouse_down_bits && total > 0 {
+		x := clamp(f32(ctx.mouse_pos.x - r.x) / f32(r.w), 0, 1)
+		seek(s, x * total)
+	}
+	mu.draw_rect(ctx, r, {22, 23, 28, 255})
+	font := ctx.style.font
+	x_of :: proc(r: mu.Rect, t, total: f32) -> i32 {
+		return r.x + i32(f32(r.w) * clamp(t / max(total, 1e-4), 0, 1))
+	}
+
+	if s.mode == .Chain {
+		run := &s.run
+		for seg, k in run.segments {
+			x0 := x_of(r, f32(seg.first) * RUN_DT, total)
+			x1 := x_of(r, f32(seg.first + seg.count) * RUN_DT, total)
+			box := mu.Rect{x0, r.y, max(x1 - x0, 1), r.h - 12}
+			mu.draw_rect(ctx, box, STATE_COLORS[seg.state % len(STATE_COLORS)])
+			if seg.blend > 0 {
+				xb := x_of(r, f32(seg.first + seg.blend) * RUN_DT, total)
+				mu.draw_rect(ctx, {x0, r.y, max(xb - x0, 1), r.h - 12}, {255, 255, 255, 40})
+			}
+			mu.push_clip_rect(ctx, box)
+			mu.draw_text(ctx, font, seg_name(s, seg), {x0 + 5, r.y + 4}, {235, 236, 240, 255})
+			mu.draw_text(ctx, font, s.clips[s.chains.chains[seg.chain].states[seg.state].clip].name, {x0 + 5, r.y + 18}, {200, 202, 210, 200})
+			mu.pop_clip_rect(ctx)
+			if k > 0 do mu.draw_rect(ctx, {x0 - 1, r.y - 2, 3, r.h - 8}, grade(seg.pop, POP_OK, POP_BAD))
+		}
+		// Holds along the bottom: feet below, hands above.
+		for c in run.contacts {
+			x0 := x_of(r, f32(c.first) * RUN_DT, total)
+			x1 := x_of(r, f32(c.last) * RUN_DT, total)
+			y := r.y + r.h - (5 if is_foot(c.limb) else 10)
+			col := mu.Color{110, 200, 230, 255} if is_foot(c.limb) else mu.Color{235, 205, 110, 255}
+			if off_ladder(run, c) do col = COL_BAD
+			mu.draw_rect(ctx, {x0, y, max(x1 - x0, 2), 3}, col)
+		}
+	} else {
+		rt := s.rts[s.clip]
+		mu.draw_rect(ctx, {r.x, r.y, r.w, r.h - 12}, STATE_COLORS[0])
+		// A tick every keyframe when they fit, else every 10.
+		every := 1 if f32(r.w) / f32(rt.animation.keyframeCount) > 6 else 10
+		for f := 0; f < int(rt.animation.keyframeCount); f += every {
+			x := x_of(r, f32(f) / rt.fps, total)
+			mu.draw_rect(ctx, {x, r.y + r.h - 12, 1, 4 if f % (every * 5) != 0 else 8}, {150, 154, 165, 160})
+		}
+	}
+	// Playhead.
+	t := s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4))
+	if s.mode == .Clip && !s.loop do t = min(s.t, total)
+	x := x_of(r, t, total)
+	mu.draw_rect(ctx, {x - 1, r.y - 3, 2, r.h + 3}, {245, 245, 250, 255})
+}
+
+// ---------------------------------------------------------------------------
+// Rows and colours
+// ---------------------------------------------------------------------------
+
+value_row :: proc(ctx: ^mu.Context, label, value: string) {
+	mu.layout_row(ctx, {UI_KEY_W, -1})
+	coloured(ctx, label, COL_DIM)
+	coloured(ctx, value, COL_VALUE)
+}
+
+coloured :: proc(ctx: ^mu.Context, text: string, col: mu.Color) {
+	old := ctx.style.colors[.TEXT]
+	ctx.style.colors[.TEXT] = col
+	mu.label(ctx, text)
+	ctx.style.colors[.TEXT] = old
+}
+
+grade :: proc(v, ok, bad: f32) -> mu.Color {
+	if v < ok do return COL_OK
+	if v < bad do return COL_WARN
+	return COL_BAD
+}
+
+limb_name :: proc(l: Limb) -> string {
+	switch l {
+	case .Left_Hand:  return "left hand"
+	case .Right_Hand: return "right hand"
+	case .Left_Foot:  return "left foot"
+	case .Right_Foot: return "right foot"
+	}
+	return ""
+}
+
+seg_name :: proc(s: ^Sandbox, seg: Segment) -> string {
+	c := s.chains.chains[seg.chain]
+	if seg.chain == s.chain do return c.states[seg.state].name
+	return fmt.tprintf("%s.%s", c.name, c.states[seg.state].name)
+}
+
+run_segment_at :: proc(r: ^Run, step: int) -> ^Segment {
+	for &seg in r.segments do if step >= seg.first && step < seg.first + seg.count do return &seg
+	return nil
+}
+
+run_current :: proc(s: ^Sandbox) -> ^anim.Chain_Player {
+	if s.mode != .Chain || len(s.run.steps) == 0 do return nil
+	return &s.run.steps[run_step_at(&s.run, s.t)].player
+}

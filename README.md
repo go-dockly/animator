@@ -10,19 +10,42 @@ only needs a humanoid skeleton with Mixamo bone names (`Hips`, `Spine`,
 `LeftUpLeg`, ...; any `mixamorig:` style prefix is ignored).
 
 ```
-fbx/*.fbx  --(tools/fbx2anim, once)-->  anims/*.anim  --(anim.retarget, at load)-->  any character .glb
+assets/fbx/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.retarget, at load)-->  any character .glb
 ```
 
 ## Run
 
 ```sh
-odin run tools/fbx2anim -- fbx anims   # convert every clip in fbx/ (re-run when you add clips)
+odin run tools/fbx2anim -- assets/fbx assets/anims   # convert every clip in fbx/ (re-run when you add clips)
 odin run .                             # sandbox: all clips on glb/player.glb
 ```
 
-Sandbox keys: `LEFT/RIGHT` clip, `SPACE` pause, `UP/DOWN` speed, `M` root motion
-(travel / in place), `L` loop / play once, `B` mesh / mesh + bones / bones, mouse
-drag to orbit, wheel to zoom.
+The sandbox has three microui panels (the adapter comes from
+[sandtable](https://github.com/go-dockly/sandtable)):
+
+- **Library** (left): the chains, then every clip grouped by name prefix
+  (`climb`, `death`, `walk`, ...), with a filter.
+- **Inspector** (right): the selected clip's facts, or the selected chain's
+  states, run settings, seams and ladder holds; playback and view settings.
+- **Timeline** (bottom): play / pause, step a frame, jump to the next seam, and
+  a bar to scrub. For a chain it shows each state as a segment, shades the
+  crossfades, ticks each seam green / orange / red by how much the hips pop,
+  and marks hand (yellow) and foot (blue) holds underneath, red when they miss
+  the ladder.
+
+A chain is played through once from start to finish, with its flags fired by
+the run settings (how many cycles a loop plays, which exit it takes). Every frame
+of that run is kept, so scrubbing and stepping are exact and replay is identical.
+
+Keys: `SPACE` play / pause, `LEFT/RIGHT` step a frame, `[` / `]` previous / next
+seam, `HOME` start, `UP/DOWN` previous / next clip or chain, `F` follow the hips,
+`B` bones, `F1` hide the panels; drag to orbit, wheel to zoom.
+
+For screenshots without anyone at the keyboard:
+
+```sh
+odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=NAME
+```
 
 ## Using it in a game
 
@@ -116,13 +139,25 @@ if p.done { /* back to locomotion */ }
 ```
 
 `odin run tools/chaincheck` loads the file, runs every chain on
-`glb/player.glb` and prints where each state starts, the travel per loop cycle
+`assets/glb/player.glb` and prints where each state starts, the travel per loop cycle
 and the largest sudden change in the hips' movement (a pop at a seam). Use the
 numbers to place anchors. On `player.glb` the ladder rises 0.46 m per cycle
 plus about 2.26 m for start and top.
 
-In the sandbox, `C` switches to chains: `LEFT/RIGHT` pick a chain, `1-9`/`ENTER`
-fire the flags the current state listens to, `R` restarts.
+### Checking a ladder
+
+A chain with a `"ladder"` hint gets a ladder in the sandbox, fitted to its
+climbing loop: the rung spacing is the loop's rise per cycle over its rungs per
+cycle, and the rung heights and the ladder's plane come from where the loop's
+feet and hands hold still. Every hold of the whole chain is then measured
+against it, in the Inspector's **Ladder holds** table and as dots in the scene.
+On `player.glb`:
+
+| part | holds vs the fitted ladder |
+| --- | --- |
+| `climb` (`climb_ladder`) | on the rungs (0 cm); drifts ±4 cm off the plane over 4 cycles |
+| `enter` (`climb_ladder_start`) | last foothold 3.5 cm high and 7 cm off the plane |
+| `top` (`climb_top`) | 0.65 to 2 m in front of the ladder: a ledge pull-up, not a ladder exit |
 
 ## Layout
 
@@ -134,13 +169,16 @@ fire the flags the current state listens to, `R` restarts.
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `chains.json` | ladder, fall and run-stop chains |
 | `tools/chaincheck/` | runs every chain and reports seams |
-| `main.odin` | sandbox viewer |
+| `main.odin` | sandbox: loading, playback, scene drawing |
+| `panels.odin` | sandbox panels: library, inspector, timeline |
+| `run.odin` | sandbox chain runs: per-frame snapshots, seams, holds, fitted ladder |
+| `ui.odin`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
 | `deps/` | ufbx C source, to rebuild the library |
 
 ## Adding characters and clips
 
-- **Clips:** drop FBX files into `fbx/` and re-run the converter. From Mixamo,
+- **Clips:** drop FBX files into `assets/fbx/` and re-run the converter. From Mixamo,
   "Without Skin" downloads are enough (only the skeleton is used).
 - **Characters:** export as `.glb` with a Mixamo-named skeleton. Mixamo's
   auto-rigger produces one; in Meshy pick the **Mixamo** skeleton template

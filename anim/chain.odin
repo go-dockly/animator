@@ -39,6 +39,11 @@ package anim
 //                    or "horizontal" for ground locomotion so height doesn't drift.
 //             blend  crossfade seconds (default 0). The alignment is fed into the root
 //                    over the same time.
+// Chain:      start, states, interrupts, and optionally
+//             "ladder": { "state": "climb", "rungs_per_cycle": 2 }: the chain climbs a
+//             ladder and that looping state's footholds are its rungs (rung spacing =
+//             the state's rise per cycle / rungs_per_cycle). The sandbox fits and draws
+//             the ladder from it; a game uses the spacing for its ladders.
 // Transitions are checked in order; the first that fires wins. Interrupts are the
 // same shape, apply to every interruptible state of the chain and win over "next".
 // The file may use JSON5 (comments, trailing commas).
@@ -98,6 +103,12 @@ Chain :: struct {
 	start:      int,
 	states:     []State,
 	interrupts: []Transition,
+	ladder:     Ladder_Hint,
+}
+
+Ladder_Hint :: struct {
+	state:           int, // looping state that climbs the rungs, -1 if not a ladder chain
+	rungs_per_cycle: int,
 }
 
 Chain_Set :: struct {
@@ -122,10 +133,17 @@ Json_State :: struct {
 }
 
 @(private)
+Json_Ladder :: struct {
+	state:           string,
+	rungs_per_cycle: int,
+}
+
+@(private)
 Json_Chain :: struct {
 	start:      string,
 	interrupts: []Json_Transition,
 	states:     map[string]Json_State,
+	ladder:     Json_Ladder,
 }
 
 @(private)
@@ -337,6 +355,16 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 				}
 			}
 		}
+		c.ladder.state = -1
+		if jc.ladder.state != "" {
+			for n, i in state_names[ci] do if n == jc.ladder.state do c.ladder.state = i
+			if c.ladder.state < 0 {
+				fail(&errors, "%s ladder: no state %q", cname, jc.ladder.state)
+			} else if !c.states[c.ladder.state].loop {
+				fail(&errors, "%s ladder: state %q must loop", cname, jc.ladder.state)
+			}
+			c.ladder.rungs_per_cycle = jc.ladder.rungs_per_cycle if jc.ladder.rungs_per_cycle > 0 else 1
+		}
 		c.interrupts = make([]Transition, len(jc.interrupts))
 		for jt, k in jc.interrupts {
 			c.interrupts[k] = compile(jt, ci, fmt.tprintf("%s interrupts[%d]", cname, k), chain_names[:], state_names, &flags, known_flags, &errors)
@@ -389,6 +417,11 @@ Chain_Player :: struct {
 	blend_len:   f32,
 	align_total: [3]f32, // alignment fed into the root over the blend
 	align_done:  [3]f32, // part of align_total already fed
+
+	// The last switch, for tools: how far apart the two clips put the hips (model
+	// space) and how much of that the transition's "align" moved the root.
+	last_jump:   [3]f32,
+	last_align:  [3]f32,
 }
 
 chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int) {
@@ -535,6 +568,7 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	case .Vertical:   align = vertical
 	case .Full:       align = jump
 	}
+	p.last_jump, p.last_align = jump, align
 
 	if t.blend > 0 {
 		p.from_clip, p.from_time, p.from_loop, p.from_speed = from.clip, p.time, from.loop, from.speed

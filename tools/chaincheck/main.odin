@@ -2,7 +2,7 @@
 // reporting each seam and the largest sudden change in the hips' movement between two
 // frames (a pop at a seam shows up there; a fast but smooth clip doesn't).
 //
-//   odin run tools/chaincheck -- [chains.json] [glb/player.glb]
+//   odin run tools/chaincheck -- [assets/chains.json] [assets/glb/player.glb]
 //
 // Flags are fired automatically: loops get their exit flag after 3 cycles. Root
 // positions are in metres, character space (x right, y up, z forward); use them to
@@ -20,15 +20,15 @@ import anim "../../anim"
 DT :: 1.0 / 60
 
 main :: proc() {
-	chains_path := len(os.args) > 1 ? os.args[1] : "chains.json"
-	model_path := len(os.args) > 2 ? os.args[2] : "glb/player.glb"
+	chains_path := len(os.args) > 1 ? os.args[1] : "assets/chains.json"
+	model_path := len(os.args) > 2 ? os.args[2] : "assets/glb/player.glb"
 
 	rl.SetTraceLogLevel(.WARNING)
 	rl.SetConfigFlags({.WINDOW_HIDDEN})
 	rl.InitWindow(64, 64, "chaincheck")
 	defer rl.CloseWindow()
 
-	clips := anim.clip_load_folder("anims")
+	clips := anim.clip_load_folder("assets/anims")
 	set, ok := anim.chain_load(chains_path, clips[:])
 	if !ok do os.exit(1)
 	fmt.printfln("%s: %d chains, flags %v", chains_path, len(set.chains), set.flags)

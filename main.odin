@@ -1,63 +1,114 @@
-// Retarget sandbox: plays every clip in anims/ on glb/player.glb.
+// Sandbox: every clip in assets/anims/ and every chain in chains.json, on assets/glb/player.glb.
 //
-//   odin run tools/fbx2anim -- fbx anims    (once, and whenever fbx/ changes)
+//   odin run tools/fbx2anim -- assets/fbx assets/anims    (once, and whenever assets/fbx/ changes)
 //   odin run .
 //
-// LEFT / RIGHT  previous / next clip        SPACE  pause
-// UP / DOWN     playback speed              M      root motion: travel / in place
-// L             loop / play once            B      mesh, mesh + bones, bones
-// mouse drag    orbit                       wheel  zoom
-// C             clips / chains (chains.json)
+// Pick a clip or a chain in the Library panel. A chain is played through start to
+// finish with its flags fired by the Run settings, then can be scrubbed, stepped and
+// replayed on the timeline; the Inspector lists its seams and, for ladder chains,
+// every hand and foot hold measured against a ladder fitted to the climbing loop.
+// The panels' Keys section lists the shortcuts.
 //
-// In chain mode LEFT / RIGHT pick a chain, 1-9 fire a flag the current state listens
-// to (ENTER fires the first), R restarts.
+// For screenshots and checks without a person at the keyboard:
+//   odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png
+// opens that chain (or -clip=NAME) at that time, saves one frame and quits.
 package main
 
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
+import "core:os"
+import "core:strconv"
 import "core:strings"
 import rl "vendor:raylib"
 import rlgl "vendor:raylib/rlgl"
 
 import "anim"
+import "gui"
 
-MODEL_PATH :: "glb/player.glb"
-ANIM_DIR :: "anims"
-CHAINS_PATH :: "chains.json"
+MODEL_PATH            :: "assets/glb/player.glb"
+ANIM_DIR              :: "assets/anims"
+CHAINS_PATH           :: "assets/chains.json"
 MODEL_UNITS_PER_METRE :: 100 // player.glb is in centimetres
-TRAVEL_RESET_METRES :: 8      // with root motion on, start over once this far out
-
-Entry :: struct {
-	name:  string,
-	rt:    anim.Retarget,
-	speed: f32, // travel speed in m/s, on this character
-}
+TRAVEL_RESET_METRES   :: 8   // a travelling clip starts over this far out
+REPLAY_PAUSE          :: 0.6 // seconds the end of a chain holds before it replays
 
 Mode :: enum {
-	Clips,
-	Chains,
+	Clip,
+	Chain,
 }
 
-View :: enum {
-	Mesh,
-	Mesh_And_Bones,
-	Bones,
+Sandbox :: struct {
+	model:  rl.Model,
+	scale:  f32,
+	clips:  []anim.Clip,
+	rts:    []anim.Retarget,
+	groups: []Clip_Group,
+	chains: ^anim.Chain_Set, // nil if chains.json didn't load
+
+	mode:      Mode,
+	clip:      int,
+	chain:     int,
+	run:       Run,
+	opts:      Run_Options,
+	run_dirty: bool,
+
+	t:          f32, // seconds into the clip or the run
+	playing:    bool,
+	speed:      f32,
+	loop:       bool,
+	travel:     bool,
+	held_end:   f32,
+
+	show_mesh, show_bones, show_trail, show_contacts, show_ladder, follow: bool,
+	yaw, pitch, distance: f32,
+	target:     [3]f32,
+
+	filter:     [64]u8,
+	filter_len: int,
+	typing:     bool, // the filter has the keyboard
+}
+
+Args :: struct {
+	chain, clip, cam, shot: string,
+	at:                     f32,
+	has_at:                 bool,
+}
+
+parse_args :: proc() -> (a: Args) {
+	for arg in os.args[1:] {
+		key, _, value := strings.partition(arg, "=")
+		switch key {
+		case "-chain": a.chain = value
+		case "-clip":  a.clip = value
+		case "-cam":   a.cam = value
+		case "-shot":  a.shot = value
+		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -clip= -at= -cam=front|side|3/4 -shot=)", arg)
+		}
+	}
+	return
 }
 
 main :: proc() {
+	args := parse_args()
 	rl.SetConfigFlags({.MSAA_4X_HINT, .WINDOW_RESIZABLE})
-	rl.InitWindow(1280, 800, "animator: retarget sandbox")
+	rl.InitWindow(1600, 900, "animator sandbox")
 	defer rl.CloseWindow()
 	rl.SetTargetFPS(60)
 
-	model := rl.LoadModel(MODEL_PATH)
-	defer rl.UnloadModel(model)
-	if model.skeleton.boneCount == 0 {
+	s := Sandbox {
+		scale = 1.0 / MODEL_UNITS_PER_METRE,
+		speed = 1, loop = true, travel = true, playing = true,
+		show_mesh = true, show_trail = true, show_contacts = true, show_ladder = true, follow = true,
+		yaw = 0.7, pitch = 0.25, distance = 5,
+	}
+	s.model = rl.LoadModel(MODEL_PATH)
+	defer rl.UnloadModel(s.model)
+	if s.model.skeleton.boneCount == 0 {
 		fmt.eprintfln("%s has no skeleton", MODEL_PATH)
 		return
 	}
-	scale: f32 = 1.0 / MODEL_UNITS_PER_METRE
 
 	clips := anim.clip_load_folder(ANIM_DIR)
 	defer {
@@ -68,147 +119,284 @@ main :: proc() {
 		fmt.eprintfln("no clips in %s/ - run: odin run tools/fbx2anim -- fbx %s", ANIM_DIR, ANIM_DIR)
 		return
 	}
+	s.clips = clips[:]
 
 	// Chains before retargeting: the file's clip options (vertical root motion) change the clips.
-	chains, chains_ok := anim.chain_load(CHAINS_PATH, clips[:])
+	chains, chains_ok := anim.chain_load(CHAINS_PATH, s.clips)
 	defer anim.chain_set_destroy(chains)
-	if !chains_ok do fmt.eprintfln("%s not loaded, chain mode off", CHAINS_PATH)
+	if chains_ok do s.chains = chains
+	else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 
-	// One retarget per clip, in clip order (chains refer to clips by index).
-	entries := make([dynamic]Entry)
-	rts := make([]anim.Retarget, len(clips))
+	s.rts = make([]anim.Retarget, len(clips))
 	defer {
-		for &rt in rts do anim.retarget_destroy(&rt)
-		delete(rts)
-		delete(entries)
+		for &rt in s.rts do anim.retarget_destroy(&rt)
+		delete(s.rts)
 	}
 	for c, i in clips {
-		rt, ok := anim.retarget(model, c)
+		rt, ok := anim.retarget(s.model, c)
 		if !ok do return
-		rts[i] = rt
-		travel := rt.root_motion[len(rt.root_motion) - 1] * scale
-		append(&entries, Entry{name = c.name, rt = rt, speed = linalg.length(travel) / rt.duration})
+		s.rts[i] = rt
 	}
-	if entries[0].rt.missing > 0 {
-		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", entries[0].rt.missing)
+	if s.rts[0].missing > 0 {
+		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rts[0].missing)
+	}
+	s.groups = group_clips(s.clips)
+	defer run_destroy(&s.run)
+	defer run_options_destroy(&s.opts)
+
+	for c, i in s.clips do if c.name == "idle" do s.clip = i
+	if args.clip != "" do for c, i in s.clips do if c.name == args.clip do s.clip = i
+	if args.chain != "" && s.chains != nil {
+		if i := anim.chain_find(s.chains, args.chain); i >= 0 do select_chain(&s, i)
+		else do fmt.eprintfln("no chain %s", args.chain)
+	}
+	switch args.cam {
+	case "front": s.yaw, s.pitch = 0, 0.12
+	case "side":  s.yaw, s.pitch = math.PI / 2, 0.05
+	case "3/4":   s.yaw, s.pitch = 0.7, 0.25
 	}
 
-	current := 0
-	for e, i in entries {
-		if e.name == "idle" do current = i
-	}
-	time: f32 = 0
-	playback: f32 = 1
-	paused, travel, loop := false, true, true
-	view := View.Mesh
-	mode := Mode.Clips
-	chain := 0
-	player: anim.Chain_Player
-	chain_root: [3]f32 // model space, accumulated from chain_update
-	done_for: f32 = 0
-	if chains_ok do anim.chain_start(&player, chains, chain)
+	ui: gui.Ui
+	gui.init(&ui)
+	defer gui.destroy(&ui)
 
-	yaw: f32 = 0.6
-	distance: f32 = 4.5
 	camera := rl.Camera3D{up = {0, 1, 0}, fovy = 45, projection = .PERSPECTIVE}
-
+	frames := 0
 	for !rl.WindowShouldClose() {
 		defer free_all(context.temp_allocator)
+		frames += 1
 
-		// Input
-		if rl.IsKeyPressed(.C) && chains_ok do mode = .Chains if mode == .Clips else .Clips
-		if mode == .Clips {
-			if rl.IsKeyPressed(.RIGHT) do current, time = (current + 1) % len(entries), 0
-			if rl.IsKeyPressed(.LEFT) do current, time = (current + len(entries) - 1) % len(entries), 0
-		} else {
-			restart := rl.IsKeyPressed(.R) || (player.done && done_for > 1.5)
-			if rl.IsKeyPressed(.RIGHT) do chain, restart = (chain + 1) % len(chains.chains), true
-			if rl.IsKeyPressed(.LEFT) do chain, restart = (chain + len(chains.chains) - 1) % len(chains.chains), true
-			if restart {
-				anim.chain_start(&player, chains, chain)
-				chain_root, done_for = {}, 0
-			}
-			listens := chain_listens(&player)
-			for f, k in listens {
-				if rl.IsKeyPressed(rl.KeyboardKey(int(rl.KeyboardKey.ONE) + k)) || (k == 0 && rl.IsKeyPressed(.ENTER)) {
-					anim.chain_set_flag(&player, chains.flags[f])
-				}
-			}
+		gui.begin(&ui)
+		s.typing = false
+		panels(&ui, &s)
+
+		if s.run_dirty && s.mode == .Chain {
+			run_record(&s.run, s.chains, s.chain, &s.opts, s.model, s.rts, s.scale)
+			s.run_dirty = false
+			s.t = min(s.t, run_duration(&s.run))
 		}
-		if rl.IsKeyPressed(.UP) do playback = min(playback * 1.25, 4)
-		if rl.IsKeyPressed(.DOWN) do playback = max(playback / 1.25, 0.05)
-		if rl.IsKeyPressed(.SPACE) do paused = !paused
-		if rl.IsKeyPressed(.M) do travel, time = !travel, 0
-		if rl.IsKeyPressed(.L) do loop, time = !loop, 0
-		if rl.IsKeyPressed(.B) {
-			switch view {
-			case .Mesh:           view = .Mesh_And_Bones
-			case .Mesh_And_Bones: view = .Bones
-			case .Bones:          view = .Mesh
-			}
-		}
-		if rl.IsMouseButtonDown(.LEFT) do yaw -= rl.GetMouseDelta().x * 0.01
-		distance = clamp(distance - rl.GetMouseWheelMove() * 0.4, 1.5, 15)
-
-		e := &entries[current]
-		dt := rl.GetFrameTime() * playback
-		if paused do dt = 0
-		time += dt
-
-		// Pose
-		frame := anim.frame_at(e.rt, time, loop)
-		if mode == .Clips {
-			rl.UpdateModelAnimation(model, e.rt.animation, frame)
-		} else {
-			before := player.state + player.chain * 1000
-			chain_root += anim.chain_update(&player, rts, dt)
-			// Flags in the sandbox are one-off key presses; a game keeps them current.
-			if player.state + player.chain * 1000 != before do player.flags = {}
-			if player.done do done_for += dt
-			anim.chain_apply(&player, model, rts)
+		if args.has_at && frames == 1 {
+			seek(&s, args.at)
+			s.playing = args.shot == ""
 		}
 
-		// The retarget knows how the model's axes relate to clip space (Y-up, facing +Z),
-		// so standing the model up is just the inverse of that correction.
-		to_world := 1 / e.rt.correction
-		model.transform = rl.QuaternionToMatrix(to_world)
-
-		position: [3]f32
-		if mode == .Chains {
-			position = linalg.mul(to_world, chain_root) * scale
-		} else if travel {
-			position = linalg.mul(to_world, anim.root_motion_at(e.rt, time, loop)) * scale
-			if linalg.length(position) > TRAVEL_RESET_METRES {
-				time = 0
-				position = {}
+		// Keys (not while typing in the filter).
+		if !s.typing {
+			if rl.IsKeyPressed(.SPACE) do s.playing = !s.playing
+			if rl.IsKeyPressed(.HOME) do seek(&s, 0)
+			if rl.IsKeyPressed(.LEFT) || rl.IsKeyPressedRepeat(.LEFT) do step_frames(&s, -1)
+			if rl.IsKeyPressed(.RIGHT) || rl.IsKeyPressedRepeat(.RIGHT) do step_frames(&s, 1)
+			if rl.IsKeyPressed(.LEFT_BRACKET) do seek_seam(&s, -1)
+			if rl.IsKeyPressed(.RIGHT_BRACKET) do seek_seam(&s, 1)
+			if rl.IsKeyPressed(.UP) do select_next(&s, -1)
+			if rl.IsKeyPressed(.DOWN) do select_next(&s, 1)
+			if rl.IsKeyPressed(.F) do s.follow = !s.follow
+			if rl.IsKeyPressed(.B) do s.show_bones = !s.show_bones
+		}
+		if !gui.has_mouse(&ui) {
+			if rl.IsMouseButtonDown(.LEFT) {
+				d := rl.GetMouseDelta()
+				s.yaw -= d.x * 0.01
+				s.pitch = clamp(s.pitch + d.y * 0.01, -1.2, 1.4)
 			}
+			s.distance = clamp(s.distance - rl.GetMouseWheelMove() * 0.4, 1.2, 25)
 		}
 
-		camera.target = position + [3]f32{0, 1, 0}
-		camera.position = camera.target + [3]f32{math.sin(yaw) * distance, 0.6, math.cos(yaw) * distance}
+		advance(&s, rl.GetFrameTime())
 
-		// Draw
+		// Pose and where the character stands.
+		position, hips := pose(&s)
+		want := hips if s.follow else s.target
+		s.target = linalg.lerp(s.target, want, min(rl.GetFrameTime() * 8, 1)) if frames > 1 else hips
+		camera.target = s.target
+		camera.position = s.target + [3]f32{math.sin(s.yaw) * math.cos(s.pitch), math.sin(s.pitch), math.cos(s.yaw) * math.cos(s.pitch)} * s.distance
+
 		rl.BeginDrawing()
 		rl.ClearBackground({30, 32, 38, 255})
 		rl.BeginMode3D(camera)
-		rl.DrawGrid(20, 1)
-		if view != .Bones {
-			rl.DrawModel(model, position, scale, rl.WHITE)
+		rl.DrawGrid(40, 0.5)
+		if s.mode == .Chain {
+			if s.show_ladder && s.run.ladder.ok do draw_ladder(s.run.ladder)
+			if s.show_trail do draw_trail(&s)
 		}
-		if view != .Mesh {
+		if s.show_mesh do rl.DrawModel(s.model, position, s.scale, rl.WHITE)
+		if s.mode == .Chain && s.show_contacts do draw_contacts(&s)
+		if s.show_bones {
 			rlgl.DrawRenderBatchActive()
 			rlgl.DisableDepthTest()
-			draw_bones(model, to_world, position, scale)
+			draw_bones(s.model, 1 / s.rts[0].correction, position, s.scale)
 			rlgl.DrawRenderBatchActive()
 			rlgl.EnableDepthTest()
 		}
 		rl.EndMode3D()
-		if mode == .Clips {
-			draw_hud(entries[:], current, frame, playback, paused, travel, loop, view)
-		} else {
-			draw_chain_hud(&player, chains, clips[:], rts, chain, playback, paused)
-		}
+		gui.end(&ui)
 		rl.EndDrawing()
+
+		if args.shot != "" && frames == 3 {
+			rl.TakeScreenshot(strings.clone_to_cstring(args.shot, context.temp_allocator))
+			break
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Selection and time
+// ---------------------------------------------------------------------------
+
+select_clip :: proc(s: ^Sandbox, i: int) {
+	s.mode, s.clip, s.t, s.held_end = .Clip, i, 0, 0
+	s.playing = true
+}
+
+select_chain :: proc(s: ^Sandbox, i: int) {
+	if s.mode != .Chain || s.chain != i || len(s.opts.cycles) == 0 {
+		run_options_reset(&s.opts, s.chains, i)
+	}
+	s.mode, s.chain, s.t, s.held_end = .Chain, i, 0, 0
+	s.run_dirty, s.playing = true, true
+}
+
+select_next :: proc(s: ^Sandbox, d: int) {
+	if s.mode == .Chain {
+		n := len(s.chains.chains)
+		select_chain(s, (s.chain + d + n) % n)
+	} else {
+		n := len(s.clips)
+		select_clip(s, (s.clip + d + n) % n)
+	}
+}
+
+sandbox_duration :: proc(s: ^Sandbox) -> f32 {
+	if s.mode == .Chain do return run_duration(&s.run)
+	return s.rts[s.clip].duration
+}
+
+seek :: proc(s: ^Sandbox, t: f32) {
+	s.t = clamp(t, 0, sandbox_duration(s)) if s.mode == .Chain else max(t, 0)
+	s.held_end = 0
+}
+
+// One keyframe (clip) or one step (chain); pauses.
+step_frames :: proc(s: ^Sandbox, n: int) {
+	s.playing = false
+	if s.mode == .Chain {
+		seek(s, (math.round(s.t / RUN_DT) + f32(n)) * RUN_DT)
+	} else {
+		fps := s.rts[s.clip].fps
+		seek(s, (math.round(s.t * fps) + f32(n)) / fps)
+	}
+}
+
+// To the previous / next seam, landing a few steps before it so the switch plays.
+seek_seam :: proc(s: ^Sandbox, dir: int) {
+	if s.mode != .Chain do return
+	now := run_step_at(&s.run, s.t)
+	LEAD :: 6
+	if dir > 0 {
+		for seg in s.run.segments[1:] {
+			if seg.first - LEAD > now + 1 {
+				seek(s, f32(seg.first - LEAD) * RUN_DT)
+				return
+			}
+		}
+	} else {
+		#reverse for seg in s.run.segments[1:] {
+			if seg.first - LEAD < now - 1 {
+				seek(s, f32(seg.first - LEAD) * RUN_DT)
+				return
+			}
+		}
+		seek(s, 0)
+	}
+}
+
+advance :: proc(s: ^Sandbox, dt: f32) {
+	if !s.playing do return
+	if s.mode == .Clip {
+		s.t += dt * s.speed
+		if !s.loop && s.t >= s.rts[s.clip].duration {
+			s.t = s.rts[s.clip].duration
+			s.playing = false
+		}
+		return
+	}
+	end := run_duration(&s.run)
+	if s.t < end {
+		s.t = min(s.t + dt * s.speed, end)
+		return
+	}
+	if !s.loop {
+		s.playing = false
+		return
+	}
+	s.held_end += dt
+	if s.held_end >= REPLAY_PAUSE do seek(s, 0)
+}
+
+// Pose the model for the current time; returns the root's and the hips' world
+// positions in metres.
+pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
+	s.model.transform = rl.QuaternionToMatrix(1 / s.rts[0].correction)
+	if s.mode == .Chain && len(s.run.steps) > 0 {
+		k := run_step_at(&s.run, s.t)
+		snap := s.run.steps[k]
+		anim.chain_apply(&snap.player, s.model, s.rts)
+		return to_world(s.rts[0], snap.root, s.scale), s.run.hips[k]
+	}
+	rt := s.rts[s.clip]
+	rl.UpdateModelAnimation(s.model, rt.animation, anim.frame_at(rt, s.t, s.loop))
+	if s.travel {
+		position = to_world(rt, anim.root_motion_at(rt, s.t, s.loop), s.scale)
+		if linalg.length(position) > TRAVEL_RESET_METRES {
+			s.t = 0
+			position = {}
+		}
+	}
+	return position, position + to_world(rt, anim.hips_at(rt, s.t, s.loop), s.scale)
+}
+
+// ---------------------------------------------------------------------------
+// Scene drawing
+// ---------------------------------------------------------------------------
+
+draw_ladder :: proc(l: Ladder) {
+	RAIL :: rl.Color{150, 118, 80, 255}
+	RUNG :: rl.Color{186, 150, 104, 255}
+	HALF :: 0.22
+	// Rungs sit where the feet stand; the rails run just behind them.
+	z := l.foot_z
+	left, right := l.x - HALF, l.x + HALF
+	rl.DrawCylinderEx({left, 0, z}, {left, l.top, z}, 0.025, 0.025, 6, RAIL)
+	rl.DrawCylinderEx({right, 0, z}, {right, l.top, z}, 0.025, 0.025, 6, RAIL)
+	first := l.foot_phase - math.floor(l.foot_phase / l.pitch) * l.pitch
+	if first < 0.1 do first += l.pitch
+	for y := first; y < l.top; y += l.pitch {
+		rl.DrawCylinderEx({left, y, z}, {right, y, z}, 0.016, 0.016, 6, RUNG)
+	}
+	// Where the hands grip on the same rungs: a faint line per rung.
+	for y := l.hand_phase - math.floor(l.hand_phase / l.pitch) * l.pitch; y < l.top; y += l.pitch {
+		rl.DrawLine3D({left, y, l.hand_z}, {right, y, l.hand_z}, {235, 205, 110, 70})
+	}
+}
+
+draw_trail :: proc(s: ^Sandbox) {
+	r := &s.run
+	now := run_step_at(r, s.t)
+	for i in 1 ..< len(r.hips) {
+		col := rl.Color{120, 170, 240, 220} if i <= now else rl.Color{120, 170, 240, 60}
+		rl.DrawLine3D(r.hips[i - 1], r.hips[i], col)
+	}
+}
+
+draw_contacts :: proc(s: ^Sandbox) {
+	r := &s.run
+	now := run_step_at(r, s.t)
+	for c in r.contacts {
+		col := rl.Color{110, 200, 230, 255} if is_foot(c.limb) else rl.Color{235, 205, 110, 255}
+		if off_ladder(r, c) do col = {235, 110, 95, 255}
+		if c.first > now do col.a = 70
+		size: f32 = 0.035 if now >= c.first && now <= c.last else 0.022
+		rl.DrawSphere(c.pos, size, col)
 	}
 }
 
@@ -223,84 +411,4 @@ draw_bones :: proc(model: rl.Model, to_world: quaternion128, position: [3]f32, s
 			rl.DrawLine3D(world(model.currentPose[parent].translation, to_world, position, scale), p, rl.ORANGE)
 		}
 	}
-}
-
-draw_hud :: proc(entries: []Entry, current: int, frame, playback: f32, paused, travel, loop: bool, view: View) {
-	x: i32 = 16
-	y: i32 = 16
-	for e, i in entries {
-		color := rl.RAYWHITE if i == current else rl.Fade(rl.LIGHTGRAY, 0.55)
-		label := fmt.ctprintf("%s %s", ">" if i == current else " ", e.name)
-		rl.DrawText(label, x, y, 18, color)
-		y += 20
-	}
-
-	e := entries[current]
-	lines := [?]cstring {
-		fmt.ctprintf("%s   frame %.1f / %d   %.2f s", e.name, frame, e.rt.animation.keyframeCount - 1, e.rt.duration),
-		fmt.ctprintf("travel %.2f m/s on this character (clip x%.2f size)   bones not in clip: %d", e.speed, e.rt.scale / MODEL_UNITS_PER_METRE, e.rt.missing),
-		fmt.ctprintf("speed x%.2f%s   root motion: %s   %s   view: %v", playback, "  [paused]" if paused else "", "travel" if travel else "in place", "loop" if loop else "once", view),
-		"LEFT/RIGHT clip   SPACE pause   UP/DOWN speed   M root motion   L loop   B bones   C chains   drag orbit   wheel zoom",
-	}
-	ly := rl.GetScreenHeight() - i32(len(lines)) * 24 - 12
-	for l in lines {
-		rl.DrawText(l, x, ly, 18, rl.RAYWHITE)
-		ly += 24
-	}
-	rl.DrawFPS(rl.GetScreenWidth() - 90, 12)
-}
-
-// Flags the current state reacts to: its own transitions, then the chain's interrupts.
-chain_listens :: proc(p: ^anim.Chain_Player) -> []int {
-	out := make([dynamic]int, context.temp_allocator)
-	if p.done do return out[:]
-	st := anim.chain_current(p)
-	add :: proc(out: ^[dynamic]int, ts: []anim.Transition) {
-		for t in ts do if t.trigger == .Flag {
-			found := false
-			for f in out do if f == t.flag do found = true
-			if !found do append(out, t.flag)
-		}
-	}
-	add(&out, st.next)
-	if st.interruptible do add(&out, p.set.chains[p.chain].interrupts)
-	return out[:]
-}
-
-draw_chain_hud :: proc(p: ^anim.Chain_Player, set: ^anim.Chain_Set, clips: []anim.Clip, rts: []anim.Retarget, current: int, playback: f32, paused: bool) {
-	x: i32 = 16
-	y: i32 = 16
-	for c, i in set.chains {
-		color := rl.RAYWHITE if i == current else rl.Fade(rl.LIGHTGRAY, 0.55)
-		rl.DrawText(fmt.ctprintf("%s %s", ">" if i == current else " ", c.name), x, y, 18, color)
-		y += 20
-		if i != current do continue
-		for s, si in c.states {
-			active := p.chain == i && p.state == si
-			state_color := rl.GOLD if active else rl.Fade(rl.LIGHTGRAY, 0.7)
-			rl.DrawText(fmt.ctprintf("      %s%s  (%s%s)", s.name, " <" if active else "", clips[s.clip].name, ", loop" if s.loop else ""), x, y, 16, state_color)
-			y += 18
-		}
-	}
-
-	st := anim.chain_current(p)
-	listens := chain_listens(p)
-	flags := strings.builder_make(context.temp_allocator)
-	for f, k in listens do fmt.sbprintf(&flags, "%d: %s%s   ", k + 1, set.flags[f], " (latched)" if p.latched >= 0 && st.next[p.latched].flag == f && st.next[p.latched].trigger == .Flag else "")
-	shown := p.time
-	if st.loop do shown = math.mod(p.time, rts[st.clip].duration)
-	status := "done" if p.done else fmt.tprintf("%s.%s  %s  %.2f / %.2f s", set.chains[p.chain].name, st.name, clips[st.clip].name, shown, rts[st.clip].duration)
-	if p.from_clip >= 0 do status = fmt.tprintf("%s   blending from %s", status, clips[p.from_clip].name)
-	lines := [?]cstring {
-		fmt.ctprint(status),
-		fmt.ctprintf("flags   %s", strings.to_string(flags) if len(listens) > 0 else "(none, waits for clip end)"),
-		fmt.ctprintf("speed x%.2f%s", playback, "  [paused]" if paused else ""),
-		"LEFT/RIGHT chain   1-9 / ENTER fire flag   R restart   SPACE pause   UP/DOWN speed   B bones   C clips",
-	}
-	ly := rl.GetScreenHeight() - i32(len(lines)) * 24 - 12
-	for l in lines {
-		rl.DrawText(l, x, ly, 18, rl.RAYWHITE)
-		ly += 24
-	}
-	rl.DrawFPS(rl.GetScreenWidth() - 90, 12)
 }
