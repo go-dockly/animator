@@ -1,11 +1,12 @@
 // fbx2anim converts Mixamo / Meshy FBX animation clips into `.anim` files.
 //
-//     odin run tools/fbx2anim -- fbx anims
+//     odin run tools/fbx2anim -- assets/fbx assets/anims
 //
 // Every .fbx in the input folder becomes <name>.anim in the output folder.
 // An .anim holds the clip's skeleton (bone names, rest pose) and, per frame,
 // each bone's world-space pose: Y-up, metres, with the clip's horizontal travel
-// split off into a separate root-motion track. No mesh, no character: the game
+// split off into a separate root-motion track (root_track: a straight line for
+// loops, the hips' smoothed path for one-shots). No mesh, no character: the game
 // retargets the clip onto any character whose bones share the same names
 // (see anim/retarget.odin), so one clip serves every character.
 //
@@ -180,15 +181,11 @@ convert :: proc(in_path: string, out_path: string) -> bool {
 		}
 	}
 
-	// Root motion: the root bone's horizontal travel from first to last frame, spread
-	// linearly over the clip. What's left (sway, bob, deceleration) stays on the bones,
-	// so pose + root motion reproduces the original clip exactly.
-	root := make([]V, nf, context.temp_allocator)
-	first := frames[root_bone].t
-	last := frames[(nf - 1) * nb + root_bone].t
+	// Root motion: the root bone's horizontal travel split off the bones (see
+	// root_track). What's left stays on the bones, so pose + root motion reproduces
+	// the original clip exactly.
+	root, loops := root_track(frames, nf, nb, root_bone, fps)
 	for f in 0 ..< nf {
-		k := f64(f) / f64(nf - 1)
-		root[f] = V{(last.x - first.x) * k, 0, (last.z - first.z) * k}
 		for i in 0 ..< nb {
 			frames[f * nb + i].t -= root[f]
 		}
@@ -224,9 +221,69 @@ convert :: proc(in_path: string, out_path: string) -> bool {
 	}
 
 	travel := root[nf - 1]
-	fmt.printfln("%-28s %4d frames @ %2.0f fps, %3d bones, travel (%.2f, %.2f) m",
-		out_path, nf, fps, nb, travel.x, travel.z)
+	fmt.printfln("%-28s %4d frames @ %2.0f fps, %3d bones, travel (%.2f, %.2f) m%s",
+		out_path, nf, fps, nb, travel.x, travel.z, "" if loops else ", one-shot")
 	return true
+}
+
+LOOP_DEGREES :: 5     // a clip whose last pose is this close to its first (mean bone angle) loops
+SMOOTH_SECONDS :: 0.15 // window of the travel curve's smoothing in one-shot clips
+MIN_TRAVEL :: 0.05    // metres: less net travel than this counts as none
+
+// The root-motion track: the root bone's horizontal travel, frame by frame. Its net
+// travel (first frame to last) is always exact; how it gets there depends on the clip.
+//
+// A loop (run, walk, strafe: the last pose matches the first) travels in a straight
+// line at constant speed, so a character driven by it keeps an even pace and the
+// stride's bob and sway stay on the bones.
+//
+// A one-shot (run_stop, walk_start, jump_down, fall_roll) follows the hips along its
+// direction of travel, smoothed over SMOOTH_SECONDS so single steps don't jerk it: the
+// root slows down and speeds up with the body. Spread evenly instead, run_stop's root
+// would move at 0.9 m/s while the body brakes from 3.3 m/s, and the difference would
+// sit in the pose, where crossfades into and out of the clip show it. Sideways
+// movement off the line of travel stays on the bones either way.
+root_track :: proc(frames: []Pose, nf, nb, root_bone: int, fps: f64) -> (root: []V, loops: bool) {
+	root = make([]V, nf, context.temp_allocator)
+	first := frames[root_bone].t
+	last := frames[(nf - 1) * nb + root_bone].t
+	net := [2]f64{last.x - first.x, last.z - first.z}
+	dist := math.sqrt(net.x * net.x + net.y * net.y)
+
+	// Loop test: the mean angle between each bone's first and last rotation.
+	angle: f64 = 0
+	for b in 0 ..< nb {
+		q0, q1 := frames[b].r, frames[(nf - 1) * nb + b].r
+		d := abs(q0.x * q1.x + q0.y * q1.y + q0.z * q1.z + q0.w * q1.w)
+		angle += 2 * math.acos(min(d, 1))
+	}
+	loops = math.to_degrees(angle / f64(nb)) < LOOP_DEGREES
+
+	if loops || dist < MIN_TRAVEL {
+		for f in 0 ..< nf {
+			k := f64(f) / f64(nf - 1)
+			root[f] = V{net.x * k, 0, net.y * k}
+		}
+		return
+	}
+
+	// Distance along the line of travel, per frame, then a moving average whose
+	// window shrinks towards the ends so the first and last frame stay exact.
+	dir := net / dist
+	along := make([]f64, nf, context.temp_allocator)
+	for f in 0 ..< nf {
+		p := frames[f * nb + root_bone].t
+		along[f] = (p.x - first.x) * dir.x + (p.z - first.z) * dir.y
+	}
+	half := max(int(SMOOTH_SECONDS * fps / 2), 1)
+	for f in 0 ..< nf {
+		h := min(half, f, nf - 1 - f)
+		sum: f64 = 0
+		for k in -h ..= h do sum += along[f + k]
+		d := sum / f64(2 * h + 1)
+		root[f] = V{dir.x * d, 0, dir.y * d}
+	}
+	return
 }
 
 main :: proc() {
