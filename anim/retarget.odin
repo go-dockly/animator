@@ -29,6 +29,7 @@ Retarget :: struct {
 	correction:  quaternion128,     // C: clip space -> model space
 	scale:       f32,               // model units per clip metre
 	missing:     int,               // model bones the clip doesn't drive
+	hips:        int,               // model bone index of Hips, -1 if the model has none
 
 	_poses: [][^]rl.Transform,
 	_all:   []rl.Transform,
@@ -145,7 +146,9 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 	// Match bones by name.
 	src := make([]int, nb, context.temp_allocator)
 	parent := make([]int, nb, context.temp_allocator)
+	rt.hips = -1
 	for i in 0 ..< nb {
+		if bone_name(model, i) == "Hips" do rt.hips = i
 		src[i] = find_clip_bone(clip, bone_name(model, i))
 		parent[i] = int(model.skeleton.bones[i].parent)
 		if parent[i] >= nb do parent[i] = -1
@@ -302,4 +305,17 @@ root_motion_at :: proc(rt: Retarget, time: f32, loop: bool) -> [3]f32 {
 	t := f - f32(i)
 	m := rt.root_motion[i] + (rt.root_motion[i + 1] - rt.root_motion[i]) * t
 	return m + rt.root_motion[last] * cycles
+}
+
+// Hips position in model space at a time, without root motion: where the pose puts
+// the hips relative to the character's root. Chains use it to line up two clips at a seam.
+hips_at :: proc(rt: Retarget, time: f32, loop: bool) -> [3]f32 {
+	if rt.hips < 0 do return {}
+	f := frame_at(rt, time, loop)
+	last := int(rt.animation.keyframeCount) - 1
+	i := clamp(int(f), 0, last)
+	j := min(i + 1, last)
+	a := rt._poses[i][rt.hips].translation
+	b := rt._poses[j][rt.hips].translation
+	return a + (b - a) * (f - f32(i))
 }

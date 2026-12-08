@@ -153,3 +153,27 @@ clip_load_folder :: proc(folder: string, allocator := context.allocator) -> [dyn
 	}
 	return clips
 }
+
+// Move the root bone's net vertical travel into the root-motion track, the way the
+// converter does for horizontal travel. For clips where the whole body really rises or
+// drops (ladders, climbing, stairs, jumping down), so they loop and chain in place.
+// Don't use it on clips that only bend the legs (crouch_stand, stand_up): there the
+// feet stay on the ground and the root must not move. Call before retarget.
+clip_extract_vertical :: proc(clip: ^Clip) {
+	nb := len(clip.bones)
+	nf := clip.frame_count
+	if nb == 0 || nf < 2 do return
+	root := 0
+	for b, i in clip.bones {
+		if b.parent < 0 {
+			root = i
+			break
+		}
+	}
+	rise := clip.frames[(nf - 1) * nb + root].t.y - clip.frames[root].t.y
+	for f in 0 ..< nf {
+		dy := rise * f32(f) / f32(nf - 1)
+		clip.root_motion[f].y += dy
+		for i in 0 ..< nb do clip.frames[f * nb + i].t.y -= dy
+	}
+}

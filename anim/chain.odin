@@ -1,0 +1,584 @@
+package anim
+
+// Chains: clips linked into moves such as climb_ladder_start -> climb_ladder -> climb_top.
+//
+// The graph lives in a JSON file (chains.json); the game owns the conditions. JSON only
+// names flags ("on": "at_top"), the game sets them with chain_set_flag, and the player
+// decides when to switch clips, carries root motion across the switch and keeps the
+// hips continuous at the seam.
+//
+//   {
+//     "clips":  { "climb_ladder": { "vertical_root_motion": true } },
+//     "chains": {
+//       "ladder_up": {
+//         "start": "enter",
+//         "interrupts": [ { "on": "hit", "to": "@fall" } ],
+//         "states": {
+//           "enter": { "clip": "climb_ladder_start",
+//                      "next": [ { "to": "climb", "on": "end", "align": "full" } ] },
+//           "climb": { "clip": "climb_ladder", "loop": true, "interruptible": true,
+//                      "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.25 } ] },
+//           "top":   { "clip": "climb_top", "next": [ { "to": "done", "on": "end" } ] }
+//         }
+//       }
+//     }
+//   }
+//
+// State:      clip, loop (default false), speed (playback rate, default 1),
+//             interruptible (chain interrupts may cut in, default false), next.
+// Transition: to     a state of this chain, "done" (chain finished, game takes over),
+//                    "@other_chain" (start that chain) or "@other_chain.state".
+//             on     "end" (the clip finished; for a loop, a cycle finished) or a flag name.
+//             at     "now" (default) or "cycle_end": once the flag is seen it stays
+//                    latched and the switch waits for the end of the current cycle, so
+//                    hands and feet are where the next clip expects them.
+//             align  "none" (default), "horizontal", "vertical" or "full": which part of
+//                    the hips' jump between the two clips moves the root instead, so the
+//                    body stays put on screen. Use "full" for clips from different sources
+//                    (ladder start/loop/top differ by tens of centimetres); keep "none"
+//                    or "horizontal" for ground locomotion so height doesn't drift.
+//             blend  crossfade seconds (default 0). The alignment is fed into the root
+//                    over the same time.
+// Transitions are checked in order; the first that fires wins. Interrupts are the
+// same shape, apply to every interruptible state of the chain and win over "next".
+// The file may use JSON5 (comments, trailing commas).
+
+import "core:encoding/json"
+import "core:fmt"
+import "core:math"
+import "core:mem/virtual"
+import "core:os"
+import "core:slice"
+import "core:strings"
+import rl "vendor:raylib"
+
+MAX_FLAGS :: 64
+Flags :: bit_set[0 ..< MAX_FLAGS]
+
+Trigger :: enum u8 {
+	Clip_End,
+	Flag,
+}
+
+Switch_At :: enum u8 {
+	Now,
+	Cycle_End,
+}
+
+Align :: enum u8 {
+	None,
+	Horizontal,
+	Vertical,
+	Full,
+}
+
+DONE :: -1 // Transition.to_state: the chain is finished
+
+Transition :: struct {
+	trigger:  Trigger,
+	flag:     int,      // Chain_Set.flags index, for .Flag
+	at:       Switch_At,
+	to_chain: int,      // index into Chain_Set.chains
+	to_state: int,      // index into that chain's states, or DONE
+	align:    Align,
+	blend:    f32,
+}
+
+State :: struct {
+	name:          string,
+	clip:          int, // index into the clips passed to chain_load
+	loop:          bool,
+	interruptible: bool,
+	speed:         f32,
+	next:          []Transition,
+}
+
+Chain :: struct {
+	name:       string,
+	start:      int,
+	states:     []State,
+	interrupts: []Transition,
+}
+
+Chain_Set :: struct {
+	chains: []Chain,
+	flags:  []string, // every flag name used in the file
+	arena:  virtual.Arena,
+}
+
+@(private)
+Json_Transition :: struct {
+	to, on, at, align: string,
+	blend:             f32,
+}
+
+@(private)
+Json_State :: struct {
+	clip:          string,
+	loop:          bool,
+	interruptible: bool,
+	speed:         f32,
+	next:          []Json_Transition,
+}
+
+@(private)
+Json_Chain :: struct {
+	start:      string,
+	interrupts: []Json_Transition,
+	states:     map[string]Json_State,
+}
+
+@(private)
+Json_Clip :: struct {
+	vertical_root_motion: bool,
+}
+
+@(private)
+Json_File :: struct {
+	clips:  map[string]Json_Clip,
+	chains: map[string]Json_Chain,
+}
+
+// Load a chain file. Clip names are resolved against `clips` (the same slice you
+// retarget from), and clip options such as vertical_root_motion are applied to those
+// clips here, so call this before retargeting. If known_flags is given, a flag name
+// the game doesn't know is an error too. Every problem is printed; any problem fails
+// the whole file, so a typo can't silently break a move.
+chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, allocator := context.allocator) -> (set: ^Chain_Set, ok: bool) {
+	data, read_err := os.read_entire_file_from_path(path, context.temp_allocator)
+	if read_err != nil {
+		fmt.eprintfln("chains: cannot read %s: %v", path, read_err)
+		return nil, false
+	}
+
+	set = new(Chain_Set, allocator)
+	if virtual.arena_init_growing(&set.arena) != nil {
+		free(set, allocator)
+		return nil, false
+	}
+	defer if !ok {
+		virtual.arena_destroy(&set.arena)
+		free(set, allocator)
+		set = nil
+	}
+	context.allocator = virtual.arena_allocator(&set.arena)
+
+	file: Json_File
+	if err := json.unmarshal(data, &file, .JSON5, context.temp_allocator); err != nil {
+		fmt.eprintfln("chains: %s: %v", path, err)
+		return set, false
+	}
+
+	errors := 0
+	fail :: proc(errors: ^int, format: string, args: ..any) {
+		fmt.eprint("chains: ")
+		fmt.eprintfln(format, ..args)
+		errors^ += 1
+	}
+
+	clip_index :: proc(clips: []Clip, name: string) -> int {
+		for c, i in clips do if c.name == name do return i
+		return -1
+	}
+
+	// Clip options.
+	for name, opt in file.clips {
+		i := clip_index(clips, name)
+		if i < 0 {
+			fail(&errors, "clips: no clip named %q", name)
+			continue
+		}
+		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
+	}
+
+	// Chains, sorted by name so indices are stable.
+	chain_names := make([dynamic]string, context.temp_allocator)
+	for name in file.chains do append(&chain_names, name)
+	slice.sort(chain_names[:])
+	set.chains = make([]Chain, len(chain_names))
+	flags := make([dynamic]string)
+
+	flag_index :: proc(flags: ^[dynamic]string, name: string) -> int {
+		for f, i in flags do if f == name do return i
+		append(flags, strings.clone(name))
+		return len(flags) - 1
+	}
+
+	// Pass 1: names, so transitions can point forward.
+	state_names := make([][]string, len(chain_names), context.temp_allocator)
+	for cname, ci in chain_names {
+		jc := file.chains[cname]
+		names := make([dynamic]string, context.temp_allocator)
+		for sname in jc.states do append(&names, sname)
+		slice.sort(names[:])
+		state_names[ci] = names[:]
+		c := &set.chains[ci]
+		c.name = strings.clone(cname)
+		c.states = make([]State, len(names))
+		c.start = -1
+		for sname, si in names {
+			c.states[si].name = strings.clone(sname)
+			if sname == jc.start do c.start = si
+		}
+		if len(names) == 0 {
+			fail(&errors, "%s: no states", cname)
+		} else if c.start < 0 {
+			fail(&errors, "%s: start state %q not found (states: %v)", cname, jc.start, names)
+		}
+	}
+
+	compile :: proc(
+		jt: Json_Transition, ci: int, where_: string,
+		chain_names: []string, state_names: [][]string, flags: ^[dynamic]string, known: []string, errors: ^int,
+	) -> (t: Transition) {
+		t.to_chain = ci
+		switch {
+		case jt.to == "done":
+			t.to_state = DONE
+		case strings.has_prefix(jt.to, "@"):
+			target, _, state := strings.partition(jt.to[1:], ".")
+			t.to_chain = -1
+			for n, i in chain_names do if n == target do t.to_chain = i
+			if t.to_chain < 0 {
+				fail(errors, "%s: no chain %q", where_, target)
+				t.to_chain, t.to_state = ci, DONE
+				break
+			}
+			t.to_state = -2 // resolved to the target's start below
+			if state != "" {
+				t.to_state = -3
+				for n, i in state_names[t.to_chain] do if n == state do t.to_state = i
+				if t.to_state == -3 {
+					fail(errors, "%s: chain %q has no state %q", where_, target, state)
+					t.to_state = DONE
+				}
+			}
+		case:
+			t.to_state = -3
+			for n, i in state_names[ci] do if n == jt.to do t.to_state = i
+			if t.to_state == -3 {
+				fail(errors, "%s: no state %q (use \"done\" to end the chain or \"@chain\" to start another)", where_, jt.to)
+				t.to_state = DONE
+			}
+		}
+
+		switch jt.on {
+		case "end":
+			t.trigger = .Clip_End
+		case "":
+			fail(errors, "%s: missing \"on\"", where_)
+		case:
+			t.trigger = .Flag
+			if known != nil && !slice.contains(known, jt.on) {
+				fail(errors, "%s: unknown flag %q (the game knows %v)", where_, jt.on, known)
+			}
+			t.flag = flag_index(flags, jt.on)
+			if t.flag >= MAX_FLAGS {
+				fail(errors, "%s: more than %d flags", where_, MAX_FLAGS)
+				t.flag = 0
+			}
+		}
+
+		switch jt.at {
+		case "", "now":
+			t.at = .Now
+		case "cycle_end":
+			t.at = .Cycle_End
+		case:
+			fail(errors, "%s: \"at\" must be \"now\" or \"cycle_end\", not %q", where_, jt.at)
+		}
+
+		switch jt.align {
+		case "", "none":
+			t.align = .None
+		case "horizontal":
+			t.align = .Horizontal
+		case "vertical":
+			t.align = .Vertical
+		case "full":
+			t.align = .Full
+		case:
+			fail(errors, "%s: \"align\" must be none, horizontal, vertical or full, not %q", where_, jt.align)
+		}
+
+		if jt.blend < 0 do fail(errors, "%s: negative blend", where_)
+		t.blend = max(jt.blend, 0)
+		return
+	}
+
+	// Pass 2: states and transitions.
+	for cname, ci in chain_names {
+		jc := file.chains[cname]
+		c := &set.chains[ci]
+		for sname, si in state_names[ci] {
+			js := jc.states[sname]
+			s := &c.states[si]
+			where_ := fmt.tprintf("%s.%s", cname, sname)
+			s.clip = clip_index(clips, js.clip)
+			if s.clip < 0 {
+				fail(&errors, "%s: no clip named %q", where_, js.clip)
+				s.clip = 0
+			}
+			s.loop = js.loop
+			s.interruptible = js.interruptible
+			s.speed = js.speed if js.speed > 0 else 1
+			s.next = make([]Transition, len(js.next))
+			for jt, k in js.next {
+				s.next[k] = compile(jt, ci, fmt.tprintf("%s next[%d]", where_, k), chain_names[:], state_names, &flags, known_flags, &errors)
+			}
+			if len(js.next) == 0 {
+				fail(&errors, "%s: no \"next\"; end with { \"to\": \"done\", \"on\": \"end\" }", where_)
+			}
+			if s.loop {
+				has_exit := false
+				for t in s.next do if t.trigger == .Flag do has_exit = true
+				if !has_exit && len(jc.interrupts) == 0 {
+					fail(&errors, "%s: loops forever (no flag transition)", where_)
+				}
+			}
+		}
+		c.interrupts = make([]Transition, len(jc.interrupts))
+		for jt, k in jc.interrupts {
+			c.interrupts[k] = compile(jt, ci, fmt.tprintf("%s interrupts[%d]", cname, k), chain_names[:], state_names, &flags, known_flags, &errors)
+		}
+	}
+
+	// "@chain" targets start at that chain's start state.
+	for &c in set.chains {
+		for &s in c.states do for &t in s.next do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
+		for &t in c.interrupts do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
+	}
+
+	set.flags = flags[:]
+	if errors > 0 {
+		fmt.eprintfln("chains: %s: %d error(s), file not loaded", path, errors)
+		return set, false
+	}
+	return set, true
+}
+
+chain_set_destroy :: proc(set: ^Chain_Set, allocator := context.allocator) {
+	if set == nil do return
+	virtual.arena_destroy(&set.arena)
+	free(set, allocator)
+}
+
+chain_find :: proc(set: ^Chain_Set, name: string) -> int {
+	for c, i in set.chains do if c.name == name do return i
+	return -1
+}
+
+// ---------------------------------------------------------------------------------
+// Player: one per character.
+
+Chain_Player :: struct {
+	set:      ^Chain_Set,
+	chain:    int,
+	state:    int,
+	time:     f32,   // seconds into the current state's clip (playback speed applied)
+	flags:    Flags, // conditions the game keeps current (chain_set_flag); chain_start clears them
+	latched:  int,   // index into state.next waiting for cycle end, -1 if none
+	done:     bool,  // reached "done"; the last clip holds its final frame
+
+	// Crossfade from the previous state, which keeps playing until the blend ends.
+	from_clip:   int,
+	from_time:   f32,
+	from_loop:   bool,
+	from_speed:  f32,
+	blend_time:  f32,
+	blend_len:   f32,
+	align_total: [3]f32, // alignment fed into the root over the blend
+	align_done:  [3]f32, // part of align_total already fed
+}
+
+chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int) {
+	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1}
+}
+
+chain_set_flag :: proc(p: ^Chain_Player, name: string, on := true) {
+	for f, i in p.set.flags {
+		if f == name {
+			if on do p.flags += {i}
+			else do p.flags -= {i}
+			return
+		}
+	}
+	// A flag no chain uses: nothing to do.
+}
+
+chain_current :: proc(p: ^Chain_Player) -> ^State {
+	return &p.set.chains[p.chain].states[p.state]
+}
+
+// Advance by dt seconds. Returns the root's movement this step in model space (rotate
+// by 1/rt.correction for world space, like root_motion_at), including root motion and
+// seam alignment. Several switches in one step are handled (up to 8).
+//
+// During a crossfade the outgoing clip keeps playing and the root motion of both clips
+// is blended by the same weight as the pose, so speed eases from one clip to the next.
+chain_update :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32) {
+	w: f32 = 1 // weight of the current state's root motion this step
+	from: [3]f32
+	if p.from_clip >= 0 {
+		rt_a := rts[p.from_clip]
+		t1 := p.from_time + dt * p.from_speed
+		from = root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop)
+		p.from_time = t1
+
+		w = blend_weight(p.blend_time + dt * 0.5, p.blend_len)
+		p.blend_time += dt
+		fed := p.align_total * blend_weight(p.blend_time, p.blend_len)
+		delta += fed - p.align_done
+		p.align_done = fed
+		if p.blend_time >= p.blend_len {
+			p.align_total, p.align_done = {}, {}
+			p.from_clip = -1
+		}
+	}
+	own := chain_advance(p, rts, dt)
+	return delta + from * (1 - w) + own * w
+}
+
+@(private)
+chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32) {
+	if p.done do return
+
+	remaining := dt
+	for _ in 0 ..< 8 {
+		st := chain_current(p)
+		rt := rts[st.clip]
+		chain := &p.set.chains[p.chain]
+		dur := max(rt.duration, 1e-4)
+		t0 := p.time
+		t1 := t0 + remaining * st.speed
+
+		// Where this step would cross a cycle end (loop) or the clip end (once).
+		boundary: f32 = -1
+		if st.loop {
+			if b := (math.floor(t0 / dur) + 1) * dur; t1 >= b do boundary = b
+		} else if t1 >= dur {
+			boundary = dur
+		}
+
+		// Which transition fires, and when.
+		pick: ^Transition
+		at := t1
+		if st.interruptible {
+			for &t in chain.interrupts {
+				if t.trigger == .Flag && t.flag in p.flags {
+					pick, at = &t, t0
+					break
+				}
+			}
+		}
+		if pick == nil {
+			for &t, k in st.next {
+				fires_now := t.trigger == .Flag && t.flag in p.flags
+				if fires_now && t.at == .Now {
+					pick, at = &t, t0
+					break
+				}
+				if fires_now && t.at == .Cycle_End && p.latched < 0 do p.latched = k
+				if boundary >= 0 && (t.trigger == .Clip_End || p.latched == k) {
+					pick, at = &t, boundary
+					break
+				}
+			}
+		}
+		if pick == nil && boundary >= 0 && !st.loop {
+			// Clip finished with nothing to go to: hold the last frame.
+			at = dur
+		}
+
+		delta += root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop)
+		p.time = at
+		if pick == nil {
+			return
+		}
+		remaining = max(t1 - at, 0) / st.speed
+		delta += chain_take(p, rts, pick^)
+		if p.done || remaining <= 0 do return
+		if p.from_clip >= 0 && p.blend_time == 0 {
+			// A crossfade starts inside this step. Its weight is still 0, so the rest of
+			// the step moves like the outgoing clip; the new clip's time runs on silently.
+			rt_a := rts[p.from_clip]
+			ta := p.from_time + remaining * p.from_speed
+			delta += root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop)
+			p.from_time = ta
+			p.time += remaining * chain_current(p).speed
+			return
+		}
+	}
+	return
+}
+
+@(private)
+chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: [3]f32) {
+	from := chain_current(p)
+	rt_a := rts[from.clip]
+	if t.to_state == DONE {
+		p.done = true
+		p.latched = -1
+		return
+	}
+	to := &p.set.chains[t.to_chain].states[t.to_state]
+	rt_b := rts[to.clip]
+
+	// Alignment: the jump between where A leaves the hips and where B starts them.
+	jump := hips_at(rt_a, p.time, from.loop) - hips_at(rt_b, 0, to.loop)
+	up := rotate(rt_a.correction, {0, 1, 0})
+	vertical := up * (jump[0] * up[0] + jump[1] * up[1] + jump[2] * up[2])
+	align: [3]f32
+	switch t.align {
+	case .None:
+	case .Horizontal: align = jump - vertical
+	case .Vertical:   align = vertical
+	case .Full:       align = jump
+	}
+
+	if t.blend > 0 {
+		p.from_clip, p.from_time, p.from_loop, p.from_speed = from.clip, p.time, from.loop, from.speed
+		p.blend_time, p.blend_len = 0, t.blend
+		// Alignment still owed by a blend this one cuts short carries over.
+		p.align_total = p.align_total - p.align_done + align
+		p.align_done = {}
+	} else {
+		delta = align + p.align_total - p.align_done
+		p.align_total, p.align_done = {}, {}
+		p.from_clip = -1
+	}
+
+	p.chain, p.state, p.time, p.latched = t.to_chain, t.to_state, 0, -1
+	return
+}
+
+// The pose to show: clip b at frame fb, crossfaded from clip a at frame fa by weight
+// w (1 = all b). a == b and w == 1 when not blending.
+chain_pose :: proc(p: ^Chain_Player, rts: []Retarget) -> (a: int, fa: f32, b: int, fb: f32, w: f32) {
+	st := chain_current(p)
+	b, fb, w = st.clip, frame_at(rts[st.clip], p.time, st.loop), 1
+	a, fa = b, fb
+	if p.from_clip >= 0 && p.blend_len > 0 {
+		a, fa = p.from_clip, frame_at(rts[p.from_clip], p.from_time, p.from_loop)
+		w = blend_weight(p.blend_time, p.blend_len)
+	}
+	return
+}
+
+// Pose the model for the current state, blending if a crossfade is running.
+chain_apply :: proc(p: ^Chain_Player, model: rl.Model, rts: []Retarget) {
+	a, fa, b, fb, w := chain_pose(p, rts)
+	if w >= 1 {
+		rl.UpdateModelAnimation(model, rts[b].animation, fb)
+	} else {
+		rl.UpdateModelAnimationEx(model, rts[a].animation, fa, rts[b].animation, fb, w)
+	}
+}
+
+// Crossfade weight: smoothstep, so the weight starts and stops changing gently and the
+// hips' speed has no kink at either end of the blend.
+blend_weight :: proc(time, length: f32) -> f32 {
+	if length <= 0 do return 1
+	x := clamp(time / length, 0, 1)
+	return x * x * (3 - 2 * x)
+}

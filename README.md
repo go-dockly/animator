@@ -63,6 +63,67 @@ animated for. Driving your movement at that speed (or picking the playback rate
 from your movement speed) keeps the feet from sliding. Turn clips (`turn_left`,
 `turn_right`) rotate the hips 90° and leave rotating the character to the game.
 
+## Chains
+
+Moves made of several clips (`climb_ladder_start → climb_ladder → climb_top`,
+`jump_up → fall_idle → fall_land | fall_roll`) are described in `chains.json` and
+played by `anim.Chain_Player`. The file holds the graph; the game owns the
+conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
+
+```json5
+"ladder_up": {
+  "start": "enter",
+  "interrupts": [ { "on": "hit", "to": "@fall.falling", "blend": 0.2 } ],
+  "states": {
+    "enter": { "clip": "climb_ladder_start", "next": [ { "to": "climb", "on": "end", "align": "full", "blend": 0.15 } ] },
+    "climb": { "clip": "climb_ladder", "loop": true, "interruptible": true,
+               "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.3 } ] },
+    "top":   { "clip": "climb_top", "next": [ { "to": "done", "on": "end" } ] }
+  }
+}
+```
+
+- `"on": "end"` switches when the clip finishes; any other value is a flag.
+- `"at": "cycle_end"` latches the flag and switches at the end of the current
+  loop cycle, so hands and feet are where the next clip expects them.
+- `"align"` keeps the hips where they are at the seam and moves the root
+  instead. Clips from different sources start at different heights (the ladder
+  loop starts 33 cm above where the ladder start ends), so use `"full"` there;
+  keep `"none"` or `"horizontal"` for ground locomotion so height doesn't drift.
+- `"blend"` crossfades (smoothstep). The outgoing clip keeps playing, and root
+  motion is blended by the same weight, so speed eases from one clip to the next.
+- `"to"` is a state, `"done"` (the game takes over) or `"@chain"` / `"@chain.state"`.
+- Under `"clips"`, `"vertical_root_motion": true` moves a clip's net rise into
+  root motion (ladders, climbing, stairs) so it loops in place. Don't use it
+  on clips that only bend the legs (`crouch_stand`); the feet must stay down.
+
+Typos fail the whole file with a message naming each one (unknown clip, state,
+flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.
+
+```odin
+clips := anim.clip_load_folder("anims")
+chains, ok := anim.chain_load("chains.json", clips[:])   // before retargeting
+rts := ...                                               // anim.retarget per clip, same order
+
+p: anim.Chain_Player
+anim.chain_start(&p, chains, anim.chain_find(chains, "ladder_up"))
+
+// every frame
+anim.chain_set_flag(&p, "at_top", soldier_at_top_of_ladder)
+root += anim.chain_update(&p, rts, dt)       // model space, like root_motion_at
+anim.chain_apply(&p, model, rts)
+if p.done { /* back to locomotion */ }
+```
+
+`odin run tools/chaincheck` loads the file, runs every chain on
+`glb/player.glb` and prints where each state starts, the travel per loop cycle
+and the largest sudden change in the hips' movement (a pop at a seam). Use the
+numbers to place anchors. On `player.glb` the ladder rises 0.46 m per cycle
+plus about 2.26 m for start and top.
+
+In the sandbox, `C` switches to chains: `LEFT/RIGHT` pick a chain, `1-9`/`ENTER`
+fire the flags the current state listens to, `R` restarts.
+
 ## Layout
 
 | Path | What |
@@ -70,6 +131,9 @@ from your movement speed) keeps the feet from sliding. Turn clips (`turn_left`,
 | `tools/fbx2anim/` | FBX → `.anim` converter (uses ufbx) |
 | `anim/clip.odin` | `.anim` loading |
 | `anim/retarget.odin` | retargeting onto a raylib model |
+| `anim/chain.odin` | chains: JSON loading, validation, player |
+| `chains.json` | ladder, fall and run-stop chains |
+| `tools/chaincheck/` | runs every chain and reports seams |
 | `main.odin` | sandbox viewer |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
 | `deps/` | ufbx C source, to rebuild the library |
