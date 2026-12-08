@@ -209,7 +209,7 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	}
 
 	// How the run leaves each state that waits for a flag.
-	if .ACTIVE in mu.header(ctx, "anim.Run", {.EXPANDED}) {
+	if .ACTIVE in mu.header(ctx, "Run", {.EXPANDED}) {
 		any := false
 		for &st, i in c.states {
 			exits := anim.state_exits(&st)
@@ -272,7 +272,7 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 	}
 
-	if r.ladder.ok && .ACTIVE in mu.header(ctx, "anim.Run_Ladder holds", {.EXPANDED}) {
+	if r.ladder.ok && .ACTIVE in mu.header(ctx, "Ladder holds", {.EXPANDED}) {
 		l := r.ladder
 		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, c.states[c.ladder.state].name))
 		mu.layout_row(ctx, {-1})
