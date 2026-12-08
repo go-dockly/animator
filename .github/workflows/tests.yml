@@ -1,0 +1,51 @@
+# Vet every package, run the anim tests (synthetic clips: no files, no GPU), build
+# the sandbox, and play every chain in assets/chains.json through on
+# assets/glb/player.glb with tools/chaincheck, which fails on seam pops.
+#
+# raylib is linked statically from Odin's vendor folder and needs the system's GL
+# and X11 libraries; chaincheck opens a hidden window (raylib loads the model's
+# meshes), so it runs on a virtual display.
+#
+# tools/fbx2anim is only checked, not built: it links ufbx, which is prebuilt for
+# macOS only. The converted clips in assets/anims are committed.
+
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: laytan/setup-odin@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          release: latest
+
+      - name: system libraries
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libx11-dev xvfb
+
+      - name: odin version
+        run: odin version
+
+      - name: vet
+        run: |
+          odin check anim -no-entry-point -vet -strict-style
+          odin check gui -no-entry-point -vet -strict-style
+          odin check . -vet -strict-style
+          odin check tools/chaincheck -vet -strict-style
+          odin check tools/fbx2anim -vet
+
+      - name: anim tests
+        run: odin test anim
+
+      - name: sandbox builds
+        run: odin build . -out:sandbox
+
+      - name: chains
+        run: xvfb-run -a odin run tools/chaincheck

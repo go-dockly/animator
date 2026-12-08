@@ -51,6 +51,7 @@ package anim
 import "core:encoding/json"
 import "core:fmt"
 import "core:math"
+import "core:mem"
 import "core:mem/virtual"
 import "core:os"
 import "core:slice"
@@ -174,17 +175,18 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 		free(set, allocator)
 		return nil, false
 	}
-	defer if !ok {
-		virtual.arena_destroy(&set.arena)
-		free(set, allocator)
-		set = nil
+	// On any failure the set is freed here and nil returned, so a caller's
+	// `defer chain_set_destroy(set)` is safe either way.
+	reject :: proc(set: ^Chain_Set, allocator: mem.Allocator) -> (^Chain_Set, bool) {
+		chain_set_destroy(set, allocator)
+		return nil, false
 	}
 	context.allocator = virtual.arena_allocator(&set.arena)
 
 	file: Json_File
 	if err := json.unmarshal(data, &file, .JSON5, context.temp_allocator); err != nil {
 		fmt.eprintfln("chains: %s: %v", path, err)
-		return set, false
+		return reject(set, allocator)
 	}
 
 	errors := 0
@@ -380,7 +382,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 	set.flags = flags[:]
 	if errors > 0 {
 		fmt.eprintfln("chains: %s: %d error(s), file not loaded", path, errors)
-		return set, false
+		return reject(set, allocator)
 	}
 	return set, true
 }

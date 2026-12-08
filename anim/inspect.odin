@@ -164,8 +164,6 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	chain_start(&p, set, chain)
 	root: [3]f32
 	last_key := -1
-	cycles := 0
-	prev_t: f32 = 0
 
 	for step in 0 ..< RUN_MAX_STEPS {
 		append(&r.steps, Run_Step{player = p, root = root})
@@ -180,26 +178,26 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 		st := chain_current(&p)
 		key := p.chain * 1000 + p.state
 		if key != last_key {
-			last_key, cycles, prev_t = key, 0, 0
+			last_key = key
 			p.flags = {}
 		}
 		exits := state_exits(st)
 		if len(exits) > 0 {
+			ours := p.chain == opts.chain
+			flag := exits[clamp(opts.exit[p.state] if ours else 0, 0, len(exits) - 1)]
 			dur := rts[st.clip].duration
-			fire := false
+			fire := p.time >= dur
 			if st.loop {
-				if p.time < prev_t || p.time >= f32(cycles + 1) * dur do cycles += 1
-				want := opts.cycles[p.state] if p.chain == opts.chain else 3
-				fire = cycles >= want
-			} else {
-				fire = p.time >= dur
+				// A loop leaves after `want` cycles. A cycle_end exit switches at the end
+				// of the cycle it was raised in, so it goes up during the last one.
+				want := opts.cycles[p.state] if ours else 3
+				done := int(p.time / dur)
+				waits := false
+				for tr in st.next do if tr.trigger == .Flag && tr.flag == flag do waits = tr.at == .Cycle_End
+				fire = done >= (want - 1 if waits else want)
 			}
-			if fire {
-				pick := opts.exit[p.state] if p.chain == opts.chain else 0
-				p.flags += {exits[clamp(pick, 0, len(exits) - 1)]}
-			}
+			if fire do p.flags += {flag}
 		}
-		prev_t = p.time
 		root += chain_update(&p, rts, RUN_DT)
 	}
 
