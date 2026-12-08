@@ -428,15 +428,21 @@ chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int) {
 	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1}
 }
 
+// A flag's id, to set it every frame without looking up its name: -1 if no chain
+// in the set uses it (setting it then does nothing).
+chain_flag_id :: proc(set: ^Chain_Set, name: string) -> int {
+	for f, i in set.flags do if f == name do return i
+	return -1
+}
+
+chain_set_flag_id :: proc(p: ^Chain_Player, id: int, on := true) {
+	if id < 0 || id >= MAX_FLAGS do return
+	if on do p.flags += {id}
+	else do p.flags -= {id}
+}
+
 chain_set_flag :: proc(p: ^Chain_Player, name: string, on := true) {
-	for f, i in p.set.flags {
-		if f == name {
-			if on do p.flags += {i}
-			else do p.flags -= {i}
-			return
-		}
-	}
-	// A flag no chain uses: nothing to do.
+	chain_set_flag_id(p, chain_flag_id(p.set, name), on)
 }
 
 chain_current :: proc(p: ^Chain_Player) -> ^State {

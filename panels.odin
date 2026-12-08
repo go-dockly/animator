@@ -35,11 +35,6 @@ COL_DIM   :: mu.Color{150, 154, 165, 255}
 COL_VALUE :: mu.Color{230, 214, 160, 255}
 COL_SEL   :: mu.Color{70, 92, 140, 255}
 
-POP_OK   :: 0.02 // metres per step²: below this a seam reads as smooth
-POP_BAD  :: 0.05
-HOLD_OK  :: 0.03 // metres off a rung or the ladder's plane
-HOLD_BAD :: 0.08
-
 STATE_COLORS := [?]mu.Color {
 	{70, 104, 150, 255},
 	{86, 128, 96, 255},
@@ -178,8 +173,8 @@ select_button :: proc(ctx: ^mu.Context, label: string, selected: bool) -> bool {
 panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if .ACTIVE not_in mu.header(ctx, "Clip", {.EXPANDED}) do return
 	c := s.clips[s.clip]
-	rt := s.rts[s.clip]
-	travel := to_world(rt, rt.root_motion[len(rt.root_motion) - 1], s.scale)
+	rt := s.rig.rts[s.clip]
+	travel := anim.rig_to_world(&s.rig, rt.root_motion[len(rt.root_motion) - 1])
 	value_row(ctx, "name", c.name)
 	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s", c.frame_count, c.fps, rt.duration))
 	value_row(ctx, "travel / cycle", fmt.tprintf("x %.2f  y %.2f  z %.2f m", travel.x, travel.y, travel.z))
@@ -204,7 +199,7 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 
 	if .ACTIVE in mu.header(ctx, "Chain", {.EXPANDED}) {
 		value_row(ctx, "name", c.name)
-		value_row(ctx, "run", fmt.tprintf("%.2f s, %d states%s", run_duration(r), len(r.segments), "  (cut at 60 s)" if r.cut else ""))
+		value_row(ctx, "run", fmt.tprintf("%.2f s, %d states%s", anim.run_duration(r), len(r.segments), "  (cut at 60 s)" if r.cut else ""))
 		for st, i in c.states {
 			label := fmt.tprintf("%s%s", st.name, " (start)" if i == c.start else "")
 			mu.layout_row(ctx, {UI_KEY_W, -1})
@@ -214,10 +209,10 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	}
 
 	// How the run leaves each state that waits for a flag.
-	if .ACTIVE in mu.header(ctx, "Run", {.EXPANDED}) {
+	if .ACTIVE in mu.header(ctx, "anim.Run", {.EXPANDED}) {
 		any := false
 		for &st, i in c.states {
-			exits := state_exits(&st)
+			exits := anim.state_exits(&st)
 			if len(exits) == 0 do continue
 			any = true
 			mu.push_id(ctx, st.name)
@@ -262,8 +257,8 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			mu.push_id(ctx, uintptr(k))
 			mu.layout_row(ctx, {-58, -1})
 			name := fmt.tprintf("%s -> %s", seg_name(s, a), seg_name(s, b))
-			if .SUBMIT in mu.button(ctx, name, .NONE, {}) do seek(s, f32(b.first) * RUN_DT)
-			coloured(ctx, fmt.tprintf("%.1f", b.pop * 100), grade(b.pop, POP_OK, POP_BAD))
+			if .SUBMIT in mu.button(ctx, name, .NONE, {}) do seek(s, f32(b.first) * anim.RUN_DT)
+			coloured(ctx, fmt.tprintf("%.1f", b.pop * 100), grade(b.pop, anim.POP_OK, anim.POP_BAD))
 			mu.layout_row(ctx, {14, -1})
 			mu.label(ctx, "")
 			// What "align" moved into the root, and what it left for the crossfade to hide.
@@ -272,12 +267,12 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			if left != {} && math.abs(left.x) + math.abs(left.y) + math.abs(left.z) > 0.005 {
 				detail = fmt.tprintf("%s, %.0f/%.0f/%.0f cm left to the blend", detail, left.x * 100, left.y * 100, left.z * 100)
 			}
-			coloured(ctx, fmt.tprintf("%s, blend %.2f s", detail, f32(b.blend) * RUN_DT), COL_DIM)
+			coloured(ctx, fmt.tprintf("%s, blend %.2f s", detail, f32(b.blend) * anim.RUN_DT), COL_DIM)
 			mu.pop_id(ctx)
 		}
 	}
 
-	if r.ladder.ok && .ACTIVE in mu.header(ctx, "Ladder holds", {.EXPANDED}) {
+	if r.ladder.ok && .ACTIVE in mu.header(ctx, "anim.Run_Ladder holds", {.EXPANDED}) {
 		l := r.ladder
 		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, c.states[c.ladder.state].name))
 		mu.layout_row(ctx, {-1})
@@ -289,20 +284,20 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		coloured(ctx, "dy", COL_DIM)
 		coloured(ctx, "dz", COL_DIM)
 		sorted := slice.clone(r.contacts[:], context.temp_allocator)
-		slice.sort_by(sorted, proc(a, b: Contact) -> bool {return a.first < b.first})
+		slice.sort_by(sorted, proc(a, b: anim.Run_Contact) -> bool {return a.first < b.first})
 		for k, i in sorted {
 			if k.chain != s.chain do continue
 			mu.push_id(ctx, uintptr(i))
 			mu.layout_row(ctx, {46, 70, 76, 60, -1})
-			if .SUBMIT in mu.button(ctx, fmt.tprintf("%.2f", f32(k.first) * RUN_DT), .NONE, {}) do seek(s, f32(k.first) * RUN_DT)
+			if .SUBMIT in mu.button(ctx, fmt.tprintf("%.2f", f32(k.first) * anim.RUN_DT), .NONE, {}) do seek(s, f32(k.first) * anim.RUN_DT)
 			mu.label(ctx, s.chains.chains[k.chain].states[k.state].name)
 			mu.label(ctx, limb_name(k.limb))
 			if k.ground {
 				coloured(ctx, "floor", COL_DIM)
 				coloured(ctx, "", COL_DIM)
 			} else {
-				coloured(ctx, fmt.tprintf("%+.1f", k.rung_dy * 100), grade(abs(k.rung_dy), HOLD_OK, HOLD_BAD))
-				coloured(ctx, fmt.tprintf("%+.1f", k.plane_dz * 100), grade(abs(k.plane_dz), HOLD_OK, HOLD_BAD))
+				coloured(ctx, fmt.tprintf("%+.1f", k.rung_dy * 100), grade(abs(k.rung_dy), anim.HOLD_OK, anim.HOLD_BAD))
+				coloured(ctx, fmt.tprintf("%+.1f", k.plane_dz * 100), grade(abs(k.plane_dz), anim.HOLD_OK, anim.HOLD_BAD))
 			}
 			mu.pop_id(ctx)
 		}
@@ -368,13 +363,13 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if .SUBMIT in mu.button(ctx, ">|") do seek_seam(s, 1)
 	status := ""
 	if s.mode == .Chain {
-		if seg := run_segment_at(&s.run, run_step_at(&s.run, s.t)); seg != nil {
-			p := &s.run.steps[run_step_at(&s.run, s.t)].player
+		if seg := anim.run_segment_at(&s.run, anim.run_step_at(&s.run, s.t)); seg != nil {
+			p := &s.run.steps[anim.run_step_at(&s.run, s.t)].player
 			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[anim.chain_current(p).clip].name,
 				fmt.tprintf("   blending from %s", s.clips[p.from_clip].name) if p.from_clip >= 0 else "")
 		}
 	} else {
-		rt := s.rts[s.clip]
+		rt := s.rig.rts[s.clip]
 		status = fmt.tprintf("%s   frame %.1f / %d", s.clips[s.clip].name, anim.frame_at(rt, s.t, s.loop), rt.animation.keyframeCount - 1)
 	}
 	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4)), total, status))
@@ -397,31 +392,31 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if s.mode == .Chain {
 		run := &s.run
 		for seg, k in run.segments {
-			x0 := x_of(r, f32(seg.first) * RUN_DT, total)
-			x1 := x_of(r, f32(seg.first + seg.count) * RUN_DT, total)
+			x0 := x_of(r, f32(seg.first) * anim.RUN_DT, total)
+			x1 := x_of(r, f32(seg.first + seg.count) * anim.RUN_DT, total)
 			box := mu.Rect{x0, r.y, max(x1 - x0, 1), r.h - 12}
 			mu.draw_rect(ctx, box, STATE_COLORS[seg.state % len(STATE_COLORS)])
 			if seg.blend > 0 {
-				xb := x_of(r, f32(seg.first + seg.blend) * RUN_DT, total)
+				xb := x_of(r, f32(seg.first + seg.blend) * anim.RUN_DT, total)
 				mu.draw_rect(ctx, {x0, r.y, max(xb - x0, 1), r.h - 12}, {255, 255, 255, 40})
 			}
 			mu.push_clip_rect(ctx, box)
 			mu.draw_text(ctx, font, seg_name(s, seg), {x0 + 5, r.y + 4}, {235, 236, 240, 255})
 			mu.draw_text(ctx, font, s.clips[s.chains.chains[seg.chain].states[seg.state].clip].name, {x0 + 5, r.y + 18}, {200, 202, 210, 200})
 			mu.pop_clip_rect(ctx)
-			if k > 0 do mu.draw_rect(ctx, {x0 - 1, r.y - 2, 3, r.h - 8}, grade(seg.pop, POP_OK, POP_BAD))
+			if k > 0 do mu.draw_rect(ctx, {x0 - 1, r.y - 2, 3, r.h - 8}, grade(seg.pop, anim.POP_OK, anim.POP_BAD))
 		}
 		// Holds along the bottom: feet below, hands above.
 		for c in run.contacts {
-			x0 := x_of(r, f32(c.first) * RUN_DT, total)
-			x1 := x_of(r, f32(c.last) * RUN_DT, total)
-			y := r.y + r.h - (5 if is_foot(c.limb) else 10)
-			col := mu.Color{110, 200, 230, 255} if is_foot(c.limb) else mu.Color{235, 205, 110, 255}
-			if off_ladder(run, c) do col = COL_BAD
+			x0 := x_of(r, f32(c.first) * anim.RUN_DT, total)
+			x1 := x_of(r, f32(c.last) * anim.RUN_DT, total)
+			y := r.y + r.h - (5 if anim.is_foot(c.limb) else 10)
+			col := mu.Color{110, 200, 230, 255} if anim.is_foot(c.limb) else mu.Color{235, 205, 110, 255}
+			if anim.off_ladder(run, c) do col = COL_BAD
 			mu.draw_rect(ctx, {x0, y, max(x1 - x0, 2), 3}, col)
 		}
 	} else {
-		rt := s.rts[s.clip]
+		rt := s.rig.rts[s.clip]
 		mu.draw_rect(ctx, {r.x, r.y, r.w, r.h - 12}, STATE_COLORS[0])
 		// A tick every keyframe when they fit, else every 10.
 		every := 1 if f32(r.w) / f32(rt.animation.keyframeCount) > 6 else 10
@@ -460,7 +455,7 @@ grade :: proc(v, ok, bad: f32) -> mu.Color {
 	return COL_BAD
 }
 
-limb_name :: proc(l: Limb) -> string {
+limb_name :: proc(l: anim.Limb) -> string {
 	switch l {
 	case .Left_Hand:  return "left hand"
 	case .Right_Hand: return "right hand"
@@ -470,18 +465,13 @@ limb_name :: proc(l: Limb) -> string {
 	return ""
 }
 
-seg_name :: proc(s: ^Sandbox, seg: Segment) -> string {
+seg_name :: proc(s: ^Sandbox, seg: anim.Run_Segment) -> string {
 	c := s.chains.chains[seg.chain]
 	if seg.chain == s.chain do return c.states[seg.state].name
 	return fmt.tprintf("%s.%s", c.name, c.states[seg.state].name)
 }
 
-run_segment_at :: proc(r: ^Run, step: int) -> ^Segment {
-	for &seg in r.segments do if step >= seg.first && step < seg.first + seg.count do return &seg
-	return nil
-}
-
 run_current :: proc(s: ^Sandbox) -> ^anim.Chain_Player {
 	if s.mode != .Chain || len(s.run.steps) == 0 do return nil
-	return &s.run.steps[run_step_at(&s.run, s.t)].player
+	return &s.run.steps[anim.run_step_at(&s.run, s.t)].player
 }

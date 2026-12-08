@@ -1,0 +1,171 @@
+package anim
+
+// What a game uses: one Rig per character model, one Animator per character.
+//
+//   rig, _ := anim.rig_make(soldier_model, clips[:], units_per_metre = 100)
+//   at_top := anim.chain_flag_id(chains, "at_top")
+//
+//   a := anim.Animator{rig = &rig, chains = chains, position = {4, 0, 2}}
+//   anim.animator_play_chain(&a, anim.chain_find(chains, "ladder_up"))
+//
+//   // every frame
+//   anim.animator_set_flag(&a, at_top, soldier_reached_top)
+//   anim.animator_update(&a, dt)          // moves a.position by the root motion
+//   if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
+//   anim.animator_draw(&a)                // poses the shared model and draws it
+//
+// Everything an Animator reports is in world metres with Y up; `yaw` turns the
+// character about Y (0 faces +Z). The model's own units and axes stay inside the Rig.
+
+import "core:math"
+import "core:math/linalg"
+import rl "vendor:raylib"
+
+// Shared by every character drawn with the same model: the clips retargeted onto it
+// once. Several soldiers on one model share one Rig.
+Rig :: struct {
+	model:    rl.Model,
+	clips:    []Clip,       // not owned; the slice the rig was made from
+	rts:      []Retarget,   // one per clip, same order
+	to_world: quaternion128, // model space -> character space (Y up, facing +Z)
+	scale:    f32,          // metres per model unit
+}
+
+// Retarget every clip onto the model. Load chains (chain_load) before this: its clip
+// options change the clips.
+rig_make :: proc(model: rl.Model, clips: []Clip, units_per_metre: f32 = 1, allocator := context.allocator) -> (rig: Rig, ok: bool) {
+	if len(clips) == 0 do return {}, false
+	rig.model = model
+	rig.clips = clips
+	rig.scale = 1 / units_per_metre
+	rig.rts = make([]Retarget, len(clips), allocator)
+	for c, i in clips {
+		rt, rt_ok := retarget(model, c, allocator)
+		if !rt_ok {
+			rig_destroy(&rig, allocator)
+			return {}, false
+		}
+		rig.rts[i] = rt
+	}
+	rig.to_world = 1 / rig.rts[0].correction
+	return rig, true
+}
+
+rig_destroy :: proc(rig: ^Rig, allocator := context.allocator) {
+	for &rt in rig.rts do retarget_destroy(&rt, allocator)
+	delete(rig.rts, allocator)
+	rig^ = {}
+}
+
+rig_clip :: proc(rig: ^Rig, name: string) -> int {
+	for c, i in rig.clips do if c.name == name do return i
+	return -1
+}
+
+// A model-space position or offset in character space, metres.
+rig_to_world :: proc(rig: ^Rig, v: [3]f32) -> [3]f32 {
+	return linalg.mul(rig.to_world, v) * rig.scale
+}
+
+// One character.
+Animator :: struct {
+	rig:      ^Rig,
+	chains:   ^Chain_Set,
+	position: [3]f32, // world metres: where the character stands
+	yaw:      f32,    // radians about +Y; 0 faces +Z
+
+	in_chain: bool,
+	player:   Chain_Player,
+	clip:     int,  // when not in a chain
+	time:     f32,
+	loop:     bool,
+}
+
+animator_play_clip :: proc(a: ^Animator, clip: int, loop := true) {
+	a.in_chain, a.clip, a.time, a.loop = false, clip, 0, loop
+}
+
+animator_play_chain :: proc(a: ^Animator, chain: int) {
+	a.in_chain = true
+	chain_start(&a.player, a.chains, chain)
+}
+
+animator_set_flag :: proc(a: ^Animator, flag_id: int, on := true) {
+	if a.in_chain do chain_set_flag_id(&a.player, flag_id, on)
+}
+
+// A chain reached "done", or a clip played once reached its end.
+animator_finished :: proc(a: ^Animator) -> bool {
+	if a.in_chain do return a.player.done && a.player.from_clip < 0
+	return !a.loop && a.time >= a.rig.rts[a.clip].duration
+}
+
+// Advance by dt seconds and move the character by its root motion. Returns the move,
+// world metres.
+animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
+	local: [3]f32
+	if a.in_chain {
+		local = chain_update(&a.player, a.rig.rts, dt)
+	} else {
+		rt := a.rig.rts[a.clip]
+		t1 := a.time + dt
+		if !a.loop do t1 = min(t1, rt.duration)
+		local = root_motion_at(rt, t1, a.loop) - root_motion_at(rt, a.time, a.loop)
+		a.time = t1
+	}
+	moved = linalg.mul(yaw_rotation(a.yaw), rig_to_world(a.rig, local))
+	a.position += moved
+	return
+}
+
+// Pose the rig's model for this character and set its transform. The model is shared,
+// so call this right before drawing this character (animator_draw does both).
+animator_pose :: proc(a: ^Animator) {
+	if a.in_chain {
+		chain_apply(&a.player, a.rig.model, a.rig.rts)
+	} else {
+		rt := a.rig.rts[a.clip]
+		rl.UpdateModelAnimation(a.rig.model, rt.animation, frame_at(rt, a.time, a.loop))
+	}
+	a.rig.model.transform = rl.QuaternionToMatrix(yaw_rotation(a.yaw) * a.rig.to_world)
+}
+
+animator_draw :: proc(a: ^Animator, tint := rl.WHITE) {
+	animator_pose(a)
+	rl.DrawModel(a.rig.model, a.position, a.rig.scale, tint)
+}
+
+// The hips in world metres (for cameras, picking, line of sight).
+animator_hips :: proc(a: ^Animator) -> [3]f32 {
+	local: [3]f32
+	if a.in_chain {
+		local = pose_bone(&a.player, a.rig.rts, a.rig.rts[0].hips)
+	} else {
+		local = hips_at(a.rig.rts[a.clip], a.time, a.loop)
+	}
+	return a.position + linalg.mul(yaw_rotation(a.yaw), rig_to_world(a.rig, local))
+}
+
+yaw_rotation :: proc(yaw: f32) -> quaternion128 {
+	return quaternion128(linalg.quaternion_angle_axis_f32(yaw, {0, 1, 0}))
+}
+
+// A bone's model-space position in a chain player's pose, blended the way chain_apply
+// blends.
+pose_bone :: proc(p: ^Chain_Player, rts: []Retarget, bone: int) -> [3]f32 {
+	if bone < 0 do return {}
+	a, fa, b, fb, w := chain_pose(p, rts)
+	pa := key_bone(rts[a], fa, bone)
+	pb := key_bone(rts[b], fb, bone)
+	return pa + (pb - pa) * w
+}
+
+// A bone's model-space position at a fractional keyframe.
+key_bone :: proc(rt: Retarget, frame: f32, bone: int) -> [3]f32 {
+	last := int(rt.animation.keyframeCount) - 1
+	i := clamp(int(frame), 0, last)
+	j := min(i + 1, last)
+	a := rt.animation.keyframePoses[i][bone].translation
+	b := rt.animation.keyframePoses[j][bone].translation
+	return a + (b - a) * (frame - math.floor(frame) if i < last else 0)
+}

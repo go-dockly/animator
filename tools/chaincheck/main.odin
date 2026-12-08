@@ -1,113 +1,137 @@
-// Checks chains.json against the clips and runs every chain on a character,
-// reporting each seam and the largest sudden change in the hips' movement between two
-// frames (a pop at a seam shows up there; a fast but smooth clip doesn't).
+// Checks the chain file against the clips and plays every chain through on a
+// character, the same way the sandbox does (anim.run_record).
 //
-//   odin run tools/chaincheck -- [assets/chains.json] [assets/glb/player.glb]
+//   odin run tools/chaincheck                      # assets/chains.json on assets/glb/player.glb
+//   odin run tools/chaincheck -- -strict           # holds that miss a ladder fail too
+//   odin run tools/chaincheck -- -chains=other.json -model=other.glb -units=1
 //
-// Flags are fired automatically: loops get their exit flag after 3 cycles. Root
-// positions are in metres, character space (x right, y up, z forward); use them to
-// place anchors: e.g. the ladder's bottom anchor sits where "climb" starts minus
-// "enter"'s offset, and a ladder of height h needs (h - fixed rise) / cycle rise cycles.
+// For each chain it prints where each state starts (root position, metres: x right,
+// y up, z forward), the travel per loop cycle, how much each seam pops (the largest
+// change of the hips' movement from one step to the next around the switch), and for
+// ladder chains how many hand and foot holds land on the fitted ladder.
+//
+// Exit status 1 if the file doesn't load, a chain doesn't finish, or a seam pops more
+// than anim.POP_BAD; with -strict also if a hold misses the ladder by more than
+// anim.HOLD_BAD. Needs a window (raylib loads the model's meshes): headless, run it
+// under xvfb-run.
 package chaincheck
 
 import "core:fmt"
-import "core:math/linalg"
 import "core:os"
+import "core:strconv"
+import "core:strings"
 import rl "vendor:raylib"
 
 import anim "../../anim"
 
-DT :: 1.0 / 60
-
 main :: proc() {
-	chains_path := len(os.args) > 1 ? os.args[1] : "assets/chains.json"
-	model_path := len(os.args) > 2 ? os.args[2] : "assets/glb/player.glb"
+	chains_path := "assets/chains.json"
+	model_path := "assets/glb/player.glb"
+	anims_dir := "assets/anims"
+	units: f32 = 100 // player.glb is in centimetres
+	strict := false
+	for arg in os.args[1:] {
+		key, _, value := strings.partition(arg, "=")
+		switch key {
+		case "-chains": chains_path = value
+		case "-model":  model_path = value
+		case "-anims":  anims_dir = value
+		case "-units":  units, _ = strconv.parse_f32(value)
+		case "-strict": strict = true
+		case:
+			fmt.eprintfln("unknown argument %s (use -chains= -model= -anims= -units= -strict)", arg)
+			os.exit(2)
+		}
+	}
 
 	rl.SetTraceLogLevel(.WARNING)
 	rl.SetConfigFlags({.WINDOW_HIDDEN})
 	rl.InitWindow(64, 64, "chaincheck")
 	defer rl.CloseWindow()
 
-	clips := anim.clip_load_folder("assets/anims")
+	clips := anim.clip_load_folder(anims_dir)
+	if len(clips) == 0 {
+		fmt.eprintfln("no clips in %s", anims_dir)
+		os.exit(1)
+	}
 	set, ok := anim.chain_load(chains_path, clips[:])
 	if !ok do os.exit(1)
+	model := rl.LoadModel(strings.clone_to_cstring(model_path))
+	rig, rig_ok := anim.rig_make(model, clips[:], units)
+	if !rig_ok {
+		fmt.eprintfln("%s: cannot retarget onto this model", model_path)
+		os.exit(1)
+	}
 	fmt.printfln("%s: %d chains, flags %v", chains_path, len(set.chains), set.flags)
 
-	model := rl.LoadModel(fmt.ctprint(model_path))
-	rts := make([]anim.Retarget, len(clips))
-	for c, i in clips do rts[i], _ = anim.retarget(model, c)
-
+	failed := 0
 	for c, ci in set.chains {
-		fmt.printfln("\n== %s", c.name)
-		p: anim.Chain_Player
-		anim.chain_start(&p, set, ci)
-		root: [3]f32
-		prev_hips := hips_world(&p, rts, root)
-		prev_step: [3]f32
-		first := true
-		worst: f32 = 0
-		worst_at := ""
-		last_state := -1
-		last_chain := -1
-		cycles := 0
-		prev_t: f32 = 0
-		for step in 0 ..< 60 * 40 {
-			st := anim.chain_current(&p)
-			if p.state != last_state || p.chain != last_chain {
-				up := linalg.mul(1 / rts[st.clip].correction, root)
-				fmt.printf("  %6.2fs  -> %-10s (%s)  root (%.2f, %.2f, %.2f) m", f32(step) * DT, st.name, clips[st.clip].name,
-					up.x / M, up.y / M, up.z / M)
-				if st.loop {
-					rt := rts[st.clip]
-					cyc := linalg.mul(1 / rt.correction, rt.root_motion[len(rt.root_motion) - 1]) / M
-					fmt.printf("   each cycle (%.2f, %.2f, %.2f) m in %.2f s", cyc.x, cyc.y, cyc.z, rt.duration / st.speed)
+		opts: anim.Run_Options
+		anim.run_options_reset(&opts, set, ci)
+		r: anim.Run
+		anim.run_record(&r, set, ci, &opts, &rig)
+
+		fmt.printfln("\n== %s  (%.2f s)", c.name, anim.run_duration(&r))
+		problems := make([dynamic]string, context.temp_allocator)
+		for seg, k in r.segments {
+			st := set.chains[seg.chain].states[seg.state]
+			root := anim.rig_to_world(&rig, r.steps[seg.first].root)
+			name := st.name if seg.chain == ci else fmt.tprintf("%s.%s", set.chains[seg.chain].name, st.name)
+			fmt.printf("  %6.2fs  %-10s %-20s root (%5.2f, %5.2f, %5.2f) m", f32(seg.first) * anim.RUN_DT, name, clips[st.clip].name, root.x, root.y, root.z)
+			if k > 0 {
+				mark := ""
+				if seg.pop >= anim.POP_BAD {
+					mark = "  <-- POP"
+					append(&problems, fmt.tprintf("seam into %s pops %.1f cm", name, seg.pop * 100))
 				}
-				fmt.println()
-				last_state, last_chain, cycles, prev_t = p.state, p.chain, 0, 0
+				fmt.printf("   seam pop %.1f cm%s", seg.pop * 100, mark)
 			}
-			// Fire the exit flag of a loop after 3 cycles.
 			if st.loop {
-				if p.time < prev_t || p.time >= f32(cycles + 1) * rts[st.clip].duration do cycles += 1
-				if cycles >= 3 do for t in st.next do if t.trigger == .Flag {
-					anim.chain_set_flag(&p, set.flags[t.flag])
-					break
+				rt := rig.rts[st.clip]
+				cyc := anim.rig_to_world(&rig, rt.root_motion[len(rt.root_motion) - 1])
+				fmt.printf("   each cycle (%.2f, %.2f, %.2f) m in %.2f s", cyc.x, cyc.y, cyc.z, rt.duration / st.speed)
+			}
+			fmt.println()
+		}
+		if r.cut do append(&problems, "did not finish within a minute")
+
+		if r.ladder.ok {
+			on, off, floor := 0, 0, 0
+			worst: anim.Run_Contact
+			worst_off: f32 = 0
+			for h in r.contacts {
+				if h.ground {
+					floor += 1
+					continue
+				}
+				if anim.off_ladder(&r, h) {
+					off += 1
+					if d := max(abs(h.rung_dy), abs(h.plane_dz)); d > worst_off do worst, worst_off = h, d
+				} else {
+					on += 1
 				}
 			}
-			prev_t = p.time
-			root += anim.chain_update(&p, rts, DT)
-			if p.done && p.from_clip < 0 do break
-			h := hips_world(&p, rts, root)
-			// A pop is a sudden change of the hips' velocity, not a fast clip.
-			step_v := h - prev_hips
-			jerk := linalg.length(step_v - prev_step) / M
-			prev_step = step_v
-			if first {
-				first = false
-				jerk = 0
+			fmt.printf("  ladder: rungs %.3f m apart; holds: %d on the ladder, %d off, %d on the floor", r.ladder.pitch, on, off, floor)
+			if off > 0 {
+				fmt.printf(" (worst: %s %v at %.2fs, %.0f cm off the rungs, %.0f cm off the plane)",
+					set.chains[worst.chain].states[worst.state].name, worst.limb, f32(worst.first) * anim.RUN_DT, worst.rung_dy * 100, worst.plane_dz * 100)
+				if strict do append(&problems, fmt.tprintf("%d holds miss the ladder", off))
 			}
-			if d := jerk; d > worst {
-				worst = d
-				worst_at = fmt.aprintf("%.2fs in %s", f32(step + 1) * DT, anim.chain_current(&p).name)
-			}
-			prev_hips = h
+			fmt.println()
 		}
-		end := linalg.mul(1 / rts[0].correction, root)
-		fmt.printfln("  done: root (%.2f, %.2f, %.2f) m, largest change of hips step %.3f m (%s)%s", end.x / M, end.y / M, end.z / M, worst, worst_at,
-			"  <-- POP" if worst > 0.03 else "")
+
+		if len(problems) > 0 {
+			failed += 1
+			for p in problems do fmt.printfln("  FAIL: %s", p)
+		} else {
+			fmt.println("  ok")
+		}
+		anim.run_destroy(&r)
+		anim.run_options_destroy(&opts)
+		free_all(context.temp_allocator)
 	}
-}
-
-M :: 100 // player.glb units per metre
-
-// Hips in model space, root included, blended the way chain_apply blends.
-hips_world :: proc(p: ^anim.Chain_Player, rts: []anim.Retarget, root: [3]f32) -> [3]f32 {
-	a, fa, b, fb, w := anim.chain_pose(p, rts)
-	ha := frame_hips(rts[a], fa)
-	hb := frame_hips(rts[b], fb)
-	// The alignment still owed to the root is where the hips are drawn relative to now.
-	return root + ha + (hb - ha) * w
-}
-
-frame_hips :: proc(rt: anim.Retarget, f: f32) -> [3]f32 {
-	return anim.hips_at(rt, f / rt.fps, false)
+	if failed > 0 {
+		fmt.printfln("\n%d of %d chains failed", failed, len(set.chains))
+		os.exit(1)
+	}
 }

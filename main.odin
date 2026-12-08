@@ -4,7 +4,7 @@
 //   odin run .
 //
 // Pick a clip or a chain in the Library panel. A chain is played through start to
-// finish with its flags fired by the Run settings, then can be scrubbed, stepped and
+// finish with its flags fired by the anim.Run settings, then can be scrubbed, stepped and
 // replayed on the timeline; the Inspector lists its seams and, for ladder chains,
 // every hand and foot hold measured against a ladder fitted to the climbing loop.
 // The panels' Keys section lists the shortcuts.
@@ -40,17 +40,16 @@ Mode :: enum {
 
 Sandbox :: struct {
 	model:  rl.Model,
-	scale:  f32,
 	clips:  []anim.Clip,
-	rts:    []anim.Retarget,
+	rig:    anim.Rig, // the clips retargeted onto the model
 	groups: []Clip_Group,
 	chains: ^anim.Chain_Set, // nil if chains.json didn't load
 
 	mode:      Mode,
 	clip:      int,
 	chain:     int,
-	run:       Run,
-	opts:      Run_Options,
+	run:       anim.Run,
+	opts:      anim.Run_Options,
 	run_dirty: bool,
 
 	t:          f32, // seconds into the clip or the run
@@ -98,7 +97,6 @@ main :: proc() {
 	rl.SetTargetFPS(60)
 
 	s := Sandbox {
-		scale = 1.0 / MODEL_UNITS_PER_METRE,
 		speed = 1, loop = true, travel = true, playing = true,
 		show_mesh = true, show_trail = true, show_contacts = true, show_ladder = true, follow = true,
 		yaw = 0.7, pitch = 0.25, distance = 5,
@@ -127,22 +125,16 @@ main :: proc() {
 	if chains_ok do s.chains = chains
 	else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 
-	s.rts = make([]anim.Retarget, len(clips))
-	defer {
-		for &rt in s.rts do anim.retarget_destroy(&rt)
-		delete(s.rts)
-	}
-	for c, i in clips {
-		rt, ok := anim.retarget(s.model, c)
-		if !ok do return
-		s.rts[i] = rt
-	}
-	if s.rts[0].missing > 0 {
-		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rts[0].missing)
+	rig_ok: bool
+	s.rig, rig_ok = anim.rig_make(s.model, s.clips, MODEL_UNITS_PER_METRE)
+	if !rig_ok do return
+	defer anim.rig_destroy(&s.rig)
+	if s.rig.rts[0].missing > 0 {
+		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rig.rts[0].missing)
 	}
 	s.groups = group_clips(s.clips)
-	defer run_destroy(&s.run)
-	defer run_options_destroy(&s.opts)
+	defer anim.run_destroy(&s.run)
+	defer anim.run_options_destroy(&s.opts)
 
 	for c, i in s.clips do if c.name == "idle" do s.clip = i
 	if args.clip != "" do for c, i in s.clips do if c.name == args.clip do s.clip = i
@@ -171,9 +163,9 @@ main :: proc() {
 		panels(&ui, &s)
 
 		if s.run_dirty && s.mode == .Chain {
-			run_record(&s.run, s.chains, s.chain, &s.opts, s.model, s.rts, s.scale)
+			anim.run_record(&s.run, s.chains, s.chain, &s.opts, &s.rig)
 			s.run_dirty = false
-			s.t = min(s.t, run_duration(&s.run))
+			s.t = min(s.t, anim.run_duration(&s.run))
 		}
 		if args.has_at && frames == 1 {
 			seek(&s, args.at)
@@ -219,12 +211,12 @@ main :: proc() {
 			if s.show_ladder && s.run.ladder.ok do draw_ladder(s.run.ladder)
 			if s.show_trail do draw_trail(&s)
 		}
-		if s.show_mesh do rl.DrawModel(s.model, position, s.scale, rl.WHITE)
+		if s.show_mesh do rl.DrawModel(s.model, position, s.rig.scale, rl.WHITE)
 		if s.mode == .Chain && s.show_contacts do draw_contacts(&s)
 		if s.show_bones {
 			rlgl.DrawRenderBatchActive()
 			rlgl.DisableDepthTest()
-			draw_bones(s.model, 1 / s.rts[0].correction, position, s.scale)
+			draw_bones(s.model, s.rig.to_world, position, s.rig.scale)
 			rlgl.DrawRenderBatchActive()
 			rlgl.EnableDepthTest()
 		}
@@ -250,7 +242,7 @@ select_clip :: proc(s: ^Sandbox, i: int) {
 
 select_chain :: proc(s: ^Sandbox, i: int) {
 	if s.mode != .Chain || s.chain != i || len(s.opts.cycles) == 0 {
-		run_options_reset(&s.opts, s.chains, i)
+		anim.run_options_reset(&s.opts, s.chains, i)
 	}
 	s.mode, s.chain, s.t, s.held_end = .Chain, i, 0, 0
 	s.run_dirty, s.playing = true, true
@@ -267,8 +259,8 @@ select_next :: proc(s: ^Sandbox, d: int) {
 }
 
 sandbox_duration :: proc(s: ^Sandbox) -> f32 {
-	if s.mode == .Chain do return run_duration(&s.run)
-	return s.rts[s.clip].duration
+	if s.mode == .Chain do return anim.run_duration(&s.run)
+	return s.rig.rts[s.clip].duration
 }
 
 seek :: proc(s: ^Sandbox, t: f32) {
@@ -280,9 +272,9 @@ seek :: proc(s: ^Sandbox, t: f32) {
 step_frames :: proc(s: ^Sandbox, n: int) {
 	s.playing = false
 	if s.mode == .Chain {
-		seek(s, (math.round(s.t / RUN_DT) + f32(n)) * RUN_DT)
+		seek(s, (math.round(s.t / anim.RUN_DT) + f32(n)) * anim.RUN_DT)
 	} else {
-		fps := s.rts[s.clip].fps
+		fps := s.rig.rts[s.clip].fps
 		seek(s, (math.round(s.t * fps) + f32(n)) / fps)
 	}
 }
@@ -290,19 +282,19 @@ step_frames :: proc(s: ^Sandbox, n: int) {
 // To the previous / next seam, landing a few steps before it so the switch plays.
 seek_seam :: proc(s: ^Sandbox, dir: int) {
 	if s.mode != .Chain do return
-	now := run_step_at(&s.run, s.t)
+	now := anim.run_step_at(&s.run, s.t)
 	LEAD :: 6
 	if dir > 0 {
 		for seg in s.run.segments[1:] {
 			if seg.first - LEAD > now + 1 {
-				seek(s, f32(seg.first - LEAD) * RUN_DT)
+				seek(s, f32(seg.first - LEAD) * anim.RUN_DT)
 				return
 			}
 		}
 	} else {
 		#reverse for seg in s.run.segments[1:] {
 			if seg.first - LEAD < now - 1 {
-				seek(s, f32(seg.first - LEAD) * RUN_DT)
+				seek(s, f32(seg.first - LEAD) * anim.RUN_DT)
 				return
 			}
 		}
@@ -314,13 +306,13 @@ advance :: proc(s: ^Sandbox, dt: f32) {
 	if !s.playing do return
 	if s.mode == .Clip {
 		s.t += dt * s.speed
-		if !s.loop && s.t >= s.rts[s.clip].duration {
-			s.t = s.rts[s.clip].duration
+		if !s.loop && s.t >= s.rig.rts[s.clip].duration {
+			s.t = s.rig.rts[s.clip].duration
 			s.playing = false
 		}
 		return
 	}
-	end := run_duration(&s.run)
+	end := anim.run_duration(&s.run)
 	if s.t < end {
 		s.t = min(s.t + dt * s.speed, end)
 		return
@@ -336,30 +328,30 @@ advance :: proc(s: ^Sandbox, dt: f32) {
 // Pose the model for the current time; returns the root's and the hips' world
 // positions in metres.
 pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
-	s.model.transform = rl.QuaternionToMatrix(1 / s.rts[0].correction)
+	s.model.transform = rl.QuaternionToMatrix(s.rig.to_world)
 	if s.mode == .Chain && len(s.run.steps) > 0 {
-		k := run_step_at(&s.run, s.t)
+		k := anim.run_step_at(&s.run, s.t)
 		snap := s.run.steps[k]
-		anim.chain_apply(&snap.player, s.model, s.rts)
-		return to_world(s.rts[0], snap.root, s.scale), s.run.hips[k]
+		anim.chain_apply(&snap.player, s.model, s.rig.rts)
+		return anim.rig_to_world(&s.rig, snap.root), s.run.hips[k]
 	}
-	rt := s.rts[s.clip]
+	rt := s.rig.rts[s.clip]
 	rl.UpdateModelAnimation(s.model, rt.animation, anim.frame_at(rt, s.t, s.loop))
 	if s.travel {
-		position = to_world(rt, anim.root_motion_at(rt, s.t, s.loop), s.scale)
+		position = anim.rig_to_world(&s.rig, anim.root_motion_at(rt, s.t, s.loop))
 		if linalg.length(position) > TRAVEL_RESET_METRES {
 			s.t = 0
 			position = {}
 		}
 	}
-	return position, position + to_world(rt, anim.hips_at(rt, s.t, s.loop), s.scale)
+	return position, position + anim.rig_to_world(&s.rig, anim.hips_at(rt, s.t, s.loop))
 }
 
 // ---------------------------------------------------------------------------
 // Scene drawing
 // ---------------------------------------------------------------------------
 
-draw_ladder :: proc(l: Ladder) {
+draw_ladder :: proc(l: anim.Run_Ladder) {
 	RAIL :: rl.Color{150, 118, 80, 255}
 	RUNG :: rl.Color{186, 150, 104, 255}
 	HALF :: 0.22
@@ -381,7 +373,7 @@ draw_ladder :: proc(l: Ladder) {
 
 draw_trail :: proc(s: ^Sandbox) {
 	r := &s.run
-	now := run_step_at(r, s.t)
+	now := anim.run_step_at(r, s.t)
 	for i in 1 ..< len(r.hips) {
 		col := rl.Color{120, 170, 240, 220} if i <= now else rl.Color{120, 170, 240, 60}
 		rl.DrawLine3D(r.hips[i - 1], r.hips[i], col)
@@ -390,10 +382,10 @@ draw_trail :: proc(s: ^Sandbox) {
 
 draw_contacts :: proc(s: ^Sandbox) {
 	r := &s.run
-	now := run_step_at(r, s.t)
+	now := anim.run_step_at(r, s.t)
 	for c in r.contacts {
-		col := rl.Color{110, 200, 230, 255} if is_foot(c.limb) else rl.Color{235, 205, 110, 255}
-		if off_ladder(r, c) do col = {235, 110, 95, 255}
+		col := rl.Color{110, 200, 230, 255} if anim.is_foot(c.limb) else rl.Color{235, 205, 110, 255}
+		if anim.off_ladder(r, c) do col = {235, 110, 95, 255}
 		if c.first > now do col.a = 70
 		size: f32 = 0.035 if now >= c.first && now <= c.last else 0.022
 		rl.DrawSphere(c.pos, size, col)

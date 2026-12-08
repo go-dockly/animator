@@ -111,7 +111,7 @@ clip_load :: proc(path: string, allocator := context.allocator) -> (clip: Clip, 
 		name := strings.truncate_to_byte(string(r.data[r.off:r.off + 32]), 0)
 		b.name = strings.clone(name)
 		r.off += 32
-		b.parent = int(transmute(i32)read_u32(&r))
+		b.parent = int(cast(i32)read_u32(&r))
 		b.rest = read_pose(&r)
 	}
 	clip.root_motion = make([][3]f32, clip.frame_count)

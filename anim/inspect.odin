@@ -1,9 +1,10 @@
-package main
+package anim
 
-// A chain played through once at a fixed step, start to finish, and kept: one
-// snapshot of the player per step, so the timeline can scrub, step and loop
-// without simulating again. Flags are fired by Run_Options instead of a game: a
-// loop exits after so many cycles, through the exit picked for it.
+// Inspecting chains: a chain played through once at a fixed step, start to finish,
+// and kept: one snapshot of the player per step, so a viewer can scrub, step and
+// loop without simulating again, and a checker can judge every seam. Flags are fired
+// by Run_Options instead of a game: a loop exits after so many cycles, through the
+// exit picked for it. The sandbox, tools/chaincheck and the tests all use this.
 //
 // While recording it also notes what's needed to judge the chain:
 //   segments  one per state visited: where it starts, how long the crossfade runs,
@@ -18,12 +19,19 @@ import "core:math/linalg"
 import "core:strings"
 import rl "vendor:raylib"
 
-import "anim"
-
 RUN_DT        :: f32(1.0 / 60)
 RUN_MAX_STEPS :: 60 * 60 // a chain that hasn't finished after a minute is cut there
 CONTACT_SPEED :: 0.15    // m/s: slower than this, a hand or foot is holding on
 CONTACT_STEPS :: 6       // and for at least this many steps
+GROUND_HEIGHT :: 0.08    // metres: a foot hold lower than this stands on the floor
+
+// Limits for judging a run. A pop is the largest change of the hips' movement from
+// one step to the next around a seam, in metres; a hold is off the ladder by more
+// than HOLD_BAD metres from a rung or the ladder's plane.
+POP_OK   :: 0.02
+POP_BAD  :: 0.05
+HOLD_OK  :: 0.03
+HOLD_BAD :: 0.08
 
 Limb :: enum {
 	Left_Hand,
@@ -44,11 +52,11 @@ is_foot :: proc(l: Limb) -> bool {
 }
 
 Run_Step :: struct {
-	player: anim.Chain_Player,
+	player: Chain_Player,
 	root:   [3]f32, // model space, accumulated root movement
 }
 
-Segment :: struct {
+Run_Segment :: struct {
 	chain, state: int,
 	first:        int,    // first step
 	count:        int,    // steps
@@ -58,7 +66,7 @@ Segment :: struct {
 	align:        [3]f32, // world metres: part of the gap the root moved instead
 }
 
-Contact :: struct {
+Run_Contact :: struct {
 	limb:         Limb,
 	pos:          [3]f32, // world metres
 	first, last:  int,    // steps
@@ -68,9 +76,9 @@ Contact :: struct {
 	ground:       bool,   // a foot on the floor, not on a rung
 }
 
-GROUND_HEIGHT :: 0.08 // metres: a foot hold lower than this stands on the floor
 
-Ladder :: struct {
+
+Run_Ladder :: struct {
 	ok:          bool,
 	x:           f32, // centre of the ladder, world x
 	foot_z:      f32, // where the feet stand on the rungs, world z
@@ -85,9 +93,9 @@ Run :: struct {
 	chain:    int,
 	steps:    [dynamic]Run_Step,
 	hips:     [dynamic][3]f32, // world metres, per step
-	segments: [dynamic]Segment,
-	contacts: [dynamic]Contact,
-	ladder:   Ladder,
+	segments: [dynamic]Run_Segment,
+	contacts: [dynamic]Run_Contact,
+	ladder:   Run_Ladder,
 	cut:      bool, // hit RUN_MAX_STEPS
 }
 
@@ -99,7 +107,7 @@ Run_Options :: struct {
 	exit:   [dynamic]int,
 }
 
-run_options_reset :: proc(o: ^Run_Options, set: ^anim.Chain_Set, chain: int) {
+run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 	o.chain = chain
 	n := len(set.chains[chain].states)
 	resize(&o.cycles, n)
@@ -124,7 +132,7 @@ run_destroy :: proc(r: ^Run) {
 }
 
 // The flags a state can leave by, in the order its transitions list them.
-state_exits :: proc(st: ^anim.State, allocator := context.temp_allocator) -> []int {
+state_exits :: proc(st: ^State, allocator := context.temp_allocator) -> []int {
 	out := make([dynamic]int, allocator)
 	for t in st.next do if t.trigger == .Flag {
 		dup := false
@@ -134,6 +142,7 @@ state_exits :: proc(st: ^anim.State, allocator := context.temp_allocator) -> []i
 	return out[:]
 }
 
+// A model bone by name, ignoring "mixamorig:"-style prefixes; -1 if missing.
 model_bone :: proc(model: rl.Model, name: string) -> int {
 	for i in 0 ..< int(model.skeleton.boneCount) {
 		n := strings.truncate_to_byte(string(model.skeleton.bones[i].name[:]), 0)
@@ -143,38 +152,16 @@ model_bone :: proc(model: rl.Model, name: string) -> int {
 	return -1
 }
 
-// A bone's model-space position in a player's pose, blended like chain_apply.
-pose_bone :: proc(p: ^anim.Chain_Player, rts: []anim.Retarget, bone: int) -> [3]f32 {
-	key :: proc(rt: anim.Retarget, f: f32, bone: int) -> [3]f32 {
-		last := int(rt.animation.keyframeCount) - 1
-		i := clamp(int(f), 0, last)
-		j := min(i + 1, last)
-		a := rt.animation.keyframePoses[i][bone].translation
-		b := rt.animation.keyframePoses[j][bone].translation
-		return a + (b - a) * (f - f32(i))
-	}
-	if bone < 0 do return {}
-	a, fa, b, fb, w := anim.chain_pose(p, rts)
-	pa := key(rts[a], fa, bone)
-	pb := key(rts[b], fb, bone)
-	return pa + (pb - pa) * w
-}
-
-// Model space (root + pose) to world metres.
-to_world :: proc(rt: anim.Retarget, v: [3]f32, scale: f32) -> [3]f32 {
-	return linalg.mul(1 / rt.correction, v) * scale
-}
-
-run_record :: proc(r: ^Run, set: ^anim.Chain_Set, chain: int, opts: ^Run_Options, model: rl.Model, rts: []anim.Retarget, scale: f32) {
+run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig: ^Rig) {
 	run_destroy(r)
 	r.chain = chain
-	rt0 := rts[0]
+	rts := rig.rts
 
 	bones: [Limb]int
-	for name, l in LIMB_BONES do bones[l] = model_bone(model, name)
+	for name, l in LIMB_BONES do bones[l] = model_bone(rig.model, name)
 
-	p: anim.Chain_Player
-	anim.chain_start(&p, set, chain)
+	p: Chain_Player
+	chain_start(&p, set, chain)
 	root: [3]f32
 	last_key := -1
 	cycles := 0
@@ -182,7 +169,7 @@ run_record :: proc(r: ^Run, set: ^anim.Chain_Set, chain: int, opts: ^Run_Options
 
 	for step in 0 ..< RUN_MAX_STEPS {
 		append(&r.steps, Run_Step{player = p, root = root})
-		append(&r.hips, to_world(rt0, root + pose_bone(&p, rts, rts[0].hips), scale))
+		append(&r.hips, rig_to_world(rig, root + pose_bone(&p, rts, rts[0].hips)))
 		if p.done && p.from_clip < 0 do break
 		if step == RUN_MAX_STEPS - 1 {
 			r.cut = true
@@ -190,7 +177,7 @@ run_record :: proc(r: ^Run, set: ^anim.Chain_Set, chain: int, opts: ^Run_Options
 		}
 
 		// Fire this state's exit once it has played long enough.
-		st := anim.chain_current(&p)
+		st := chain_current(&p)
 		key := p.chain * 1000 + p.state
 		if key != last_key {
 			last_key, cycles, prev_t = key, 0, 0
@@ -213,16 +200,16 @@ run_record :: proc(r: ^Run, set: ^anim.Chain_Set, chain: int, opts: ^Run_Options
 			}
 		}
 		prev_t = p.time
-		root += anim.chain_update(&p, rts, RUN_DT)
+		root += chain_update(&p, rts, RUN_DT)
 	}
 
-	run_segments(r, rts, scale)
-	run_contacts(r, rts, bones, scale)
-	run_fit_ladder(r, set, rts, scale)
+	run_segments(r, rig)
+	run_contacts(r, rig, bones)
+	run_fit_ladder(r, set, rig)
 }
 
 @(private = "file")
-run_segments :: proc(r: ^Run, rts: []anim.Retarget, scale: f32) {
+run_segments :: proc(r: ^Run, rig: ^Rig) {
 	n := len(r.steps)
 	jerk := make([]f32, n, context.temp_allocator)
 	for i in 2 ..< n {
@@ -242,11 +229,10 @@ run_segments :: proc(r: ^Run, rts: []anim.Retarget, scale: f32) {
 				continue
 			}
 		}
-		seg := Segment{chain = p.chain, state = p.state, first = i, count = 1}
+		seg := Run_Segment{chain = p.chain, state = p.state, first = i, count = 1}
 		if i > 0 {
-			rt := rts[anim.chain_current(p).clip]
-			seg.jump = to_world(rt, p.last_jump, scale)
-			seg.align = to_world(rt, p.last_align, scale)
+			seg.jump = rig_to_world(rig, p.last_jump)
+			seg.align = rig_to_world(rig, p.last_align)
 			if p.from_clip >= 0 do seg.blend = 1
 		}
 		append(&r.segments, seg)
@@ -261,7 +247,7 @@ run_segments :: proc(r: ^Run, rts: []anim.Retarget, scale: f32) {
 }
 
 @(private = "file")
-run_contacts :: proc(r: ^Run, rts: []anim.Retarget, bones: [Limb]int, scale: f32) {
+run_contacts :: proc(r: ^Run, rig: ^Rig, bones: [Limb]int) {
 	for limb in Limb {
 		if bones[limb] < 0 do continue
 		prev: [3]f32
@@ -270,14 +256,14 @@ run_contacts :: proc(r: ^Run, rts: []anim.Retarget, bones: [Limb]int, scale: f32
 		flush :: proc(r: ^Run, limb: Limb, start, end: int, sum: [3]f32) {
 			if start < 0 || end - start < CONTACT_STEPS do return
 			p := &r.steps[start].player
-			append(&r.contacts, Contact{
+			append(&r.contacts, Run_Contact{
 				limb = limb, pos = sum / f32(end - start), first = start, last = end - 1,
 				chain = p.chain, state = p.state,
 			})
 		}
 		for i in 0 ..< len(r.steps) {
 			s := &r.steps[i]
-			w := to_world(rts[0], s.root + pose_bone(&s.player, rts, bones[limb]), scale)
+			w := rig_to_world(rig, s.root + pose_bone(&s.player, rig.rts, bones[limb]))
 			still := i > 0 && linalg.length(w - prev) / RUN_DT < CONTACT_SPEED
 			if still {
 				if start < 0 {
@@ -298,12 +284,12 @@ run_contacts :: proc(r: ^Run, rts: []anim.Retarget, bones: [Limb]int, scale: f32
 // over its rungs per cycle, the heights are where the feet stand, the ladder's plane
 // is where the feet and hands are along z. Every contact is then measured against it.
 @(private = "file")
-run_fit_ladder :: proc(r: ^Run, set: ^anim.Chain_Set, rts: []anim.Retarget, scale: f32) {
+run_fit_ladder :: proc(r: ^Run, set: ^Chain_Set, rig: ^Rig) {
 	c := &set.chains[r.chain]
 	if c.ladder.state < 0 do return
 	st := c.states[c.ladder.state]
-	rt := rts[st.clip]
-	rise := to_world(rt, rt.root_motion[len(rt.root_motion) - 1], scale).y
+	rt := rig.rts[st.clip]
+	rise := rig_to_world(rig, rt.root_motion[len(rt.root_motion) - 1]).y
 	if rise <= 0 do return
 	pitch := rise / f32(c.ladder.rungs_per_cycle)
 
@@ -330,7 +316,7 @@ run_fit_ladder :: proc(r: ^Run, set: ^anim.Chain_Set, rts: []anim.Retarget, scal
 	if !hok do hp, hz = fp, fz
 
 	l := &r.ladder
-	l^ = Ladder{ok = true, x = fx, foot_z = fz, hand_z = hz, pitch = pitch, foot_phase = fp, hand_phase = hp}
+	l^ = Run_Ladder{ok = true, x = fx, foot_z = fz, hand_z = hz, pitch = pitch, foot_phase = fp, hand_phase = hp}
 	for k in r.contacts do if k.chain == r.chain && k.state == c.ladder.state do l.top = max(l.top, k.pos.y)
 	l.top += 2 * pitch
 
@@ -352,7 +338,7 @@ run_fit_ladder :: proc(r: ^Run, set: ^anim.Chain_Set, rts: []anim.Retarget, scal
 }
 
 // A hold that misses the fitted ladder (ladder chains only; floor holds never do).
-off_ladder :: proc(r: ^Run, c: Contact) -> bool {
+off_ladder :: proc(r: ^Run, c: Run_Contact) -> bool {
 	return r.ladder.ok && !c.ground && (abs(c.rung_dy) > HOLD_BAD || abs(c.plane_dz) > HOLD_BAD)
 }
 
@@ -363,4 +349,9 @@ run_step_at :: proc(r: ^Run, t: f32) -> int {
 
 run_duration :: proc(r: ^Run) -> f32 {
 	return f32(max(len(r.steps) - 1, 0)) * RUN_DT
+}
+
+run_segment_at :: proc(r: ^Run, step: int) -> ^Run_Segment {
+	for &seg in r.segments do if step >= seg.first && step < seg.first + seg.count do return &seg
+	return nil
 }
