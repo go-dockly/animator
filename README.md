@@ -49,19 +49,35 @@ odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=N
 
 ## Using it in a game
 
+A game needs two things from `anim`: one **Rig** per character model (every clip
+retargeted onto it once, shared by all soldiers on that model) and one
+**Animator** per character. An Animator plays a chain or a plain clip, moves the
+character by the root motion, and reports everything in world metres with Y up;
+the model's own units and axes stay inside the Rig.
+
 ```odin
 import "anim"
 
-clips := anim.clip_load_folder("assets/anims")        // once
-rt, ok := anim.retarget(soldier_model, clips[i])     // once per (character, clip)
+clips := anim.clip_load_folder("assets/anims")                       // once
+chains, _ := anim.chain_load("assets/chains.json", clips[:])        // before rig_make
+rig, _ := anim.rig_make(soldier_model, clips[:], units_per_metre = 100)
+at_top := anim.chain_flag_id(chains, "at_top")                      // look flags up once
+idle := anim.rig_clip(&rig, "idle")
+
+a := anim.Animator{rig = &rig, chains = chains, position = {4, 0, 2}, yaw = 0}
+anim.animator_play_chain(&a, anim.chain_find(chains, "ladder_up"))
 
 // every frame
-rl.UpdateModelAnimation(soldier_model, rt.animation, anim.frame_at(rt, t, loop = true))
-soldier_model.transform = rl.QuaternionToMatrix(1 / rt.correction)   // stand the model up, facing +Z
+anim.animator_set_flag(&a, at_top, soldier_reached_top)
+anim.animator_update(&a, dt)                 // moves a.position by the root motion
+if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
+anim.animator_draw(&a)                       // poses the shared model, draws it here
 ```
 
-`rt.animation` is a plain `rl.ModelAnimation` in the model's own bone order, so
-`rl.UpdateModelAnimationEx` blending works as usual.
+`yaw` turns the character about Y (0 faces +Z). `animator_hips` gives the hips in
+world metres, for cameras, picking or line of sight. Underneath, `anim.retarget`
+gives one clip on one model as a plain `rl.ModelAnimation` in the model's own bone
+order, if you want to drive raylib directly.
 
 ### What retargeting does
 
@@ -80,7 +96,17 @@ soldier_model.transform = rl.QuaternionToMatrix(1 / rt.correction)   // stand th
 
 Many Mixamo clips move the character (run: 3.3 m per cycle, walk: 1.9 m,
 sidestep: 1.35 m). The converter moves that travel into a separate track, so
-every clip plays in place. `anim.root_motion_at(rt, t, loop)` returns the travel
+every clip plays in place. How the track gets from start to end depends on the
+clip:
+
+- **Loops** (the last pose matches the first: run, walk, strafe) travel in a
+  straight line at constant speed, so a character driven by them keeps an even
+  pace; the stride's bob and sway stay in the pose.
+- **One-shots** (run_stop, walk_start, jump_down, fall_roll) follow the hips along
+  the line of travel, smoothed over 0.15 s, so the root brakes and speeds up with
+  the body. Crossfades into and out of them then don't show a speed jump.
+
+Either way pose + root motion is exactly the original clip. `anim.root_motion_at(rt, t, loop)` returns the travel
 in model space; `rt.root_motion[last] / rt.duration` is the speed the clip was
 animated for. Driving your movement at that speed (or picking the playback rate
 from your movement speed) keeps the feet from sliding. Turn clips (`turn_left`,
@@ -138,11 +164,28 @@ anim.chain_apply(&p, model, rts)
 if p.done { /* back to locomotion */ }
 ```
 
-`odin run tools/chaincheck` loads the file, runs every chain on
-`assets/glb/player.glb` and prints where each state starts, the travel per loop cycle
-and the largest sudden change in the hips' movement (a pop at a seam). Use the
-numbers to place anchors. On `player.glb` the ladder rises 0.46 m per cycle
-plus about 2.26 m for start and top.
+`odin run tools/chaincheck` loads the file and plays every chain through on
+`assets/glb/player.glb`, the same way the sandbox does (`anim.run_record`). It
+prints where each state starts, the travel per loop cycle, how much each seam
+pops (the largest sudden change in the hips' movement), and for ladder chains how
+many holds land on the ladder. It exits 1 if the file doesn't load, a chain
+doesn't finish or a seam pops more than 5 cm; with `-strict`, holds that miss the
+ladder fail too. Use the numbers to place anchors: on `player.glb` the ladder
+rises 0.46 m per cycle plus about 2.26 m for start and top.
+
+## Tests
+
+```sh
+odin test anim                                   # synthetic clips: no files, window or GPU
+xvfb-run -a odin run tools/chaincheck            # every chain on the real clips (headless)
+```
+
+The tests build one-bone clips whose motion they know exactly, and check the
+chain file's validation, transition timing (clip end, cycle-end latching,
+interrupts), root motion across cycle ends, seam alignment with and without
+crossfades, the Rig's units and axes, the Animator, and `run_record`. CI
+(`.github/workflows/tests.yml`) runs vet on every package, the tests, the sandbox
+build and chaincheck on every push to main and every pull request.
 
 ### Checking a ladder
 
@@ -155,7 +198,7 @@ On `player.glb`:
 
 | part | holds vs the fitted ladder |
 | --- | --- |
-| `climb` (`climb_ladder`) | on the rungs (0 cm); drifts ±4 cm off the plane over 4 cycles |
+| `climb` (`climb_ladder`) | on the rungs (0 cm); the feet drift 2.5 cm per cycle towards the ladder |
 | `enter` (`climb_ladder_start`) | last foothold 3.5 cm high and 7 cm off the plane |
 | `top` (`climb_top`) | 0.65 to 2 m in front of the ladder: a ledge pull-up, not a ladder exit |
 
@@ -167,12 +210,14 @@ On `player.glb`:
 | `anim/clip.odin` | `.anim` loading |
 | `anim/retarget.odin` | retargeting onto a raylib model |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
-| `chains.json` | ladder, fall and run-stop chains |
-| `tools/chaincheck/` | runs every chain and reports seams |
+| `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
+| `anim/inspect.odin` | playing a chain through: per-frame snapshots, seams, holds, fitted ladder |
+| `anim/*_test.odin` | tests (`odin test anim`) |
+| `assets/chains.json` | ladder, fall and run-stop chains |
+| `tools/chaincheck/` | plays every chain, reports seams and holds, fails on pops |
 | `main.odin` | sandbox: loading, playback, scene drawing |
 | `panels.odin` | sandbox panels: library, inspector, timeline |
-| `run.odin` | sandbox chain runs: per-frame snapshots, seams, holds, fitted ladder |
-| `ui.odin`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
+| `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
 | `assets/deps/` | ufbx C source, to rebuild the library |
 
