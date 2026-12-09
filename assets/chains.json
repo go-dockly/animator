@@ -7,7 +7,6 @@
   "chains": {
     "ladder_up": {
       "start": "enter",
-      // Each climb cycle moves every hand and foot up two rungs (0.25 m apart on the source clip).
       "ladder": { "state": "climb", "rungs_per_cycle": 2 },
       "interrupts": [ { "on": "hit", "to": "@fall.falling", "blend": 0.2 } ],
       "states": {
