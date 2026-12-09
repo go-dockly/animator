@@ -274,7 +274,8 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 
 	if r.ladder.ok && .ACTIVE in mu.header(ctx, "Ladder holds", {.EXPANDED}) {
 		l := r.ladder
-		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, c.states[c.ladder.state].name))
+		rc := &set.chains[r.chain] // the run's chain, which has the ladder hint
+		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, rc.states[rc.ladder.state].name))
 		mu.layout_row(ctx, {-1})
 		coloured(ctx, "off the rung grid (dy) and the ladder plane (dz), cm", COL_DIM)
 		mu.layout_row(ctx, {46, 70, 76, 60, -1})

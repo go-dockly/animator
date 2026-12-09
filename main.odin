@@ -162,11 +162,7 @@ main :: proc() {
 		s.typing = false
 		panels(&ui, &s)
 
-		if s.run_dirty && s.mode == .Chain {
-			anim.run_record(&s.run, s.chains, s.chain, &s.opts, &s.rig)
-			s.run_dirty = false
-			s.t = min(s.t, anim.run_duration(&s.run))
-		}
+		if s.run_dirty && s.mode == .Chain do record_run(&s)
 		if args.has_at && frames == 1 {
 			seek(&s, args.at)
 			s.playing = args.shot == ""
@@ -245,7 +241,17 @@ select_chain :: proc(s: ^Sandbox, i: int) {
 		anim.run_options_reset(&s.opts, s.chains, i)
 	}
 	s.mode, s.chain, s.t, s.held_end = .Chain, i, 0, 0
-	s.run_dirty, s.playing = true, true
+	s.playing = true
+	// Record now, not at the next frame: the panels drawn after this in the same
+	// frame must never see the previous chain's run with this chain selected.
+	record_run(s)
+}
+
+// Play the selected chain through with the current run settings.
+record_run :: proc(s: ^Sandbox) {
+	anim.run_record(&s.run, s.chains, s.chain, &s.opts, &s.rig)
+	s.run_dirty = false
+	s.t = min(s.t, anim.run_duration(&s.run))
 }
 
 select_next :: proc(s: ^Sandbox, d: int) {
