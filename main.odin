@@ -54,6 +54,14 @@ Sandbox :: struct {
 	src_dir: string,
 	files:  [dynamic]Source_File,
 	src:    Source_Clip,
+	// Renaming and trashing files (sources.odin).
+	rename:       [128]u8,
+	rename_len:   int,
+	rename_row:   int,  // the row the name box was filled for, -1 if none
+	focus_rename: bool, // put the keyboard in the name box next frame (R)
+	edit_msg:     string,
+	edit_ok:      bool,
+	undo:         [dynamic]File_Op,
 
 	mode:      Mode,
 	clip:      int,
@@ -76,7 +84,7 @@ Sandbox :: struct {
 
 	filter:     [64]u8,
 	filter_len: int,
-	typing:     bool, // the filter has the keyboard
+	typing:     bool, // a text box (filter, file name) has the keyboard
 }
 
 Args :: struct {
@@ -106,6 +114,7 @@ main :: proc() {
 	args := parse_args()
 	rl.SetConfigFlags({.MSAA_4X_HINT, .WINDOW_RESIZABLE})
 	rl.InitWindow(1600, 900, "animator sandbox")
+	rl.SetExitKey(.KEY_NULL) // ESC quits in the main loop, unless a text box has the keyboard
 	defer rl.CloseWindow()
 	rl.SetTargetFPS(60)
 
@@ -124,7 +133,16 @@ main :: proc() {
 	s.src_dir = args.source if args.source != "" else DEFAULT_SOURCE_DIR
 	s.files = list_sources(s.src_dir)
 	s.src.row = -1
-	defer sources_destroy(&s)
+	s.rename_row = -1
+	defer {
+		sources_destroy(&s)
+		for op in s.undo {
+			delete(op.from)
+			delete(op.to)
+		}
+		delete(s.undo)
+		delete(s.edit_msg)
+	}
 
 	clips := anim.clip_load_folder(ANIM_DIR)
 	defer {
@@ -200,8 +218,14 @@ main :: proc() {
 			s.playing = args.shot == ""
 		}
 
-		// Keys (not while typing in the filter).
+		// Keys (not while typing in a text box; ESC there leaves the box).
 		if !s.typing {
+			if rl.IsKeyPressed(.ESCAPE) do break
+			if s.mode == .File {
+				if rl.IsKeyPressed(.R) do s.focus_rename = true
+				if rl.IsKeyPressed(.DELETE) || rl.IsKeyPressed(.BACKSPACE) do file_trash(&s)
+				if rl.IsKeyPressed(.U) do file_undo(&s)
+			}
 			if rl.IsKeyPressed(.SPACE) do s.playing = !s.playing
 			if rl.IsKeyPressed(.HOME) do seek(&s, 0)
 			if rl.IsKeyPressed(.LEFT) || rl.IsKeyPressedRepeat(.LEFT) do step_frames(&s, -1)

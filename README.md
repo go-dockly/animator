@@ -59,6 +59,18 @@ namings (`LowerBack`, `Spine1`, ... and `hip`, `abdomen`, `lShldr`, ...), 3ds Ma
 side and part name; the spine is whatever lies between the hips and the head, spread
 over `Spine`, `Spine1`, `Spine2` and `Neck`.
 
+### Sorting a dataset
+
+With a file selected, the Inspector's **name** box renames it (`R` puts the keyboard
+there, `ENTER` applies, `ESC` cancels). A name with `/` is a path from the source
+folder, so `ladder_up/10_enter_1` moves the file into a chain folder, creating it.
+**trash** (`DEL`) moves the file to `_trash/` in the source folder, which the listing
+skips; the next file is selected, so `DEL` / `DOWN` work through a folder quickly.
+**undo** (`U`) reverts the last rename or trash, as many steps back as you like.
+Every change is appended to `_changes.log` in the source folder (`rename`, `trash`,
+`undo`, old path, new path), a record of where each kept clip came from. Rename and
+trash act on the whole file, every take.
+
 For screenshots without anyone at the keyboard:
 
 ```sh

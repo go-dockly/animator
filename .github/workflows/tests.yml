@@ -47,7 +47,9 @@ jobs:
           odin check tools/fbx2anim -vet -strict-style
 
       - name: anim tests
-        run: odin test anim
+        run: |
+          odin test anim
+          odin test .
 
       - name: sandbox builds
         run: odin build . -out:sandbox

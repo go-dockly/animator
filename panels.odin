@@ -134,7 +134,7 @@ panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	mu.layout_row(ctx, {52, -1})
 	mu.label(ctx, "filter")
 	mu.textbox(ctx, s.filter[:], &s.filter_len)
-	s.typing = ctx.focus_id != 0 && ctx.focus_id == ctx.last_id
+	s.typing = s.typing || (ctx.focus_id != 0 && ctx.focus_id == ctx.last_id)
 	filter := strings.to_lower(string(s.filter[:s.filter_len]), context.temp_allocator)
 
 	if len(s.clips) > 0 && .ACTIVE in mu.header(ctx, fmt.tprintf("Clips (%d)", len(s.clips)), {.EXPANDED}) {
@@ -264,6 +264,7 @@ panel_file :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if s.file < 0 || s.file >= len(s.files) do return
 	r := s.files[s.file]
 	value_row(ctx, "file", r.rel)
+	file_edit(ctx, s, r)
 	src := &s.src
 	if !src.ok {
 		mu.layout_row(ctx, {UI_KEY_W, -1})
@@ -306,6 +307,55 @@ panel_file :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			for b in c.bones do coloured(ctx, b.name, COL_DIM)
 			mu.end_treenode(ctx)
 		}
+	}
+}
+
+// Name box, rename / trash / undo, and what the last of those did.
+@(private = "file")
+file_edit :: proc(ctx: ^mu.Context, s: ^Sandbox, r: Source_File) {
+	if s.rename_row != s.file {
+		stem := file_stem(r.rel)
+		n := copy(s.rename[:], stem)
+		s.rename_len = n
+		s.rename_row = s.file
+	}
+	mu.layout_row(ctx, {UI_KEY_W, -70, -1})
+	coloured(ctx, "name", COL_DIM)
+	id := mu.get_id(ctx, uintptr(&s.rename[0]))
+	if s.focus_rename {
+		mu.set_focus(ctx, id)
+		s.focus_rename = false
+	}
+	res := mu.textbox(ctx, s.rename[:], &s.rename_len)
+	if ctx.focus_id == id do s.typing = true
+	if .SUBMIT in res || .SUBMIT in mu.button(ctx, "rename") {
+		mu.set_focus(ctx, 0)
+		file_rename(s, string(s.rename[:s.rename_len]))
+		return // the rows changed
+	}
+	if ctx.focus_id == id && rl.IsKeyPressed(.ESCAPE) {
+		mu.set_focus(ctx, 0)
+		s.rename_row = -1 // refill with the current name
+	}
+	mu.layout_row(ctx, {UI_KEY_W, 110, -1})
+	mu.label(ctx, "")
+	if .SUBMIT in mu.button(ctx, "trash (DEL)") {
+		file_trash(s)
+		return
+	}
+	if .SUBMIT in mu.button(ctx, fmt.tprintf("undo (U)%s", fmt.tprintf("  %d", len(s.undo)) if len(s.undo) > 0 else "")) {
+		file_undo(s)
+		return
+	}
+	if s.edit_msg != "" {
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		coloured(ctx, s.edit_msg, COL_OK if s.edit_ok else COL_BAD)
+	}
+	if r.takes > 1 {
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		coloured(ctx, fmt.tprintf("rename and trash act on the whole file (%d takes)", r.takes), COL_DIM)
 	}
 }
 
@@ -461,6 +511,8 @@ panel_keys :: proc(ctx: ^mu.Context) {
 		{"[ / ]", "previous / next seam"},
 		{"HOME", "back to the start"},
 		{"UP / DOWN", "previous / next clip, chain or file"},
+		{"R", "rename the file (ENTER to apply, ESC to cancel)"},
+		{"DEL", "move the file to _trash/ (U undoes)"},
 		{"drag / wheel", "orbit / zoom"},
 		{"F", "follow the hips"},
 		{"F1", "hide the panels"},
