@@ -438,16 +438,9 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 
 	first, last := anim.tune_range(t^, frames)
 	lo, hi := f32(first), f32(last)
-	coloured(ctx, "trim from", COL_DIM)
-	mu.push_id(ctx, "trim0")
-	mu.slider(ctx, &lo, 0, f32(frames - 2), 1, "%.0f")
-	mu.pop_id(ctx)
-	coloured(ctx, fmt.tprintf("%.2f s", lo / fps), COL_DIM)
-	coloured(ctx, "trim to", COL_DIM)
-	mu.push_id(ctx, "trim1")
-	mu.slider(ctx, &hi, 1, f32(frames - 1), 1, "%.0f")
-	mu.pop_id(ctx)
-	coloured(ctx, fmt.tprintf("of %d", frames), COL_DIM)
+	coloured(ctx, "trim", COL_DIM)
+	range_slider(ctx, &lo, &hi, 0, f32(frames - 1))
+	coloured(ctx, fmt.tprintf("%.1f s", (hi - lo) / fps), COL_DIM)
 	if int(lo) != first do t.trim[0] = int(lo)
 	if int(hi) != last do t.trim[1] = -1 if int(hi) >= frames - 1 else int(hi)
 
@@ -477,6 +470,45 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.label(ctx, "")
 		coloured(ctx, s.tune_msg, COL_OK if s.tune_ok else COL_BAD)
 	}
+}
+
+// A slider with two handles, for a range of whole numbers (frames): drag either
+// handle, or click the track to move the nearer one there. The handles stay at least
+// one apart.
+@(private = "file")
+range_slider :: proc(ctx: ^mu.Context, lo, hi: ^f32, low, high: f32) {
+	@(static) dragging: int // 1 lo, 2 hi, while the mouse is down
+	id := mu.get_id(ctx, uintptr(lo))
+	r := mu.layout_next(ctx)
+	mu.update_control(ctx, id, r)
+	THUMB :: 10
+	span := max(high - low, 1)
+	value_at :: proc(x: f32, r: mu.Rect, low, span: f32) -> f32 {
+		k := (x - f32(r.x) - THUMB / 2) / max(f32(r.w) - THUMB, 1)
+		return math.round(low + clamp(k, 0, 1) * span)
+	}
+	x_of :: proc(v: f32, r: mu.Rect, low, span: f32) -> i32 {
+		return r.x + i32((v - low) / span * (f32(r.w) - THUMB))
+	}
+
+	if ctx.focus_id == id && .LEFT in ctx.mouse_down_bits {
+		v := value_at(f32(ctx.mouse_pos.x), r, low, span)
+		if .LEFT in ctx.mouse_pressed_bits || dragging == 0 {
+			// The nearer handle; when they touch, the side the click is on.
+			dl, dh := abs(v - lo^), abs(v - hi^)
+			dragging = 1 if dl < dh || (dl == dh && v <= lo^) else 2
+		}
+		if dragging == 1 do lo^ = clamp(v, low, hi^ - 1)
+		else do hi^ = clamp(v, lo^ + 1, high)
+	} else if ctx.focus_id != id {
+		dragging = 0
+	}
+
+	mu.draw_control_frame(ctx, id, r, .BASE)
+	xl, xh := x_of(lo^, r, low, span), x_of(hi^, r, low, span)
+	mu.draw_rect(ctx, {xl + THUMB / 2, r.y + r.h / 2 - 3, xh - xl, 6}, ctx.style.colors[.BUTTON_HOVER])
+	for x in ([]i32{xl, xh}) do mu.draw_rect(ctx, {x, r.y + 2, THUMB, r.h - 4}, ctx.style.colors[.BUTTON_FOCUS])
+	mu.draw_control_text(ctx, fmt.tprintf("%.0f - %.0f", lo^, hi^), r, .TEXT, {.ALIGN_CENTER})
 }
 
 @(private = "file")

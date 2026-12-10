@@ -79,8 +79,8 @@ The name box selects its whole text on a double click, `SHIFT+A` or `CMD/CTRL+A`
 The **Tune** section (clips and files) has Mixamo's sliders that work on any clip:
 **overdrive** (speed: 50 is as recorded, x0.5 at 0, x2 at 100), **arm space** (swings
 both arms up to 30 degrees away from or towards the body, around the body's own
-forward axis, so a broad character's arms clear its sides), **trim** (first and last
-frame; root motion restarts at zero) and **mirror** (left and right swapped). Each
+forward axis, so a broad character's arms clear its sides), **trim** (one slider with two
+handles for the first and last frame; root motion restarts at zero) and **mirror** (left and right swapped). Each
 change shows at once. Mixamo's per-animation sliders (Height, Extension) come from
 its own motion synthesis and have nothing to drive them in a recorded clip.
 
