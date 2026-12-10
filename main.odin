@@ -90,6 +90,8 @@ Sandbox :: struct {
 	held_end:   f32,
 
 	show_mesh, show_bones, show_trail, show_contacts, show_ladder, follow: bool,
+	snap:     bool,              // ladder holds moved onto the rungs by IK
+	snap_rep: anim.Snap_Report,
 	yaw, pitch, distance: f32,
 	target:     [3]f32,
 
@@ -131,7 +133,7 @@ main :: proc() {
 
 	s := Sandbox {
 		speed = 1, loop = true, travel = true, playing = true,
-		show_mesh = true, show_trail = true, show_contacts = true, show_ladder = true, follow = true,
+		show_mesh = true, show_trail = true, show_contacts = true, show_ladder = true, follow = true, snap = true,
 		yaw = 0.7, pitch = 0.25, distance = 5,
 	}
 	s.model = rl.LoadModel(MODEL_PATH)
@@ -322,6 +324,7 @@ select_chain :: proc(s: ^Sandbox, i: int) {
 // Play the selected chain through with the current run settings.
 record_run :: proc(s: ^Sandbox) {
 	anim.run_record(&s.run, s.chains, s.chain, &s.opts, &s.rig)
+	s.snap_rep = anim.run_snap_report(&s.run, &s.rig, &s.rig.ik) if s.run.ladder.ok else {}
 	s.run_dirty = false
 	s.t = min(s.t, anim.run_duration(&s.run))
 }
@@ -416,9 +419,8 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 	s.model.transform = rl.QuaternionToMatrix(s.rig.to_world)
 	if s.mode == .Chain && len(s.run.steps) > 0 {
 		k := anim.run_step_at(&s.run, s.t)
-		snap := s.run.steps[k]
-		anim.chain_apply(&snap.player, s.model, s.rig.rts)
-		return anim.rig_to_world(&s.rig, snap.root), s.run.hips[k]
+		anim.run_pose(&s.run, k, &s.rig, &s.rig.ik, s.snap)
+		return anim.rig_to_world(&s.rig, s.run.steps[k].root), s.run.hips[k]
 	}
 	rtp := current_rt(s)
 	if rtp == nil do return

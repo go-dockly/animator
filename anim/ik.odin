@@ -69,12 +69,20 @@ ik_two_bone :: proc(frame: []Pose, upper, middle, end: int, under: []u8, target:
 	frame[end].r = end_r
 }
 
-// For ik_two_bone: which of upper (1), middle (2), end (3) each bone hangs under.
+// For ik_two_bone: which of upper (1), middle (2), end (3) each bone of a clip hangs
+// under.
 ik_limb_map :: proc(clip: Clip, upper, middle, end: int, allocator := context.temp_allocator) -> []u8 {
-	nb := len(clip.bones)
+	parents := make([]int, len(clip.bones), context.temp_allocator)
+	for b, i in clip.bones do parents[i] = b.parent
+	return ik_limb_map_parents(parents, upper, middle, end, allocator)
+}
+
+// The same for any skeleton, given each bone's parent (-1 for none).
+ik_limb_map_parents :: proc(parents: []int, upper, middle, end: int, allocator := context.temp_allocator) -> []u8 {
+	nb := len(parents)
 	under := make([]u8, nb, allocator)
 	for i in 0 ..< nb {
-		for a := i; a >= 0 && a < nb; a = clip.bones[a].parent {
+		for a := i; a >= 0 && a < nb; a = parents[a] {
 			if a == end {
 				under[i] = 3
 				break

@@ -29,6 +29,7 @@ Rig :: struct {
 	rts:      []Retarget,   // one per clip, same order
 	to_world: quaternion128, // model space -> character space (Y up, facing +Z)
 	scale:    f32,          // metres per model unit
+	ik:       Limb_IK,      // made on first use (animator_hold); the model's limbs for IK
 }
 
 // Retarget every clip onto the model. Load chains (chain_load) before this: its clip
@@ -54,6 +55,7 @@ rig_make :: proc(model: rl.Model, clips: []Clip, units_per_metre: f32 = 1, alloc
 rig_destroy :: proc(rig: ^Rig, allocator := context.allocator) {
 	for &rt in rig.rts do retarget_destroy(&rt, allocator)
 	delete(rig.rts, allocator)
+	limb_ik_destroy(&rig.ik)
 	rig^ = {}
 }
 
@@ -79,6 +81,20 @@ Animator :: struct {
 	clip:     int,  // when not in a chain
 	time:     f32,
 	loop:     bool,
+	holds:    [Limb]Hold, // hands and feet put on targets by IK when drawn
+}
+
+// A hand or foot held on a point in the world (a rung, a ledge, a step): weight 0 lets
+// the animation move it, 1 puts it on the point, between blends; ease it in and out.
+Hold :: struct {
+	target: [3]f32, // world metres
+	weight: f32,
+}
+
+// Hold a hand or foot on a world point by `weight` (0 releases it). The arm or leg
+// bends to reach it by two-bone IK; beyond reach it stretches towards it.
+animator_hold :: proc(a: ^Animator, limb: Limb, target: [3]f32, weight: f32 = 1) {
+	a.holds[limb] = Hold{target, clamp(weight, 0, 1)}
 }
 
 animator_play_clip :: proc(a: ^Animator, clip: int, loop := true) {
@@ -121,11 +137,32 @@ animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 // Pose the rig's model for this character and set its transform. The model is shared,
 // so call this right before drawing this character (animator_draw does both).
 animator_pose :: proc(a: ^Animator) {
-	if a.in_chain {
-		chain_apply(&a.player, a.rig.model, a.rig.rts)
+	held := false
+	for h in a.holds do if h.weight > 0 do held = true
+	if !held {
+		if a.in_chain {
+			chain_apply(&a.player, a.rig.model, a.rig.rts)
+		} else {
+			rt := a.rig.rts[a.clip]
+			rl.UpdateModelAnimation(a.rig.model, rt.animation, frame_at(rt, a.time, a.loop))
+		}
 	} else {
-		rt := a.rig.rts[a.clip]
-		rl.UpdateModelAnimation(a.rig.model, rt.animation, frame_at(rt, a.time, a.loop))
+		ik := &a.rig.ik
+		if !ik.ready do ik^ = limb_ik_make(a.rig.model)
+		if a.in_chain {
+			chain_sample(&a.player, a.rig.rts, ik.pose)
+		} else {
+			rt := a.rig.rts[a.clip]
+			sample_pose(rt, frame_at(rt, a.time, a.loop), ik.pose)
+		}
+		// World target -> relative to the character, unturned, in model space.
+		unturn := 1 / yaw_rotation(a.yaw)
+		for h, limb in a.holds {
+			if h.weight <= 0 do continue
+			local := linalg.mul(unturn, h.target - a.position)
+			limb_reach(ik, limb, rig_from_world(a.rig, local), h.weight)
+		}
+		limb_ik_upload(ik, a.rig.model)
 	}
 	a.rig.model.transform = rl.QuaternionToMatrix(yaw_rotation(a.yaw) * a.rig.to_world)
 }

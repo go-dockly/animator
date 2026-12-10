@@ -13,6 +13,9 @@ package anim
 //   contacts  hands and feet holding still (on a rung, on the ground)
 //   ladder    for chains with a "ladder" hint: rungs fitted to the climbing loop's
 //             footholds; every contact is then measured against it
+//   holds     per step and limb, how far the hand or foot must move to sit exactly on
+//             its rung (ladder chains): run_pose moves it there by IK (limbs.odin),
+//             easing in and out over SNAP_RAMP steps around each hold
 
 import "core:math"
 import "core:math/linalg"
@@ -32,6 +35,12 @@ POP_OK   :: 0.02
 POP_BAD  :: 0.05
 HOLD_OK  :: 0.03
 HOLD_BAD :: 0.08
+
+// Snapping holds onto the fitted ladder: only holds this close to the ladder's plane
+// are on a rung (a foot standing on the platform at the top is not), and the
+// correction eases in and out over this many steps on either side of the hold.
+SNAP_MAX_DZ :: 0.15
+SNAP_RAMP   :: 10
 
 Limb :: enum {
 	Left_Hand,
@@ -96,6 +105,7 @@ Run :: struct {
 	segments: [dynamic]Run_Segment,
 	contacts: [dynamic]Run_Contact,
 	ladder:   Run_Ladder,
+	holds:    [dynamic][Limb][3]f32, // per step: world metres to move each hand / foot (ladder chains)
 	cut:      bool, // hit RUN_MAX_STEPS
 }
 
@@ -128,6 +138,7 @@ run_destroy :: proc(r: ^Run) {
 	delete(r.hips)
 	delete(r.segments)
 	delete(r.contacts)
+	delete(r.holds)
 	r^ = {}
 }
 
@@ -204,6 +215,95 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	run_segments(r, rig)
 	run_contacts(r, rig, bones)
 	run_fit_ladder(r, set, rig)
+	run_holds(r)
+}
+
+// Is this contact a rung hold to snap: on the fitted ladder's plane, not the floor,
+// and for a hand, one the hand moved into. A hand that is still from the run's first
+// step is the starting stance (standing at the ladder, hands at the waist), not a
+// grip: nothing has moved yet.
+snaps :: proc(r: ^Run, k: Run_Contact) -> bool {
+	if !r.ladder.ok || k.ground || abs(k.plane_dz) >= SNAP_MAX_DZ do return false
+	if !is_foot(k.limb) && k.first == 0 do return false
+	return k.rung_dy != 0 || k.plane_dz != 0
+}
+
+// Per step, the correction of each limb: a hold's full offset onto its rung while it
+// holds, easing to zero over SNAP_RAMP steps before and after.
+@(private)
+run_holds :: proc(r: ^Run) {
+	resize(&r.holds, len(r.steps))
+	for &h in r.holds do h = {}
+	if !r.ladder.ok do return
+	best := make([][Limb]f32, len(r.steps), context.temp_allocator) // weight of the hold in use
+	for k in r.contacts {
+		if !snaps(r, k) do continue
+		off := [3]f32{0, -k.rung_dy, -k.plane_dz}
+		lo, hi := max(k.first - SNAP_RAMP, 0), min(k.last + SNAP_RAMP, len(r.steps) - 1)
+		for i in lo ..= hi {
+			w: f32 = 1
+			if i < k.first do w = 1 - f32(k.first - i) / f32(SNAP_RAMP + 1)
+			if i > k.last do w = 1 - f32(i - k.last) / f32(SNAP_RAMP + 1)
+			w = w * w * (3 - 2 * w) // smoothstep, like the crossfades
+			if w > best[i][k.limb] {
+				best[i][k.limb] = w
+				r.holds[i][k.limb] = off * w
+			}
+		}
+	}
+}
+
+// Pose the model at a step of the run, with every hold moved onto its rung when
+// `snap` is set. Returns, per limb, how far it stays from where it should be
+// (world metres; 0 when reached).
+run_pose :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK, snap: bool) -> (missed: [Limb]f32) {
+	if !snap || step >= len(r.holds) {
+		chain_apply(&r.steps[step].player, rig.model, rig.rts)
+		return
+	}
+	missed = run_pose_ik(r, step, rig, ik)
+	limb_ik_upload(ik, rig.model)
+	return
+}
+
+// The pose of a step with its holds snapped, into ik.pose, without posing the model.
+run_pose_ik :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK) -> (missed: [Limb]f32) {
+	if !ik.ready do ik^ = limb_ik_make(rig.model)
+	chain_sample(&r.steps[step].player, rig.rts, ik.pose)
+	if step >= len(r.holds) do return
+	for off, limb in r.holds[step] {
+		if off == {} do continue
+		c := ik.limbs[limb]
+		if !c.ok do continue
+		target := ik.pose[c.end].translation + rig_from_world(rig, off)
+		missed[limb] = limb_reach(ik, limb, target) * rig.scale
+	}
+	return
+}
+
+// How snapping went over a whole run: holds moved, the largest move, and the holds
+// whose rung was out of reach (by more than HOLD_OK) with the worst miss.
+Snap_Report :: struct {
+	holds:         int,
+	largest:       f32, // metres
+	out_of_reach:  int,
+	worst_miss:    f32, // metres
+	worst:         Run_Contact,
+}
+
+run_snap_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Snap_Report) {
+	for k in r.contacts {
+		if !snaps(r, k) do continue
+		rep.holds += 1
+		rep.largest = max(rep.largest, linalg.length([2]f32{k.rung_dy, k.plane_dz}))
+		miss: f32 = 0
+		for i in k.first ..= k.last do miss = max(miss, run_pose_ik(r, i, rig, ik)[k.limb])
+		if miss > HOLD_OK {
+			rep.out_of_reach += 1
+			if miss > rep.worst_miss do rep.worst_miss, rep.worst = miss, k
+		}
+	}
+	return
 }
 
 @(private = "file")

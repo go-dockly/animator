@@ -8,11 +8,12 @@
 // For each chain it prints where each state starts (root position, metres: x right,
 // y up, z forward), the travel per loop cycle, how much each seam pops (the largest
 // change of the hips' movement from one step to the next around the switch), and for
-// ladder chains how many hand and foot holds land on the fitted ladder.
+// ladder chains how many hand and foot holds land on the fitted ladder, and whether
+// IK can move every one of them onto its rung (anim.run_pose).
 //
 // Exit status 1 if the file doesn't load, a chain doesn't finish, or a seam pops more
 // than anim.POP_BAD; with -strict also if a hold misses the ladder by more than
-// anim.HOLD_BAD. Needs a window (raylib loads the model's meshes): headless, run it
+// anim.HOLD_BAD, or IK can't reach a rung by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
 // under xvfb-run.
 package chaincheck
 
@@ -63,6 +64,9 @@ main :: proc() {
 		os.exit(1)
 	}
 	fmt.printfln("%s: %d chains, flags %v", chains_path, len(set.chains), set.flags)
+
+	ik := anim.limb_ik_make(model)
+	defer anim.limb_ik_destroy(&ik)
 
 	failed := 0
 	for c, ci in set.chains {
@@ -116,6 +120,19 @@ main :: proc() {
 				fmt.printf(" (worst: %s %v at %.2fs, %.0f cm off the rungs, %.0f cm off the plane)",
 					set.chains[worst.chain].states[worst.state].name, worst.limb, f32(worst.first) * anim.RUN_DT, worst.rung_dy * 100, worst.plane_dz * 100)
 				if strict do append(&problems, fmt.tprintf("%d holds miss the ladder", off))
+			}
+			fmt.println()
+
+			// The same holds snapped onto the rungs by IK, as the sandbox plays them.
+			rep := anim.run_snap_report(&r, &rig, &ik)
+			fmt.printf("  snapped: %d holds moved onto the rungs by IK, largest move %.1f cm", rep.holds, rep.largest * 100)
+			if rep.out_of_reach > 0 {
+				w := rep.worst
+				fmt.printf("; %d out of reach (worst: %s %v at %.2fs, %.1f cm short)", rep.out_of_reach,
+					set.chains[w.chain].states[w.state].name, w.limb, f32(w.first) * anim.RUN_DT, rep.worst_miss * 100)
+				if strict do append(&problems, fmt.tprintf("%d holds out of reach", rep.out_of_reach))
+			} else if rep.holds > 0 {
+				fmt.print(", all reached")
 			}
 			fmt.println()
 		}

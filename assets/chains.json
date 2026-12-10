@@ -42,7 +42,7 @@
     "run_stop": {
       "start": "run",
       "states": {
-        "run":   { "clip": "run", "loop": true,
+        "run":   { "clip": "run_1", "loop": true,
                    "next": [ { "to": "brake", "on": "stop", "at": "cycle_end", "align": "horizontal", "blend": 0.15 } ] },
         "brake": { "clip": "run_stop", "next": [ { "to": "done", "on": "end" } ] }
       }

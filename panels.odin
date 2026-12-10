@@ -615,6 +615,17 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		l := r.ladder
 		rc := &set.chains[r.chain] // the run's chain, which has the ladder hint
 		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, rc.states[rc.ladder.state].name))
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		mu.checkbox(ctx, "snap holds onto the rungs (IK)", &s.snap)
+		rep := s.snap_rep
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		coloured(ctx, "snapped", COL_DIM)
+		if rep.out_of_reach > 0 {
+			coloured(ctx, fmt.tprintf("%d holds, up to %.1f cm; %d out of reach (%.1f cm short)", rep.holds, rep.largest * 100, rep.out_of_reach, rep.worst_miss * 100), COL_BAD)
+		} else {
+			coloured(ctx, fmt.tprintf("%d holds, up to %.1f cm, all reached", rep.holds, rep.largest * 100), COL_OK if rep.holds > 0 else COL_DIM)
+		}
 		mu.layout_row(ctx, {-1})
 		coloured(ctx, "off the rung grid (dy) and the ladder plane (dz), cm", COL_DIM)
 		mu.layout_row(ctx, {46, 70, 76, 60, -1})

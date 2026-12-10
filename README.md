@@ -9,7 +9,7 @@ character in Blender, clips are converted once into a small `.anim` format and
 only needs a humanoid skeleton with Mixamo bone names (`Hips`, `Spine`,
 `LeftUpLeg`, ...; any `mixamorig:` style prefix is ignored).
 
-```
+```sh
 assets/fbx/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.retarget, at load)-->  any character .glb
 ```
 
@@ -223,9 +223,9 @@ if p.done { /* back to locomotion */ }
 `assets/glb/player.glb`, the same way the sandbox does (`anim.run_record`). It
 prints where each state starts, the travel per loop cycle, how much each seam
 pops (the largest sudden change in the hips' movement), and for ladder chains how
-many holds land on the ladder. It exits 1 if the file doesn't load, a chain
-doesn't finish or a seam pops more than 5 cm; with `-strict`, holds that miss the
-ladder fail too. Use the numbers to place anchors: on `player.glb` the ladder
+many holds land on the ladder and whether IK can put each of them on its rung. It
+exits 1 if the file doesn't load, a chain doesn't finish or a seam pops more than
+5 cm; with `-strict`, holds that miss the ladder or that IK can't reach fail too. Use the numbers to place anchors: on `player.glb` the ladder
 rises 0.46 m per cycle plus about 2.26 m for start and top.
 
 ## Tests
@@ -257,6 +257,20 @@ On `player.glb`:
 | `enter` (`climb_ladder_start`) | last foothold 3.5 cm high and 7 cm off the plane |
 | `top` (`climb_top`) | 0.65 to 2 m in front of the ladder: a ledge pull-up, not a ladder exit |
 
+**Snapping the holds.** With **snap holds onto the rungs** (on by default, in the
+Ladder holds section) the sandbox moves every rung hold exactly onto its rung and
+the ladder's plane by two-bone IK (`anim/limbs.odin`): arm or leg bends to reach,
+the correction eases in over a sixth of a second before the hold and out after it.
+Only holds within 15 cm of the ladder's plane are rung holds (not a foot standing on
+the platform at the top), and a hand still from the first frame is the starting
+stance, not a grip. On `player.glb` that is 9 holds, moved by up to 13 cm
+(`enter`'s first foothold), all within reach.
+
+**In a game**, `anim.animator_hold(&animator, .Left_Hand, rung_world_point, weight)`
+does the same with the game's own ladders, ledges or steps: the limb bends to put
+the hand or foot on the point when the character is drawn; ease `weight` from 0 to
+1 and back, and 0 releases it.
+
 ## Layout
 
 | Path | What |
@@ -267,6 +281,7 @@ On `player.glb`:
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
+| `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK, upload |
 | `anim/retarget.odin` | retargeting onto a raylib model |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
