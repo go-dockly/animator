@@ -2,3 +2,7 @@
 *.obj
 .DS_Store
 /sandbox
+/ufbx/ufbx.a
+/ufbx/ufbx.lib
+/assets/rokoko
+/assets/CMU

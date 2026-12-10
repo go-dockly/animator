@@ -1275,7 +1275,7 @@ Marker :: struct {
 
 	// Type of the marker
 	type: Marker_Type,
-};
+}
 
 Marker_List :: struct {
         data: [^]^Marker,
@@ -1493,7 +1493,7 @@ Blend_Channel :: struct {
 	// Key morph targets to blend between depending on `weight`
 	// In usual cases there's only one target per channel
 	keyframes: Blend_Keyframe_List,
-};
+}
 
 Blend_Channel_List :: struct {
         data: [^]^Blend_Channel,
@@ -2214,7 +2214,7 @@ Texture :: struct {
 	uv_transform: Transform,        // < Texture transformation in UV space
 	texture_to_uv: Matrix,          // < Matrix representation of `transform`
 	uv_to_texture: Matrix,          // < UV coordinate to normalized texture coordinate matrix
-};
+}
 
 Texture_List :: struct {
         data: [^]^Texture,

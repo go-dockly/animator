@@ -125,6 +125,47 @@ clip_load :: proc(path: string, allocator := context.allocator) -> (clip: Clip, 
 	return clip, r.ok
 }
 
+// Writes a clip as an .anim file, the format clip_load reads. Bone names are cut to
+// 31 bytes.
+clip_save :: proc(clip: Clip, path: string) -> bool {
+	nb, nf := len(clip.bones), clip.frame_count
+	buf := make([dynamic]u8, 0, 24 + nb * 64 + nf * 12 + nf * nb * 28, context.temp_allocator)
+	put_u32 :: proc(buf: ^[dynamic]u8, v: u32) {
+		b := transmute([4]u8)v
+		append(buf, ..b[:])
+	}
+	put_f32 :: proc(buf: ^[dynamic]u8, v: f32) {put_u32(buf, transmute(u32)v)}
+	put_pose :: proc(buf: ^[dynamic]u8, p: Pose) {
+		for c in p.t do put_f32(buf, c)
+		put_f32(buf, p.r.x)
+		put_f32(buf, p.r.y)
+		put_f32(buf, p.r.z)
+		put_f32(buf, p.r.w)
+	}
+
+	append(&buf, "ANIM")
+	put_u32(&buf, FORMAT_VERSION)
+	put_f32(&buf, clip.fps)
+	put_u32(&buf, u32(nf))
+	put_u32(&buf, u32(nb))
+	put_u32(&buf, 0) // reserved
+	for b in clip.bones {
+		name: [32]u8
+		copy(name[:31], b.name)
+		append(&buf, ..name[:])
+		put_u32(&buf, u32(i32(b.parent)))
+		put_pose(&buf, b.rest)
+	}
+	for m in clip.root_motion do for c in m do put_f32(&buf, c)
+	for p in clip.frames do put_pose(&buf, p)
+
+	if !rl.SaveFileData(strings.clone_to_cstring(path, context.temp_allocator), raw_data(buf), i32(len(buf))) {
+		fmt.eprintfln("anim: cannot write %s", path)
+		return false
+	}
+	return true
+}
+
 clip_destroy :: proc(clip: ^Clip, allocator := context.allocator) {
 	context.allocator = allocator
 	for b in clip.bones do delete(b.name)

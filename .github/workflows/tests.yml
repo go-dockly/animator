@@ -6,8 +6,9 @@
 # and X11 libraries; chaincheck opens a hidden window (raylib loads the model's
 # meshes), so it runs on a virtual display.
 #
-# tools/fbx2anim is only checked, not built: it links ufbx, which is prebuilt for
-# macOS only. The converted clips in assets/anims are committed.
+# ufbx (FBX reading, used by tools/fbx2anim and by the sandbox to play FBX files
+# directly) is prebuilt for macOS only, so it is built here from assets/deps first.
+# The clips in assets/anims are converted from assets/fbx before the chains run.
 
 name: tests
 
@@ -33,19 +34,26 @@ jobs:
       - name: odin version
         run: odin version
 
+      - name: ufbx library
+        run: clang -c assets/deps/ufbx.c -o ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a ufbx.o && rm ufbx.o
+
       - name: vet
         run: |
           odin check anim -no-entry-point -vet -strict-style
           odin check gui -no-entry-point -vet -strict-style
           odin check . -vet -strict-style
           odin check tools/chaincheck -vet -strict-style
-          odin check tools/fbx2anim -vet
+          odin check fbxclip -no-entry-point -vet -strict-style
+          odin check tools/fbx2anim -vet -strict-style
 
       - name: anim tests
         run: odin test anim
 
       - name: sandbox builds
         run: odin build . -out:sandbox
+
+      - name: convert clips
+        run: odin run tools/fbx2anim -- assets/fbx assets/anims
 
       - name: chains
         run: xvfb-run -a odin run tools/chaincheck

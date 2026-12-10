@@ -18,14 +18,16 @@ assets/fbx/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.reta
 ```sh
 odin run tools/fbx2anim -- assets/fbx assets/anims   # convert every clip in assets/fbx/ (re-run when you add clips)
 odin run .                                           # sandbox: all clips on assets/glb/player.glb
+odin run . -- -source=$HOME/Downloads/cmu                # sandbox: browse any folder of FBX files
 ```
 
 The sandbox has three microui panels (the adapter comes from
 [sandtable](https://github.com/go-dockly/sandtable)):
 
 - **Library** (left): the chains, then every clip grouped by name prefix
-  (`climb`, `death`, `walk`, ...), with a filter.
-- **Inspector** (right): the selected clip's facts, or the selected chain's
+  (`climb`, `death`, `walk`, ...), then every FBX file in the source folder
+  (`assets/fbx/`, or `-source=DIR`) by subfolder, with a filter.
+- **Inspector** (right): the selected clip's or file's facts, or the selected chain's
   states, run settings, seams and ladder holds; playback and view settings.
 - **Timeline** (bottom): play / pause, step a frame, jump to the next seam, and
   a bar to scrub. For a chain it shows each state as a segment, shades the
@@ -41,10 +43,26 @@ Keys: `SPACE` play / pause, `LEFT/RIGHT` step a frame, `[` / `]` previous / next
 seam, `HOME` start, `UP/DOWN` previous / next clip or chain, `F` follow the hips,
 `B` bones, `F1` hide the panels; drag to orbit, wheel to zoom.
 
+### Browsing FBX files
+
+The **Files** section plays FBX files straight from a folder, without converting
+them: point `-source=` at a downloaded dataset and step through it with `UP/DOWN`.
+A file is only read when it is selected, so folders of thousands of files open at
+once. Files with several takes get one row per take. The Inspector shows how many of
+the 22 core Mixamo bones the file has, how many were renamed to get there and which
+are missing.
+
+Other skeletons are renamed to Mixamo's on load (`anim/bones.odin`), by the converter
+too: Unreal / Quaternius UAL (`pelvis`, `spine_01`, `upperarm_l`, ...), CMU's two BVH
+namings (`LowerBack`, `Spine1`, ... and `hip`, `abdomen`, `lShldr`, ...), 3ds Max Biped
+(`Bip01 L UpperArm`), HumanIK (`Character1_Hips`) and Rokoko. Limbs are matched by
+side and part name; the spine is whatever lies between the hips and the head, spread
+over `Spine`, `Spine1`, `Spine2` and `Neck`.
+
 For screenshots without anyone at the keyboard:
 
 ```sh
-odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=NAME
+odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=NAME, or -file=PART
 ```
 
 ## Using it in a game
@@ -206,8 +224,10 @@ On `player.glb`:
 
 | Path | What |
 | --- | --- |
-| `tools/fbx2anim/` | FBX → `.anim` converter (uses ufbx) |
-| `anim/clip.odin` | `.anim` loading |
+| `tools/fbx2anim/` | FBX → `.anim` converter: `fbxclip` to read, `anim.clip_save` to write |
+| `fbxclip/` | one FBX take → `anim.Clip` (uses ufbx; tools and sandbox only, not the game) |
+| `anim/clip.odin` | `.anim` loading and saving |
+| `anim/bones.odin` | other skeletons' bone names → Mixamo's |
 | `anim/retarget.odin` | retargeting onto a raylib model |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
@@ -217,6 +237,7 @@ On `player.glb`:
 | `tools/chaincheck/` | plays every chain, reports seams and holds, fails on pops |
 | `main.odin` | sandbox: loading, playback, scene drawing |
 | `panels.odin` | sandbox panels: library, inspector, timeline |
+| `sources.odin` | sandbox Files: listing a folder of FBX files, loading the selected one |
 | `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
 | `assets/deps/` | ufbx C source, to rebuild the library |
@@ -224,13 +245,19 @@ On `player.glb`:
 ## Adding characters and clips
 
 - **Clips:** drop FBX files into `assets/fbx/` and re-run the converter. From Mixamo,
-  "Without Skin" downloads are enough (only the skeleton is used).
+  "Without Skin" downloads are enough (only the skeleton is used). A file with
+  several takes becomes one `<name>_<take>.anim` per take; an empty take beside a
+  real one (some Mixamo files carry a still "Take 001") is skipped. Clips from other
+  sources (Unreal, CMU, Biped, HumanIK, Rokoko skeletons) convert too; check them in
+  the sandbox's Files first.
 - **Characters:** export as `.glb` with a Mixamo-named skeleton. Mixamo's
   auto-rigger produces one; in Meshy pick the **Mixamo** skeleton template
   (its default 24-bone `meshyrig` uses different names). Bones the clips don't
   know (extra props, face bones) are fine; they keep their rest pose.
 
 ## Building ufbx on other platforms
+
+The sandbox and the converter link ufbx. CI builds the Linux library the same way.
 
 ```sh
 # macOS (prebuilt in ufbx/)

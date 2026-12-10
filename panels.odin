@@ -2,8 +2,9 @@ package main
 
 // The sandbox's panels.
 //
-//   Library (left)     chains, then every clip grouped by name prefix, with a filter
-//   Inspector (right)  the selection: clip facts or the chain's states, how the run
+//   Library (left)     chains, every clip grouped by name prefix, then every FBX file
+//                      in the source folder by subfolder, with a filter
+//   Inspector (right)  the selection: clip or file facts or the chain's states, how the run
 //                      fires its flags, its seams (pop, gap, alignment) and, for
 //                      ladder chains, every hand and foot hold measured against the
 //                      fitted ladder; then playback and view settings
@@ -94,8 +95,11 @@ panels :: proc(ui: ^gui.Ui, s: ^Sandbox) {
 	right := mu.Rect{w - UI_RIGHT_W - UI_MARGIN, UI_MARGIN, UI_RIGHT_W, body_h}
 	place(ctx, "Inspector", right)
 	if mu.begin_window(ctx, "Inspector", right, opts) {
-		if s.mode == .Chain do panel_chain(ctx, s)
-		else do panel_clip(ctx, s)
+		switch s.mode {
+		case .Chain: panel_chain(ctx, s)
+		case .Clip:  panel_clip(ctx, s)
+		case .File:  panel_file(ctx, s)
+		}
 		panel_playback(ctx, s)
 		panel_view(ctx, s)
 		panel_keys(ctx)
@@ -127,13 +131,22 @@ panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			if select_button(ctx, c.name, s.mode == .Chain && s.chain == i) do select_chain(s, i)
 		}
 	}
-	if .ACTIVE not_in mu.header(ctx, fmt.tprintf("Clips (%d)", len(s.clips)), {.EXPANDED}) do return
 	mu.layout_row(ctx, {52, -1})
 	mu.label(ctx, "filter")
 	mu.textbox(ctx, s.filter[:], &s.filter_len)
 	s.typing = ctx.focus_id != 0 && ctx.focus_id == ctx.last_id
 	filter := strings.to_lower(string(s.filter[:s.filter_len]), context.temp_allocator)
 
+	if len(s.clips) > 0 && .ACTIVE in mu.header(ctx, fmt.tprintf("Clips (%d)", len(s.clips)), {.EXPANDED}) {
+		library_clips(ctx, s, filter)
+	}
+	if .ACTIVE in mu.header(ctx, fmt.tprintf("Files: %s (%d)", s.src_dir, len(s.files)), {} if len(s.clips) > 0 else {.EXPANDED}) {
+		library_files(ctx, s, filter)
+	}
+}
+
+@(private = "file")
+library_clips :: proc(ctx: ^mu.Context, s: ^Sandbox, filter: string) {
 	mu.layout_row(ctx, {-1})
 	if filter != "" {
 		for c, i in s.clips {
@@ -155,6 +168,60 @@ panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 		mu.pop_id(ctx)
 	}
+}
+
+// FBX files: flat when filtering, else a tree node per subfolder (files at the top
+// of the folder first). Only the open folders' rows are laid out, so a dataset of
+// thousands of files stays quick.
+@(private = "file")
+library_files :: proc(ctx: ^mu.Context, s: ^Sandbox, filter: string) {
+	if len(s.files) == 0 {
+		mu.layout_row(ctx, {-1})
+		coloured(ctx, "no .fbx files here (use -source=DIR)", COL_DIM)
+		return
+	}
+	mu.layout_row(ctx, {-1})
+	if filter != "" {
+		for r, i in s.files {
+			if !strings.contains(strings.to_lower(r.rel, context.temp_allocator), filter) && !strings.contains(strings.to_lower(r.label, context.temp_allocator), filter) do continue
+			mu.push_id(ctx, uintptr(i))
+			if select_button(ctx, file_label(r, true), s.mode == .File && s.file == i) do select_file(s, i)
+			mu.pop_id(ctx)
+		}
+		return
+	}
+	i := 0
+	for i < len(s.files) {
+		group := s.files[i].group
+		end := i
+		for end < len(s.files) && s.files[end].group == group do end += 1
+		if group == "" {
+			for k in i ..< end do file_row(ctx, s, k)
+		} else {
+			has_sel := s.mode == .File && s.file >= i && s.file < end
+			mu.push_id(ctx, group)
+			if .ACTIVE in mu.begin_treenode(ctx, fmt.tprintf("%s (%d)", group, end - i), {.EXPANDED} if has_sel else {}) {
+				mu.layout_row(ctx, {-1})
+				for k in i ..< end do file_row(ctx, s, k)
+				mu.end_treenode(ctx)
+			}
+			mu.pop_id(ctx)
+		}
+		i = end
+	}
+}
+
+@(private = "file")
+file_row :: proc(ctx: ^mu.Context, s: ^Sandbox, i: int) {
+	mu.push_id(ctx, uintptr(i))
+	if select_button(ctx, file_label(s.files[i], false), s.mode == .File && s.file == i) do select_file(s, i)
+	mu.pop_id(ctx)
+}
+
+@(private = "file")
+file_label :: proc(r: Source_File, with_folder: bool) -> string {
+	if !with_folder || r.group == "" do return r.label
+	return fmt.tprintf("%s/%s", r.group, r.label)
 }
 
 @(private = "file")
@@ -188,6 +255,56 @@ panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 	}
 	value_row(ctx, "in chains", strings.to_string(used) if strings.builder_len(used) > 0 else "-")
+}
+
+@(private = "file")
+panel_file :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if .ACTIVE not_in mu.header(ctx, "File", {.EXPANDED}) do return
+	if s.file < 0 || s.file >= len(s.files) do return
+	r := s.files[s.file]
+	value_row(ctx, "file", r.rel)
+	src := &s.src
+	if !src.ok {
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		coloured(ctx, "not loaded", COL_DIM)
+		coloured(ctx, src.err, COL_BAD)
+		return
+	}
+	c := src.clip
+	rt := src.rt
+	info := src.info
+	if info.takes > 1 do value_row(ctx, "take", fmt.tprintf("%d of %d: %s", r.take + 1, info.takes, src.take))
+	else do value_row(ctx, "take", src.take)
+	travel := anim.rig_to_world(&s.rig, rt.root_motion[len(rt.root_motion) - 1])
+	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s%s", c.frame_count, c.fps, rt.duration, " (from the keys)" if info.keyed else ""))
+	kind := "pose (nothing moves)" if info.still else "loop" if info.loops else "one-shot"
+	value_row(ctx, "kind", kind)
+	value_row(ctx, "travel / cycle", fmt.tprintf("x %.2f  y %.2f  z %.2f m", travel.x, travel.y, travel.z))
+	value_row(ctx, "speed", fmt.tprintf("%.2f m/s", math.sqrt(travel.x * travel.x + travel.z * travel.z) / max(rt.duration, 1e-4)))
+	core := len(anim.MIXAMO_CORE)
+	mu.layout_row(ctx, {UI_KEY_W, -1})
+	coloured(ctx, "mixamo bones", COL_DIM)
+	coloured(ctx, fmt.tprintf("%d of %d core%s", info.core, core, fmt.tprintf(" (%d renamed)", info.renamed) if info.renamed > 0 else ""),
+		COL_OK if info.core == core else COL_WARN if info.core >= core - 4 else COL_BAD)
+	value_row(ctx, "bones in file", fmt.tprintf("%d", len(c.bones)))
+	value_row(ctx, "bones not in clip", fmt.tprintf("%d", rt.missing))
+	if info.core < core {
+		missing := strings.builder_make(context.temp_allocator)
+		core_names := anim.MIXAMO_CORE
+		for want in core_names {
+			found := false
+			for b in c.bones do if b.name == want do found = true
+			if !found do fmt.sbprintf(&missing, "%s%s", ", " if strings.builder_len(missing) > 0 else "", want)
+		}
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		coloured(ctx, "missing", COL_DIM)
+		coloured(ctx, strings.to_string(missing), COL_WARN)
+		if .ACTIVE in mu.begin_treenode(ctx, "bone names in file") {
+			mu.layout_row(ctx, {-1})
+			for b in c.bones do coloured(ctx, b.name, COL_DIM)
+			mu.end_treenode(ctx)
+		}
+	}
 }
 
 @(private = "file")
@@ -312,8 +429,8 @@ panel_playback :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	coloured(ctx, "speed", COL_DIM)
 	mu.slider(ctx, &s.speed, 0.05, 2, 0.05, "x%.2f")
 	mu.layout_row(ctx, {-1})
-	mu.checkbox(ctx, "loop" if s.mode == .Clip else "replay when done", &s.loop)
-	if s.mode == .Clip do mu.checkbox(ctx, "root motion (travel)", &s.travel)
+	mu.checkbox(ctx, "replay when done" if s.mode == .Chain else "loop", &s.loop)
+	if s.mode != .Chain do mu.checkbox(ctx, "root motion (travel)", &s.travel)
 }
 
 @(private = "file")
@@ -341,7 +458,7 @@ panel_keys :: proc(ctx: ^mu.Context) {
 		{"LEFT / RIGHT", "step a frame"},
 		{"[ / ]", "previous / next seam"},
 		{"HOME", "back to the start"},
-		{"UP / DOWN", "previous / next clip or chain"},
+		{"UP / DOWN", "previous / next clip, chain or file"},
 		{"drag / wheel", "orbit / zoom"},
 		{"F", "follow the hips"},
 		{"F1", "hide the panels"},
@@ -369,9 +486,9 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[anim.chain_current(p).clip].name,
 				fmt.tprintf("   blending from %s", s.clips[p.from_clip].name) if p.from_clip >= 0 else "")
 		}
-	} else {
-		rt := s.rig.rts[s.clip]
-		status = fmt.tprintf("%s   frame %.1f / %d", s.clips[s.clip].name, anim.frame_at(rt, s.t, s.loop), rt.animation.keyframeCount - 1)
+	} else if rt := current_rt(s); rt != nil {
+		name := s.clips[s.clip].name if s.mode == .Clip else s.files[s.file].rel
+		status = fmt.tprintf("%s   frame %.1f / %d", name, anim.frame_at(rt^, s.t, s.loop), rt.animation.keyframeCount - 1)
 	}
 	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4)), total, status))
 
@@ -416,8 +533,7 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			if anim.off_ladder(run, c) do col = COL_BAD
 			mu.draw_rect(ctx, {x0, y, max(x1 - x0, 2), 3}, col)
 		}
-	} else {
-		rt := s.rig.rts[s.clip]
+	} else if rt := current_rt(s); rt != nil {
 		mu.draw_rect(ctx, {r.x, r.y, r.w, r.h - 12}, STATE_COLORS[0])
 		// A tick every keyframe when they fit, else every 10.
 		every := 1 if f32(r.w) / f32(rt.animation.keyframeCount) > 6 else 10
@@ -428,7 +544,7 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	}
 	// Playhead.
 	t := s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4))
-	if s.mode == .Clip && !s.loop do t = min(s.t, total)
+	if s.mode != .Chain && !s.loop do t = min(s.t, total)
 	x := x_of(r, t, total)
 	mu.draw_rect(ctx, {x - 1, r.y - 3, 2, r.h + 3}, {245, 245, 250, 255})
 }

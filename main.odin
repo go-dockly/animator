@@ -1,7 +1,12 @@
-// Sandbox: every clip in assets/anims/ and every chain in chains.json, on assets/glb/player.glb.
+// Sandbox: every clip in assets/anims/, every chain in chains.json and every FBX file
+// in assets/fbx/, on assets/glb/player.glb.
 //
 //   odin run tools/fbx2anim -- assets/fbx assets/anims    (once, and whenever assets/fbx/ changes)
 //   odin run .
+//   odin run . -- -source=$HOME/Downloads/cmu                 (browse any folder of FBX files)
+//
+// FBX files play straight from the folder, any skeleton the converter understands
+// (Mixamo, Unreal / UAL, CMU, Biped, Rokoko), without converting them first.
 //
 // Pick a clip or a chain in the Library panel. A chain is played through start to
 // finish with its flags fired by the anim.Run settings, then can be scrubbed, stepped and
@@ -11,7 +16,8 @@
 //
 // For screenshots and checks without a person at the keyboard:
 //   odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png
-// opens that chain (or -clip=NAME) at that time, saves one frame and quits.
+// opens that chain (or -clip=NAME, or -file=PART: the first FBX file whose path
+// contains PART) at that time, saves one frame and quits.
 package main
 
 import "core:fmt"
@@ -36,6 +42,7 @@ REPLAY_PAUSE          :: 0.6 // seconds the end of a chain holds before it repla
 Mode :: enum {
 	Clip,
 	Chain,
+	File, // an FBX file from the source folder
 }
 
 Sandbox :: struct {
@@ -44,10 +51,14 @@ Sandbox :: struct {
 	rig:    anim.Rig, // the clips retargeted onto the model
 	groups: []Clip_Group,
 	chains: ^anim.Chain_Set, // nil if chains.json didn't load
+	src_dir: string,
+	files:  [dynamic]Source_File,
+	src:    Source_Clip,
 
 	mode:      Mode,
 	clip:      int,
 	chain:     int,
+	file:      int,
 	run:       anim.Run,
 	opts:      anim.Run_Options,
 	run_dirty: bool,
@@ -69,7 +80,7 @@ Sandbox :: struct {
 }
 
 Args :: struct {
-	chain, clip, cam, shot: string,
+	chain, clip, file, source, cam, shot: string,
 	at:                     f32,
 	has_at:                 bool,
 }
@@ -80,10 +91,12 @@ parse_args :: proc() -> (a: Args) {
 		switch key {
 		case "-chain": a.chain = value
 		case "-clip":  a.clip = value
+		case "-file":  a.file = value
+		case "-source": a.source = value
 		case "-cam":   a.cam = value
 		case "-shot":  a.shot = value
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -clip= -at= -cam=front|side|3/4 -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
 		}
 	}
 	return
@@ -108,36 +121,55 @@ main :: proc() {
 		return
 	}
 
+	s.src_dir = args.source if args.source != "" else DEFAULT_SOURCE_DIR
+	s.files = list_sources(s.src_dir)
+	s.src.row = -1
+	defer sources_destroy(&s)
+
 	clips := anim.clip_load_folder(ANIM_DIR)
 	defer {
 		for &c in clips do anim.clip_destroy(&c)
 		delete(clips)
 	}
-	if len(clips) == 0 {
-		fmt.eprintfln("no clips in %s/ - run: odin run tools/fbx2anim -- assets/fbx %s", ANIM_DIR, ANIM_DIR)
-		return
-	}
 	s.clips = clips[:]
+	s.rig = anim.Rig{model = s.model, to_world = 1, scale = 1.0 / MODEL_UNITS_PER_METRE}
+	if len(clips) == 0 {
+		fmt.eprintfln("no clips in %s/ (to convert: odin run tools/fbx2anim -- assets/fbx %s)", ANIM_DIR, ANIM_DIR)
+		if len(s.files) == 0 {
+			fmt.eprintfln("and no FBX files in %s/", s.src_dir)
+			return
+		}
+	} else {
+		// Chains before retargeting: the file's clip options (vertical root motion) change the clips.
+		chains, chains_ok := anim.chain_load(CHAINS_PATH, s.clips)
+		if chains_ok do s.chains = chains
+		else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 
-	// Chains before retargeting: the file's clip options (vertical root motion) change the clips.
-	chains, chains_ok := anim.chain_load(CHAINS_PATH, s.clips)
-	defer anim.chain_set_destroy(chains)
-	if chains_ok do s.chains = chains
-	else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
-
-	rig_ok: bool
-	s.rig, rig_ok = anim.rig_make(s.model, s.clips, MODEL_UNITS_PER_METRE)
-	if !rig_ok do return
-	defer anim.rig_destroy(&s.rig)
-	if s.rig.rts[0].missing > 0 {
-		fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rig.rts[0].missing)
+		rig_ok: bool
+		s.rig, rig_ok = anim.rig_make(s.model, s.clips, MODEL_UNITS_PER_METRE)
+		if !rig_ok do return
+		if s.rig.rts[0].missing > 0 {
+			fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rig.rts[0].missing)
+		}
 	}
+	defer anim.chain_set_destroy(s.chains)
+	defer anim.rig_destroy(&s.rig)
 	s.groups = group_clips(s.clips)
 	defer anim.run_destroy(&s.run)
 	defer anim.run_options_destroy(&s.opts)
 
 	for c, i in s.clips do if c.name == "idle" do s.clip = i
 	if args.clip != "" do for c, i in s.clips do if c.name == args.clip do s.clip = i
+	if len(s.clips) == 0 && len(s.files) > 0 do select_file(&s, 0)
+	if args.file != "" {
+		found := false
+		for r, i in s.files do if strings.contains(r.rel, args.file) {
+			select_file(&s, i)
+			found = true
+			break
+		}
+		if !found do fmt.eprintfln("no FBX file in %s/ matches %s", s.src_dir, args.file)
+	}
 	if args.chain != "" && s.chains != nil {
 		if i := anim.chain_find(s.chains, args.chain); i >= 0 do select_chain(&s, i)
 		else do fmt.eprintfln("no chain %s", args.chain)
@@ -255,18 +287,23 @@ record_run :: proc(s: ^Sandbox) {
 }
 
 select_next :: proc(s: ^Sandbox, d: int) {
-	if s.mode == .Chain {
+	switch s.mode {
+	case .Chain:
 		n := len(s.chains.chains)
 		select_chain(s, (s.chain + d + n) % n)
-	} else {
+	case .Clip:
 		n := len(s.clips)
-		select_clip(s, (s.clip + d + n) % n)
+		if n > 0 do select_clip(s, (s.clip + d + n) % n)
+	case .File:
+		n := len(s.files)
+		if n > 0 do select_file(s, (s.file + d + n) % n)
 	}
 }
 
 sandbox_duration :: proc(s: ^Sandbox) -> f32 {
 	if s.mode == .Chain do return anim.run_duration(&s.run)
-	return s.rig.rts[s.clip].duration
+	if rt := current_rt(s); rt != nil do return rt.duration
+	return 0
 }
 
 seek :: proc(s: ^Sandbox, t: f32) {
@@ -279,8 +316,8 @@ step_frames :: proc(s: ^Sandbox, n: int) {
 	s.playing = false
 	if s.mode == .Chain {
 		seek(s, (math.round(s.t / anim.RUN_DT) + f32(n)) * anim.RUN_DT)
-	} else {
-		fps := s.rig.rts[s.clip].fps
+	} else if rt := current_rt(s); rt != nil {
+		fps := rt.fps
 		seek(s, (math.round(s.t * fps) + f32(n)) / fps)
 	}
 }
@@ -310,10 +347,12 @@ seek_seam :: proc(s: ^Sandbox, dir: int) {
 
 advance :: proc(s: ^Sandbox, dt: f32) {
 	if !s.playing do return
-	if s.mode == .Clip {
+	if s.mode != .Chain {
+		rt := current_rt(s)
+		if rt == nil do return
 		s.t += dt * s.speed
-		if !s.loop && s.t >= s.rig.rts[s.clip].duration {
-			s.t = s.rig.rts[s.clip].duration
+		if !s.loop && s.t >= rt.duration {
+			s.t = rt.duration
 			s.playing = false
 		}
 		return
@@ -341,7 +380,9 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 		anim.chain_apply(&snap.player, s.model, s.rig.rts)
 		return anim.rig_to_world(&s.rig, snap.root), s.run.hips[k]
 	}
-	rt := s.rig.rts[s.clip]
+	rtp := current_rt(s)
+	if rtp == nil do return
+	rt := rtp^
 	rl.UpdateModelAnimation(s.model, rt.animation, anim.frame_at(rt, s.t, s.loop))
 	if s.travel {
 		position = anim.rig_to_world(&s.rig, anim.root_motion_at(rt, s.t, s.loop))
