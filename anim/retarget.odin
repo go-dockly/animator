@@ -12,8 +12,18 @@ import rl "vendor:raylib"
 //
 // How it works, per bone matched by name:
 //   - Only rotations transfer, as a change from the rest pose measured in world
-//     space: target = C * source_now * inverse(source_rest) * inverse(C) * target_rest.
-//     So differences in bone roll or rest pose between the two skeletons cancel out.
+//     space: target = C * source_now * inverse(source_rest) * inverse(C) * A * target_rest.
+//     So differences in bone roll between the two skeletons cancel out.
+//   - A lines the target's rest pose up with the source's, bone by bone: it swings
+//     each limb and spine bone so it points the way the source's does at rest (the
+//     direction to its next bone: arm to forearm, forearm to hand, thigh to shin ...).
+//     Without it, a clip whose rest pose is not the model's T-pose (an A-pose, a
+//     slightly bent elbow, a leaning spine: Unreal, CMU, UAL) would add that difference
+//     to every frame: an elbow bent 15 degrees at rest bends 15 degrees backwards
+//     when the arm straightens. Only posture is lined up (upper arms, forearms,
+//     thighs, shins, the spine's lean; see aim_bones); every other bone takes its
+//     parent's A. Swings under ALIGN_MIN_DEGREES are left out, so two T-poses (Mixamo
+//     onto Mixamo) retarget exactly as before.
 //   - C turns clip space (Y-up, facing +Z) into the model's space. It is found by
 //     comparing the two rest poses (the direction of the legs and of the hips), so a
 //     Z-up, centimetre, or rotated export needs no manual fix.
@@ -29,10 +39,51 @@ Retarget :: struct {
 	correction:  quaternion128,     // C: clip space -> model space
 	scale:       f32,               // model units per clip metre
 	missing:     int,               // model bones the clip doesn't drive
+	aligned:     int,               // bones whose rest pose was swung to the clip's (see A above)
+	max_align:   f32,               // the largest of those swings, degrees
 	hips:        int,               // model bone index of Hips, -1 if the model has none
 
 	_poses: [][^]rl.Transform,
 	_all:   []rl.Transform,
+}
+
+ALIGN_MIN_DEGREES       :: 3
+ALIGN_MIN_SPINE_DEGREES :: 8 // Mixamo characters' spines lean up to ~5 degrees apart by build alone
+
+// The bones whose rest direction is posture, by Mixamo name, and the bone that
+// direction points to (the first of these both skeletons have). Only limbs and the
+// spine's overall lean: shoulder, neck, head and foot directions differ between
+// characters because they are built differently (where the neck sits on the chest,
+// how long the foot is), so lining those up would reshape the model, not repose it.
+@(private)
+aim_bones :: proc(name: string) -> [3]string {
+	switch name {
+	case "Spine":        return {"Neck", "Spine2", ""} // the spine's overall lean, however many bones it has
+	case "LeftArm":      return {"LeftForeArm", "", ""}
+	case "LeftForeArm":  return {"LeftHand", "", ""}
+	case "LeftUpLeg":    return {"LeftLeg", "", ""}
+	case "LeftLeg":      return {"LeftFoot", "", ""}
+	case "RightArm":     return {"RightForeArm", "", ""}
+	case "RightForeArm": return {"RightHand", "", ""}
+	case "RightUpLeg":   return {"RightLeg", "", ""}
+	case "RightLeg":     return {"RightFoot", "", ""}
+	}
+	return {}
+}
+
+// The shortest rotation turning direction a into direction b (both unit length).
+@(private)
+swing :: proc(a, b: [3]f32) -> quaternion128 {
+	d := linalg.dot(a, b)
+	if d > 1 - 1e-7 do return 1
+	if d < -1 + 1e-7 {
+		axis := linalg.cross(a, [3]f32{1, 0, 0})
+		if linalg.dot(axis, axis) < 1e-6 do axis = linalg.cross(a, [3]f32{0, 1, 0})
+		axis = normalize3(axis)
+		return quaternion(w = 0, x = axis.x, y = axis.y, z = axis.z)
+	}
+	c := linalg.cross(a, b)
+	return linalg.normalize(quaternion(w = 1 + d, x = c.x, y = c.y, z = c.z))
 }
 
 @(private)
@@ -211,13 +262,47 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 		}
 	}
 
-	// Per-bone constants: C * inverse(source rest) and inverse(C) * target rest.
+	// A: the target's rest pose swung onto the source's, parents first so bones
+	// without a direction of their own can take their parent's.
+	align := make([]quaternion128, nb, context.temp_allocator)
+	for i in order {
+		align[i] = 1
+		if p := parent[i]; p >= 0 do align[i] = align[p]
+		j := src[i]
+		if j < 0 do continue
+		name := bone_name(model, i)
+		if name == "Hips" do continue // the body's orientation is C's job
+		for next in aim_bones(name) {
+			if next == "" do break
+			jn := find_clip_bone(clip, next)
+			if jn < 0 do continue
+			in_model := -1
+			for m in 0 ..< nb do if bone_name(model, m) == next {
+				in_model = m
+				break
+			}
+			if in_model < 0 do continue
+			dt := normalize3(bind[in_model].translation - bind[i].translation)
+			ds := normalize3(rotate(C, clip.bones[jn].rest.t - clip.bones[j].rest.t))
+			a := swing(dt, ds)
+			deg := math.to_degrees(2 * math.acos(min(abs(a.w), 1)))
+			min_deg: f32 = ALIGN_MIN_SPINE_DEGREES if name == "Spine" else ALIGN_MIN_DEGREES
+			align[i] = a if deg >= min_deg else 1
+			if deg >= min_deg {
+				rt.aligned += 1
+				rt.max_align = max(rt.max_align, deg)
+			}
+			break
+		}
+	}
+
+	// Per-bone constants: C * inverse(source rest) and inverse(C) * A * target rest.
 	pre := make([]quaternion128, nb, context.temp_allocator)
 	post := make([]quaternion128, nb, context.temp_allocator)
 	offset := make([][3]f32, nb, context.temp_allocator) // rest offset from parent, in parent's frame
 	for i in 0 ..< nb {
 		if j := src[i]; j >= 0 do pre[i] = 1 / clip.bones[j].rest.r
-		post[i] = Ci * bind[i].rotation
+		post[i] = Ci * align[i] * bind[i].rotation
 		if p := parent[i]; p >= 0 {
 			offset[i] = rotate(1 / bind[p].rotation, bind[i].translation - bind[p].translation)
 		}

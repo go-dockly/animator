@@ -248,6 +248,7 @@ panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	value_row(ctx, "speed", fmt.tprintf("%.2f m/s", math.sqrt(travel.x * travel.x + travel.z * travel.z) / rt.duration))
 	value_row(ctx, "vertical root", "yes (chains.json)" if travel.y != 0 else "no")
 	value_row(ctx, "bones not in clip", fmt.tprintf("%d", rt.missing))
+	value_row(ctx, "rest pose", fmt.tprintf("%d bones lined up, up to %.0f deg", rt.aligned, rt.max_align) if rt.aligned > 0 else "matches the model")
 	used := strings.builder_make(context.temp_allocator)
 	if s.chains != nil {
 		for ch in s.chains.chains do for st in ch.states do if st.clip == s.clip {
@@ -288,6 +289,7 @@ panel_file :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		COL_OK if info.core == core else COL_WARN if info.core >= core - 4 else COL_BAD)
 	value_row(ctx, "bones in file", fmt.tprintf("%d", len(c.bones)))
 	value_row(ctx, "bones not in clip", fmt.tprintf("%d", rt.missing))
+	value_row(ctx, "rest pose", fmt.tprintf("%d bones lined up, up to %.0f deg", rt.aligned, rt.max_align) if rt.aligned > 0 else "matches the model")
 	if info.core < core {
 		missing := strings.builder_make(context.temp_allocator)
 		core_names := anim.MIXAMO_CORE
