@@ -436,6 +436,22 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	mu.slider(ctx, &t.arm_space, 0, 100, 1, "%.0f")
 	coloured(ctx, fmt.tprintf("%+.0f deg", anim.tune_arm_degrees(t^)), COL_DIM)
 
+	coloured(ctx, "arm height", COL_DIM)
+	mu.slider(ctx, &t.arm_height, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("%+.0f deg", anim.tune_arm_height_degrees(t^)), COL_DIM)
+
+	coloured(ctx, "intensity", COL_DIM)
+	mu.slider(ctx, &t.intensity, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("%.0f%%", anim.tune_intensity(t^) * 100), COL_DIM)
+
+	coloured(ctx, "height", COL_DIM)
+	mu.slider(ctx, &t.height, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("%+.0f cm", anim.tune_height_metres(t^) * 100), COL_DIM)
+
+	coloured(ctx, "elbows", COL_DIM)
+	mu.slider(ctx, &t.elbow, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("%+.0f deg", anim.tune_elbow_degrees(t^)), COL_DIM)
+
 	first, last := anim.tune_range(t^, frames)
 	lo, hi := f32(first), f32(last)
 	coloured(ctx, "trim", COL_DIM)
@@ -448,6 +464,8 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	mu.label(ctx, "")
 	mu.checkbox(ctx, "mirror", &t.mirror)
 	if .SUBMIT in mu.button(ctx, "reset") do t^ = anim.TUNE_DEFAULT
+	mu.label(ctx, "")
+	mu.checkbox(ctx, "keep feet", &t.keep_feet)
 
 	if t^ != before do tune_apply(s)
 

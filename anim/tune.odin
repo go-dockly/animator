@@ -7,13 +7,31 @@ package anim
 //   arm_space  0..100, 50 = as recorded. Swings both arms away from the body (above
 //              50) or towards it (below), up to 30 degrees, around the body's own
 //              forward axis, so a broad character's arms clear its sides.
+//   arm_height 0..100, 50 = as recorded. Swings both arms forward and up (above 50)
+//              or back and down (below), up to 30 degrees, around the body's own
+//              sideways axis: a carry held higher, a wave raised.
+//   intensity  0..100, 50 = as recorded. Every bone's movement around its average
+//              pose in the clip, relative to its parent, scaled: 0 holds the average
+//              pose, 100 doubles every swing (Mixamo's "enthusiasm" in general form).
+//              The hips keep their rotation, since it carries the body's heading;
+//              their bob and sway scale with the rest. Feet can slide where the
+//              motion changes them.
+//   height     0..100, 50 = as recorded. The whole body lower (below 50) or higher,
+//              up to 30 cm, with the feet kept on their recorded paths by leg IK
+//              (ik.odin): a deeper crouch, a lower sit, straighter legs.
+//   elbow      0..100, 50 = as recorded. Each elbow swivelled around the line from
+//              shoulder to hand, up to 180 degrees either way, the hand staying
+//              exactly where it was: 0 or 100 flips the elbows (Mixamo's "flip
+//              elbow"), anything between moves them partway.
+//   keep_feet  the feet stay on their recorded paths whatever else is tuned
+//              (intensity, arms), so they don't lift or slide. Height always does.
 //   trim       first and last frame kept (last -1 = the end); root motion starts at
 //              zero again.
 //   mirror     left and right swapped: the clip as seen in a mirror.
 //
-// Mixamo's other sliders (Height, Extension, ...) are made per animation by its own
-// motion synthesis (how high the seat is, how far the punch reaches); a recorded clip
-// has nothing to drive them.
+// Mixamo's other sliders (Height, Extension, Wave Over, ...) are made per animation by
+// its own motion synthesis (how high the seat is, how far the punch reaches); a
+// recorded clip has nothing to drive them.
 //
 // clip_tuned works in clip space (Y-up, facing +Z) on the world-space poses, so the
 // result is an ordinary clip: it retargets, saves (clip_save) and plays like any other.
@@ -22,17 +40,24 @@ import "core:math"
 import "core:math/linalg"
 
 Tune :: struct {
-	overdrive: f32,
-	arm_space: f32,
-	trim:      [2]int,
-	mirror:    bool,
+	overdrive:  f32,
+	arm_space:  f32,
+	arm_height: f32,
+	intensity:  f32,
+	height:     f32,
+	elbow:      f32,
+	keep_feet:  bool,
+	trim:       [2]int,
+	mirror:     bool,
 }
 
-TUNE_DEFAULT :: Tune{overdrive = 50, arm_space = 50, trim = {0, -1}}
+TUNE_DEFAULT :: Tune{overdrive = 50, arm_space = 50, arm_height = 50, intensity = 50, height = 50, elbow = 50, trim = {0, -1}}
+HEIGHT_MAX_METRES :: 0.3
 ARM_SPACE_MAX_DEGREES :: 30
 
 tune_is_default :: proc(t: Tune) -> bool {
-	return t.overdrive == 50 && t.arm_space == 50 && t.trim[0] <= 0 && t.trim[1] < 0 && !t.mirror
+	return t.overdrive == 50 && t.arm_space == 50 && t.arm_height == 50 && t.intensity == 50 &&
+		t.height == 50 && t.elbow == 50 && !t.keep_feet && t.trim[0] <= 0 && t.trim[1] < 0 && !t.mirror
 }
 
 // Playback speed factor for an overdrive value.
@@ -42,6 +67,23 @@ tune_speed :: proc(t: Tune) -> f32 {
 
 tune_arm_degrees :: proc(t: Tune) -> f32 {
 	return (t.arm_space - 50) / 50 * ARM_SPACE_MAX_DEGREES
+}
+
+tune_arm_height_degrees :: proc(t: Tune) -> f32 {
+	return (t.arm_height - 50) / 50 * ARM_SPACE_MAX_DEGREES
+}
+
+tune_height_metres :: proc(t: Tune) -> f32 {
+	return (t.height - 50) / 50 * HEIGHT_MAX_METRES
+}
+
+tune_elbow_degrees :: proc(t: Tune) -> f32 {
+	return (t.elbow - 50) / 50 * 180
+}
+
+// Movement scale for an intensity value: 0 at 0, 1 at 50, 2 at 100.
+tune_intensity :: proc(t: Tune) -> f32 {
+	return t.intensity / 50
 }
 
 // The frames a trim keeps, clamped to the clip.
@@ -92,9 +134,24 @@ clip_tuned :: proc(clip: Clip, t: Tune, allocator := context.allocator) -> (out:
 		}
 	}
 
-	if deg := tune_arm_degrees(t); deg != 0 {
-		arms_out(&out, math.to_radians(deg))
+	// The feet's recorded paths, for leg IK at the end.
+	h := tune_height_metres(t)
+	pin_feet := t.keep_feet || h != 0
+	recorded: []Pose
+	if pin_feet {
+		recorded = make([]Pose, len(out.frames), context.temp_allocator)
+		copy(recorded, out.frames)
 	}
+
+	// Intensity first: it works on the motion as recorded, before the arms are moved.
+	if k := tune_intensity(t); k != 1 do scale_motion(&out, k)
+	if h != 0 do for &p in out.frames do p.t.y += h
+	out_deg, up_deg := tune_arm_degrees(t), tune_arm_height_degrees(t)
+	if out_deg != 0 || up_deg != 0 {
+		arms_swing(&out, math.to_radians(out_deg), math.to_radians(up_deg))
+	}
+	if e := tune_elbow_degrees(t); e != 0 do swivel_elbows(&out, math.to_radians(e))
+	if pin_feet do feet_to(&out, recorded)
 
 	// Names stay the source clip's strings: clone them so the copy owns its own.
 	for &b in out.bones do b.name = clone_string(b.name, allocator)
@@ -109,10 +166,11 @@ clone_string :: proc(s: string, allocator := context.allocator) -> string {
 	return string(b)
 }
 
-// Swing each arm (LeftArm, RightArm and everything under them) away from the body by
-// `angle` radians, around the body's forward axis, every frame.
+// Swing each arm (LeftArm, RightArm and everything under them) every frame: `out`
+// radians away from the body around its forward axis, then `up` radians forward and
+// up around its sideways axis.
 @(private)
-arms_out :: proc(clip: ^Clip, angle: f32) {
+arms_swing :: proc(clip: ^Clip, out, up: f32) {
 	hips := find_clip_bone(clip^, "Hips")
 	la := find_clip_bone(clip^, "LeftArm")
 	ra := find_clip_bone(clip^, "RightArm")
@@ -136,17 +194,171 @@ arms_out :: proc(clip: ^Clip, angle: f32) {
 	for f in 0 ..< clip.frame_count {
 		frame := clip.frames[f * nb:(f + 1) * nb]
 		body := frame[hips].r * (1 / rest_hips) // the body's turn since the rest pose
-		up := linalg.mul(body, [3]f32{0, 1, 0})
+		body_up := linalg.mul(body, [3]f32{0, 1, 0})
 		left := linalg.mul(body, rest_left)
 		for side in 1 ..= 2 {
 			out_dir := left if side == 1 else -left
-			axis := linalg.normalize(linalg.cross(out_dir, up))
-			q := linalg.quaternion_angle_axis_f32(angle, axis)
+			q_out := linalg.quaternion_angle_axis_f32(out, linalg.normalize(linalg.cross(out_dir, body_up)))
+			// Down (-up) turns towards forward around -left.
+			q_up := linalg.quaternion_angle_axis_f32(up, -left)
+			q := q_up * q_out
 			pivot := frame[la if side == 1 else ra].t
 			for i in 0 ..< nb {
 				if under[i] != side do continue
 				frame[i].t = pivot + linalg.mul(q, frame[i].t - pivot)
 				frame[i].r = linalg.normalize(q * frame[i].r)
+			}
+		}
+	}
+}
+
+// Scale every bone's movement around its average pose by k, relative to its parent
+// (see Tune.intensity), then rebuild the world poses with the clip's own bone offsets.
+@(private)
+scale_motion :: proc(clip: ^Clip, k: f32) {
+	nb, nf := len(clip.bones), clip.frame_count
+	if nf < 2 do return
+	hips := find_clip_bone(clip^, "Hips")
+
+	// Parents before children.
+	order := make([dynamic]int, 0, nb, context.temp_allocator)
+	done := make([]bool, nb, context.temp_allocator)
+	for len(order) < nb {
+		progressed := false
+		for b, i in clip.bones {
+			if done[i] do continue
+			if b.parent < 0 || b.parent >= nb || done[b.parent] {
+				append(&order, i)
+				done[i] = true
+				progressed = true
+			}
+		}
+		if !progressed do return // a parent cycle: leave the clip alone
+	}
+
+	// Local rotation (relative to the parent) and offset (in the parent's frame), per
+	// frame; the root's are its world pose.
+	local_r := make([]quaternion128, nf * nb, context.temp_allocator)
+	local_t := make([][3]f32, nf * nb, context.temp_allocator)
+	for f in 0 ..< nf {
+		frame := clip.frames[f * nb:(f + 1) * nb]
+		for b, i in clip.bones {
+			p := b.parent
+			if p < 0 || p >= nb {
+				local_r[f * nb + i] = frame[i].r
+				local_t[f * nb + i] = frame[i].t
+			} else {
+				inv := 1 / frame[p].r
+				local_r[f * nb + i] = linalg.normalize(inv * frame[i].r)
+				local_t[f * nb + i] = linalg.mul(inv, frame[i].t - frame[p].t)
+			}
+		}
+	}
+
+	for i in 0 ..< nb {
+		root := clip.bones[i].parent < 0 || clip.bones[i].parent >= nb
+		// Average rotation (all in the first frame's hemisphere) and position.
+		first := local_r[i]
+		sum: quaternion128
+		mean_t: [3]f32
+		for f in 0 ..< nf {
+			q := local_r[f * nb + i]
+			if linalg.dot(q, first) < 0 do q = -q
+			sum.x += q.x
+			sum.y += q.y
+			sum.z += q.z
+			sum.w += q.w
+			mean_t += local_t[f * nb + i]
+		}
+		mean := linalg.normalize(sum)
+		mean_t /= f32(nf)
+		for f in 0 ..< nf {
+			// The hips (or any root) keep their rotation: it is the body's heading.
+			if i != hips && !root {
+				d := (1 / mean) * local_r[f * nb + i]
+				local_r[f * nb + i] = linalg.normalize(mean * quat_pow(d, k))
+			}
+			if i == hips || root {
+				local_t[f * nb + i] = mean_t + (local_t[f * nb + i] - mean_t) * k
+			}
+		}
+	}
+
+	for f in 0 ..< nf {
+		frame := clip.frames[f * nb:(f + 1) * nb]
+		for i in order {
+			p := clip.bones[i].parent
+			if p < 0 || p >= nb {
+				frame[i] = Pose{t = local_t[f * nb + i], r = local_r[f * nb + i]}
+			} else {
+				frame[i] = Pose{
+					t = frame[p].t + linalg.mul(frame[p].r, local_t[f * nb + i]),
+					r = linalg.normalize(frame[p].r * local_r[f * nb + i]),
+				}
+			}
+		}
+	}
+}
+
+// q to the power k: the same axis, k times the angle.
+@(private)
+quat_pow :: proc(q: quaternion128, k: f32) -> quaternion128 {
+	q := q
+	if q.w < 0 do q = -q
+	v := [3]f32{q.x, q.y, q.z}
+	s := linalg.length(v)
+	if s < 1e-7 do return 1
+	angle := 2 * math.atan2(s, q.w) * k
+	axis := v / s
+	return linalg.quaternion_angle_axis_f32(angle, axis)
+}
+
+// Leg IK: each foot (and its toes) back to where it is in `recorded`, every frame.
+@(private)
+feet_to :: proc(clip: ^Clip, recorded: []Pose) {
+	nb := len(clip.bones)
+	for side in ([]string{"Left", "Right"}) {
+		up := find_clip_bone(clip^, side == "Left" ? "LeftUpLeg" : "RightUpLeg")
+		mid := find_clip_bone(clip^, side == "Left" ? "LeftLeg" : "RightLeg")
+		end := find_clip_bone(clip^, side == "Left" ? "LeftFoot" : "RightFoot")
+		if up < 0 || mid < 0 || end < 0 do continue
+		under := ik_limb_map(clip^, up, mid, end)
+		for f in 0 ..< clip.frame_count {
+			frame := clip.frames[f * nb:(f + 1) * nb]
+			was := recorded[f * nb:(f + 1) * nb]
+			ik_two_bone(frame, up, mid, end, under, was[end].t)
+			// The foot and toes exactly as recorded (where IK reached; out of reach,
+			// the foot hangs off the straight leg instead).
+			if linalg.length(frame[end].t - was[end].t) < 1e-3 {
+				for i in 0 ..< nb do if under[i] == 3 do frame[i] = was[i]
+			}
+		}
+	}
+}
+
+// Swivel each elbow by `angle` radians around the line from shoulder to hand; the
+// hand and fingers stay put. The right side turns the other way, so the two arms
+// stay mirror images.
+@(private)
+swivel_elbows :: proc(clip: ^Clip, angle: f32) {
+	nb := len(clip.bones)
+	for side in ([]string{"Left", "Right"}) {
+		up := find_clip_bone(clip^, side == "Left" ? "LeftArm" : "RightArm")
+		mid := find_clip_bone(clip^, side == "Left" ? "LeftForeArm" : "RightForeArm")
+		end := find_clip_bone(clip^, side == "Left" ? "LeftHand" : "RightHand")
+		if up < 0 || mid < 0 || end < 0 do continue
+		under := ik_limb_map(clip^, up, mid, end)
+		a := angle if side == "Left" else -angle
+		for f in 0 ..< clip.frame_count {
+			frame := clip.frames[f * nb:(f + 1) * nb]
+			pivot := frame[up].t
+			axis := frame[end].t - pivot
+			if linalg.dot(axis, axis) < 1e-10 do continue
+			q := linalg.quaternion_angle_axis_f32(a, linalg.normalize(axis))
+			for &p, i in frame {
+				if under[i] != 1 && under[i] != 2 do continue
+				p.t = pivot + linalg.mul(q, p.t - pivot)
+				p.r = linalg.normalize(q * p.r)
 			}
 		}
 	}

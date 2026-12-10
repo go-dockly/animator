@@ -79,10 +79,18 @@ The name box selects its whole text on a double click, `SHIFT+A` or `CMD/CTRL+A`
 The **Tune** section (clips and files) has Mixamo's sliders that work on any clip:
 **overdrive** (speed: 50 is as recorded, x0.5 at 0, x2 at 100), **arm space** (swings
 both arms up to 30 degrees away from or towards the body, around the body's own
-forward axis, so a broad character's arms clear its sides), **trim** (one slider with two
+forward axis, so a broad character's arms clear its sides), **arm height** (swings
+both arms up to 30 degrees forward and up, or back and down: a carry held higher, a
+wave raised), **intensity** (every bone's movement around its average pose, scaled:
+0 holds the average pose, 100 doubles every swing; the body's heading is kept),
+**height** (the whole body up to 30 cm lower or higher, the feet kept on their
+recorded paths by leg IK: a deeper crouch, a lower sit), **elbows** (each elbow
+swivelled around the shoulder-to-hand line, the hand staying put: 0 or 100 flips
+them, like Mixamo's Flip Elbow), **keep feet** (the feet stay on their recorded paths
+whatever else is tuned, so intensity doesn't lift or slide them), **trim** (one slider with two
 handles for the first and last frame; root motion restarts at zero) and **mirror** (left and right swapped). Each
-change shows at once. Mixamo's per-animation sliders (Height, Extension) come from
-its own motion synthesis and have nothing to drive them in a recorded clip.
+change shows at once. Mixamo's per-animation sliders (Height, Extension, Wave Over) come from its own
+motion synthesis and have nothing to drive them in a recorded clip.
 
 A tuning lasts until something else is selected. **save .anim** writes the tuned
 clip to `assets/anims/<name>.anim` (an existing file only on a second save), which
@@ -257,7 +265,8 @@ On `player.glb`:
 | `fbxclip/` | one FBX take → `anim.Clip` (uses ufbx; tools and sandbox only, not the game) |
 | `anim/clip.odin` | `.anim` loading and saving |
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
-| `anim/tune.odin` | overdrive, arm space, trim, mirror: a tuned copy of a clip |
+| `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
+| `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/retarget.odin` | retargeting onto a raylib model |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
