@@ -97,8 +97,12 @@ panels :: proc(ui: ^gui.Ui, s: ^Sandbox) {
 	if mu.begin_window(ctx, "Inspector", right, opts) {
 		switch s.mode {
 		case .Chain: panel_chain(ctx, s)
-		case .Clip:  panel_clip(ctx, s)
-		case .File:  panel_file(ctx, s)
+		case .Clip:
+			panel_clip(ctx, s)
+			panel_tune(ctx, s)
+		case .File:
+			panel_file(ctx, s)
+			panel_tune(ctx, s)
 		}
 		panel_playback(ctx, s)
 		panel_view(ctx, s)
@@ -325,9 +329,9 @@ file_edit :: proc(ctx: ^mu.Context, s: ^Sandbox, r: Source_File) {
 	if s.focus_rename {
 		mu.set_focus(ctx, id)
 		s.focus_rename = false
+		s.rename_all = true // R: ready to type a new name
 	}
-	res := mu.textbox(ctx, s.rename[:], &s.rename_len)
-	if ctx.focus_id == id do s.typing = true
+	res := name_box(ctx, s, s.rename[:], &s.rename_len, &s.rename_all)
 	if .SUBMIT in res || .SUBMIT in mu.button(ctx, "rename") {
 		mu.set_focus(ctx, 0)
 		file_rename(s, string(s.rename[:s.rename_len]))
@@ -356,6 +360,122 @@ file_edit :: proc(ctx: ^mu.Context, s: ^Sandbox, r: Source_File) {
 		mu.layout_row(ctx, {UI_KEY_W, -1})
 		mu.label(ctx, "")
 		coloured(ctx, fmt.tprintf("rename and trash act on the whole file (%d takes)", r.takes), COL_DIM)
+	}
+}
+
+// A text box whose whole text can be selected, so a new name replaces it: by a
+// double click, SHIFT+A or CMD/CTRL+A. Typing or BACKSPACE then replaces the text;
+// a single click drops the selection. (microui's own text box has no selection.)
+@(private = "file")
+name_box :: proc(ctx: ^mu.Context, s: ^Sandbox, buf: []u8, n: ^int, all: ^bool) -> mu.Result_Set {
+	@(static) last_click: f64
+	@(static) last_id: mu.Id
+	id := mu.get_id(ctx, uintptr(&buf[0]))
+	r := mu.layout_next(ctx)
+	over := mu.rect_overlaps_vec2(r, ctx.mouse_pos)
+	if .LEFT in ctx.mouse_pressed_bits && over {
+		now := rl.GetTime()
+		all^ = last_id == id && now - last_click < 0.35
+		last_click, last_id = now, id
+	}
+	if ctx.focus_id == id {
+		mods := rl.IsKeyDown(.LEFT_SHIFT) || rl.IsKeyDown(.RIGHT_SHIFT) || rl.IsKeyDown(.LEFT_SUPER) ||
+			rl.IsKeyDown(.RIGHT_SUPER) || rl.IsKeyDown(.LEFT_CONTROL) || rl.IsKeyDown(.RIGHT_CONTROL)
+		if mods && rl.IsKeyPressed(.A) {
+			all^ = true
+			strings.builder_reset(&ctx.text_input) // not an 'A' in the name
+		}
+		if all^ && (strings.builder_len(ctx.text_input) > 0 || .BACKSPACE in ctx.key_pressed_bits) {
+			n^ = 0
+			all^ = false
+			ctx.key_pressed_bits -= {.BACKSPACE}
+		}
+	}
+	res := mu.textbox_raw(ctx, buf, n, id, r)
+	if ctx.focus_id == id {
+		s.typing = true
+		if all^ && n^ > 0 {
+			font := ctx.style.font
+			w := min(ctx.text_width(font, string(buf[:n^])), r.w - 2 * ctx.style.padding)
+			h := ctx.text_height(font)
+			mu.draw_rect(ctx, {r.x + ctx.style.padding, r.y + (r.h - h) / 2, w, h}, {90, 140, 220, 110})
+		}
+	} else {
+		all^ = false
+	}
+	return res
+}
+
+@(private = "file")
+panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	frames := 0
+	fps: f32 = 30
+	label := ""
+	switch s.mode {
+	case .Clip:
+		if len(s.clips) == 0 do return
+		frames, fps = s.clips[s.clip].frame_count, s.clips[s.clip].fps
+		label = s.clips[s.clip].name
+	case .File:
+		if !s.src.ok do return
+		frames, fps = s.src.clip.frame_count, s.src.clip.fps
+		label = file_stem(s.files[s.file].rel)
+	case .Chain:
+		return
+	}
+	if .ACTIVE not_in mu.header(ctx, "Tune", {.EXPANDED}) do return
+	before := s.tune
+	t := &s.tune
+
+	mu.layout_row(ctx, {UI_KEY_W, -70, -1})
+	coloured(ctx, "overdrive", COL_DIM)
+	mu.slider(ctx, &t.overdrive, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("x%.2f", anim.tune_speed(t^)), COL_DIM)
+
+	coloured(ctx, "arm space", COL_DIM)
+	mu.slider(ctx, &t.arm_space, 0, 100, 1, "%.0f")
+	coloured(ctx, fmt.tprintf("%+.0f deg", anim.tune_arm_degrees(t^)), COL_DIM)
+
+	first, last := anim.tune_range(t^, frames)
+	lo, hi := f32(first), f32(last)
+	coloured(ctx, "trim from", COL_DIM)
+	mu.push_id(ctx, "trim0")
+	mu.slider(ctx, &lo, 0, f32(frames - 2), 1, "%.0f")
+	mu.pop_id(ctx)
+	coloured(ctx, fmt.tprintf("%.2f s", lo / fps), COL_DIM)
+	coloured(ctx, "trim to", COL_DIM)
+	mu.push_id(ctx, "trim1")
+	mu.slider(ctx, &hi, 1, f32(frames - 1), 1, "%.0f")
+	mu.pop_id(ctx)
+	coloured(ctx, fmt.tprintf("of %d", frames), COL_DIM)
+	if int(lo) != first do t.trim[0] = int(lo)
+	if int(hi) != last do t.trim[1] = -1 if int(hi) >= frames - 1 else int(hi)
+
+	mu.layout_row(ctx, {UI_KEY_W, 110, -1})
+	mu.label(ctx, "")
+	mu.checkbox(ctx, "mirror", &t.mirror)
+	if .SUBMIT in mu.button(ctx, "reset") do t^ = anim.TUNE_DEFAULT
+
+	if t^ != before do tune_apply(s)
+
+	// Save as .anim.
+	row := s.clip if s.mode == .Clip else s.file + 100000
+	if s.save_row != row {
+		s.save_len = copy(s.save_name[:], label)
+		s.save_row = row
+		s.save_confirm = false
+	}
+	mu.layout_row(ctx, {UI_KEY_W, -90, -1})
+	coloured(ctx, "save as", COL_DIM)
+	res := name_box(ctx, s, s.save_name[:], &s.save_len, &s.save_all)
+	if .SUBMIT in res || .SUBMIT in mu.button(ctx, "save .anim") {
+		mu.set_focus(ctx, 0)
+		tune_save(s, string(s.save_name[:s.save_len]))
+	}
+	if s.tune_msg != "" {
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		coloured(ctx, s.tune_msg, COL_OK if s.tune_ok else COL_BAD)
 	}
 }
 
@@ -512,6 +632,7 @@ panel_keys :: proc(ctx: ^mu.Context) {
 		{"HOME", "back to the start"},
 		{"UP / DOWN", "previous / next clip, chain or file"},
 		{"R", "rename the file (ENTER to apply, ESC to cancel)"},
+		{"SHIFT+A", "in a name box: select the whole name (or double click)"},
 		{"DEL", "move the file to _trash/ (U undoes)"},
 		{"drag / wheel", "orbit / zoom"},
 		{"F", "follow the hips"},

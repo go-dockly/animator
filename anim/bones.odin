@@ -243,3 +243,41 @@ mixamo_names :: proc(names: []string, parents: []int, allocator := context.alloc
 	}
 	return
 }
+
+// The bone on the other side: LeftArm <-> RightArm, thigh_l <-> thigh_r,
+// lShldr <-> rShldr, "Bip01 L Calf" <-> "Bip01 R Calf". ok is false for bones on the
+// middle line (Hips, Spine, Head), which mirror onto themselves. Temp allocator.
+mirror_bone_name :: proc(name: string) -> (other: string, ok: bool) {
+	n := len(name)
+	swap := proc(c: u8) -> u8 {
+		switch c {
+		case 'l': return 'r'
+		case 'r': return 'l'
+		case 'L': return 'R'
+		case 'R': return 'L'
+		}
+		return c
+	}
+	if strings.has_prefix(name, "Left") do return strings.concatenate({"Right", name[4:]}, context.temp_allocator), true
+	if strings.has_prefix(name, "Right") do return strings.concatenate({"Left", name[5:]}, context.temp_allocator), true
+	if strings.has_prefix(name, "left") do return strings.concatenate({"right", name[4:]}, context.temp_allocator), true
+	if strings.has_prefix(name, "right") do return strings.concatenate({"left", name[5:]}, context.temp_allocator), true
+	if n >= 3 && is_sep(name[n - 2]) && swap(name[n - 1]) != name[n - 1] {
+		b := transmute([]u8)strings.clone(name, context.temp_allocator)
+		b[n - 1] = swap(b[n - 1])
+		return string(b), true
+	}
+	// "Bip01 L Calf", "L_Hand"
+	for i in 0 ..< n {
+		if swap(name[i]) == name[i] do continue
+		before_ok := i == 0 || is_sep(name[i - 1])
+		after_ok := i + 1 < n && is_sep(name[i + 1])
+		camel := i == 0 && i + 1 < n && name[i + 1] >= 'A' && name[i + 1] <= 'Z' && (name[i] == 'l' || name[i] == 'r')
+		if (before_ok && after_ok) || camel {
+			b := transmute([]u8)strings.clone(name, context.temp_allocator)
+			b[i] = swap(b[i])
+			return string(b), true
+		}
+	}
+	return name, false
+}

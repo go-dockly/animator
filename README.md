@@ -71,6 +71,23 @@ Every change is appended to `_changes.log` in the source folder (`rename`, `tras
 `undo`, old path, new path), a record of where each kept clip came from. Rename and
 trash act on the whole file, every take.
 
+The name box selects its whole text on a double click, `SHIFT+A` or `CMD/CTRL+A`
+(and when `R` opens it), so typing replaces the old name.
+
+### Tuning a clip
+
+The **Tune** section (clips and files) has Mixamo's sliders that work on any clip:
+**overdrive** (speed: 50 is as recorded, x0.5 at 0, x2 at 100), **arm space** (swings
+both arms up to 30 degrees away from or towards the body, around the body's own
+forward axis, so a broad character's arms clear its sides), **trim** (first and last
+frame; root motion restarts at zero) and **mirror** (left and right swapped). Each
+change shows at once. Mixamo's per-animation sliders (Height, Extension) come from
+its own motion synthesis and have nothing to drive them in a recorded clip.
+
+A tuning lasts until something else is selected. **save .anim** writes the tuned
+clip to `assets/anims/<name>.anim` (an existing file only on a second save), which
+is also how an FBX file from a dataset becomes a clip of the game's.
+
 For screenshots without anyone at the keyboard:
 
 ```sh
@@ -239,7 +256,8 @@ On `player.glb`:
 | `tools/fbx2anim/` | FBX → `.anim` converter: `fbxclip` to read, `anim.clip_save` to write |
 | `fbxclip/` | one FBX take → `anim.Clip` (uses ufbx; tools and sandbox only, not the game) |
 | `anim/clip.odin` | `.anim` loading and saving |
-| `anim/bones.odin` | other skeletons' bone names → Mixamo's |
+| `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
+| `anim/tune.odin` | overdrive, arm space, trim, mirror: a tuned copy of a clip |
 | `anim/retarget.odin` | retargeting onto a raylib model |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
@@ -249,7 +267,8 @@ On `player.glb`:
 | `tools/chaincheck/` | plays every chain, reports seams and holds, fails on pops |
 | `main.odin` | sandbox: loading, playback, scene drawing |
 | `panels.odin` | sandbox panels: library, inspector, timeline |
-| `sources.odin` | sandbox Files: listing a folder of FBX files, loading the selected one |
+| `sources.odin` | sandbox Files: listing a folder of FBX files, loading the selected one, rename / trash / undo |
+| `tune.odin` | sandbox Tune: tuning the selection, saving it as .anim |
 | `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
 | `assets/deps/` | ufbx C source, to rebuild the library |

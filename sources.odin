@@ -91,6 +91,7 @@ source_unload :: proc(s: ^Sandbox) {
 }
 
 select_file :: proc(s: ^Sandbox, i: int) {
+	if s.mode != .File || s.file != i do tune_reset(s)
 	s.mode, s.file, s.t, s.held_end = .File, i, 0, 0
 	s.playing = true
 	if s.src.row == i do return
@@ -245,6 +246,7 @@ set_message :: proc(s: ^Sandbox, ok: bool, msg: string) {
 @(private = "file")
 sources_reload :: proc(s: ^Sandbox, rel: string, fallback: int) {
 	keep := strings.clone(rel, context.temp_allocator)
+	tune_reset(s)
 	sources_destroy(s)
 	s.files = list_sources(s.src_dir)
 	s.src = {row = -1}

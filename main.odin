@@ -62,6 +62,17 @@ Sandbox :: struct {
 	edit_msg:     string,
 	edit_ok:      bool,
 	undo:         [dynamic]File_Op,
+	rename_all:   bool, // the whole name is selected: typing replaces it
+	// Tuning the selection (tune.odin).
+	tune:         anim.Tune,
+	tuned:        bool, // the selection's retarget is a tuned one
+	save_name:    [128]u8,
+	save_len:     int,
+	save_row:     int,  // the selection the save name was filled for, -1 if none
+	save_all:     bool,
+	save_confirm: bool,
+	tune_msg:     string,
+	tune_ok:      bool,
 
 	mode:      Mode,
 	clip:      int,
@@ -142,7 +153,10 @@ main :: proc() {
 		}
 		delete(s.undo)
 		delete(s.edit_msg)
+		delete(s.tune_msg)
 	}
+	s.tune = anim.TUNE_DEFAULT
+	s.save_row = -1
 
 	clips := anim.clip_load_folder(ANIM_DIR)
 	defer {
@@ -288,11 +302,13 @@ main :: proc() {
 // ---------------------------------------------------------------------------
 
 select_clip :: proc(s: ^Sandbox, i: int) {
+	tune_reset(s)
 	s.mode, s.clip, s.t, s.held_end = .Clip, i, 0, 0
 	s.playing = true
 }
 
 select_chain :: proc(s: ^Sandbox, i: int) {
+	tune_reset(s)
 	if s.mode != .Chain || s.chain != i || len(s.opts.cycles) == 0 {
 		anim.run_options_reset(&s.opts, s.chains, i)
 	}
