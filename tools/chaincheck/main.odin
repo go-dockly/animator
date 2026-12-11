@@ -11,8 +11,14 @@
 // ladder chains how many hand and foot holds land on the fitted ladder, and whether
 // IK can move every one of them onto its rung (anim.run_pose).
 //
+// For states with a clip pool it prints, for loops, the seam pop between every pair of
+// takes as a reroll makes it (and whether "reroll": true is safe), and plays the chain
+// again with seeds 2..SEEDS to find the worst seam any pick produces. A state whose
+// "loop" disagrees with what the converter measured for its clips gets a note.
+//
 // Exit status 1 if the file doesn't load, a chain doesn't finish, or a seam pops more
-// than anim.POP_BAD; with -strict also if a hold misses the ladder by more than
+// than anim.POP_BAD under any seed, a rerolling pool has a take pair that does, or a
+// ladder pool's takes climb different heights; with -strict also if a hold misses the ladder by more than
 // anim.HOLD_BAD, or IK can't reach a rung by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
 // under xvfb-run.
 package chaincheck
@@ -24,6 +30,61 @@ import "core:strings"
 import rl "vendor:raylib"
 
 import anim "../../anim"
+
+SEEDS :: u64(16) // runs per pooled chain: seed 1 (printed above) and 2 ..= SEEDS
+
+// One pool: for a loop, the seam between every ordered pair of its takes as a reroll
+// would make it (so you can tell whether "reroll": true is safe); for a ladder's
+// climbing pool, whether every take climbs the same height per cycle (one rung grid).
+check_pool :: proc(rig: ^anim.Rig, clips: []anim.Clip, c: anim.Chain, st: ^anim.State, si: int, problems: ^[dynamic]string) {
+	names := make([]string, len(st.clips), context.temp_allocator)
+	for k, i in st.clips do names[i] = clips[k].name
+	fmt.printfln("  pool %s: %v%s", st.name, names, ", rerolls" if st.rerolls else "")
+	if !st.loop do return
+
+	align, blend := anim.Align.Horizontal, f32(0.2)
+	if st.rerolls do align, blend = st.reroll.align, st.reroll.blend
+	fmt.printfln("    take -> take seam pop, cm (align %v, blend %.2f s):", align, blend)
+	fmt.printf("    %-20s", "")
+	for i in 0 ..< len(st.clips) do fmt.printf(" %6d", i + 1)
+	fmt.println()
+	worst: f32 = 0
+	for a, i in st.clips {
+		fmt.printf("    %2d %-17s", i + 1, names[i])
+		for b in st.clips {
+			if a == b {
+				fmt.printf(" %6s", "-")
+				continue
+			}
+			pop := anim.seam_pop(rig, a, b, true, align, blend)
+			worst = max(worst, pop)
+			fmt.printf(" %6.1f", pop * 100)
+		}
+		fmt.println()
+	}
+	switch {
+	case worst < anim.POP_OK:
+		fmt.printfln("    worst %.1f cm: the takes join smoothly%s", worst * 100, "" if st.rerolls else "; \"reroll\": true is safe")
+	case worst < anim.POP_BAD:
+		fmt.printfln("    worst %.1f cm: rerolls show a small pop", worst * 100)
+	case:
+		fmt.printfln("    worst %.1f cm: too far apart to reroll%s", worst * 100, "  <-- POP" if st.rerolls else "")
+		if st.rerolls do append(problems, fmt.tprintf("pool %s rerolls but a take pair pops %.1f cm", st.name, worst * 100))
+	}
+
+	if c.ladder.state == si {
+		lo, hi := max(f32), min(f32)
+		for k in st.clips {
+			rt := rig.rts[k]
+			rise := anim.rig_to_world(rig, rt.root_motion[len(rt.root_motion) - 1]).y
+			lo, hi = min(lo, rise), max(hi, rise)
+		}
+		if hi - lo > 0.01 {
+			fmt.printfln("    ladder: takes climb %.2f - %.2f m per cycle; rungs are fitted to %s", lo, hi, names[0])
+			append(problems, fmt.tprintf("ladder pool %s: takes climb different heights per cycle", st.name))
+		}
+	}
+}
 
 main :: proc() {
 	chains_path := "assets/chains.json"
@@ -81,7 +142,7 @@ main :: proc() {
 			st := set.chains[seg.chain].states[seg.state]
 			root := anim.rig_to_world(&rig, r.steps[seg.first].root)
 			name := st.name if seg.chain == ci else fmt.tprintf("%s.%s", set.chains[seg.chain].name, st.name)
-			fmt.printf("  %6.2fs  %-10s %-20s root (%5.2f, %5.2f, %5.2f) m", f32(seg.first) * anim.RUN_DT, name, clips[st.clip].name, root.x, root.y, root.z)
+			fmt.printf("  %6.2fs  %-10s %-20s root (%5.2f, %5.2f, %5.2f) m", f32(seg.first) * anim.RUN_DT, name, clips[seg.clip].name, root.x, root.y, root.z)
 			if k > 0 {
 				mark := ""
 				if seg.pop >= anim.POP_BAD {
@@ -91,13 +152,57 @@ main :: proc() {
 				fmt.printf("   seam pop %.1f cm%s", seg.pop * 100, mark)
 			}
 			if st.loop {
-				rt := rig.rts[st.clip]
+				rt := rig.rts[seg.clip]
 				cyc := anim.rig_to_world(&rig, rt.root_motion[len(rt.root_motion) - 1])
 				fmt.printf("   each cycle (%.2f, %.2f, %.2f) m in %.2f s", cyc.x, cyc.y, cyc.z, rt.duration / st.speed)
 			}
 			fmt.println()
 		}
 		if r.cut do append(&problems, "did not finish within a minute")
+
+		// Pools: how their takes join, and the chain's seams under other picks.
+		pooled := false
+		for &st, si in c.states {
+			for k in st.clips {
+				measured := clips[k].loop
+				if measured != .Unknown && (measured == .Loops) != st.loop {
+					fmt.printfln("  note: %s has \"loop\": %v but %s %s (renamed or mis-sorted?)",
+						st.name, st.loop, clips[k].name, "loops" if measured == .Loops else "is a one-shot")
+				}
+			}
+			if len(st.clips) < 2 do continue
+			pooled = true
+			check_pool(&rig, clips[:], c, &st, si, &problems)
+		}
+		if pooled {
+			worst: f32 = 0
+			worst_at := ""
+			unfinished := 0
+			for seed in u64(2) ..= SEEDS {
+				o2: anim.Run_Options
+				o2.seed = seed
+				anim.run_options_reset(&o2, set, ci)
+				r2: anim.Run
+				anim.run_record(&r2, set, ci, &o2, &rig)
+				if r2.cut do unfinished += 1
+				for seg, k in r2.segments {
+					if k == 0 || seg.pop <= worst do continue
+					worst = seg.pop
+					worst_at = fmt.tprintf("seed %d, into %s (%s)", seed, set.chains[seg.chain].states[seg.state].name, clips[seg.clip].name)
+				}
+				anim.run_destroy(&r2)
+				anim.run_options_destroy(&o2)
+			}
+			if worst_at != "" {
+				fmt.printf("  seeds 2-%d: worst seam pop %.1f cm (%s)", SEEDS, worst * 100, worst_at)
+				if worst >= anim.POP_BAD {
+					fmt.print("  <-- POP")
+					append(&problems, fmt.tprintf("with other picks a seam pops %.1f cm (%s)", worst * 100, worst_at))
+				}
+				fmt.println()
+			}
+			if unfinished > 0 do append(&problems, fmt.tprintf("%d seeds did not finish within a minute", unfinished))
+		}
 
 		// Feet locked on their plants by IK, as the sandbox plays them.
 		lr := anim.run_lock_report(&r, &rig, &ik)

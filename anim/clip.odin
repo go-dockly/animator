@@ -21,6 +21,18 @@ Clip_Bone :: struct {
 	rest:   Pose,   // world-space rest (T-)pose
 }
 
+// Whether a clip's last pose matches its first, as fbx2anim measured it (fbxclip's
+// loop test). Files written before the converter stored it read as .Unknown.
+Clip_Loop :: enum u8 {
+	Unknown,
+	Once,
+	Loops,
+}
+
+// Bits of the header's flags word (was "reserved", always 0 before).
+CLIP_FLAG_LOOP_TESTED :: 1 << 0 // the converter ran the loop test; CLIP_FLAG_LOOPS is its answer
+CLIP_FLAG_LOOPS       :: 1 << 1
+
 Clip :: struct {
 	name:        string,
 	fps:         f32,
@@ -28,6 +40,7 @@ Clip :: struct {
 	bones:       []Clip_Bone,
 	root_motion: [][3]f32, // per frame: horizontal travel since frame 0, metres
 	frames:      []Pose,   // frame_count * len(bones) world poses, root motion removed
+	loop:        Clip_Loop,
 }
 
 clip_duration :: proc(c: Clip) -> f32 {
@@ -98,7 +111,10 @@ clip_load :: proc(path: string, allocator := context.allocator) -> (clip: Clip, 
 	clip.fps = read_f32(&r)
 	clip.frame_count = int(read_u32(&r))
 	nb := int(read_u32(&r))
-	_ = read_u32(&r) // reserved
+	flags := read_u32(&r)
+	if flags & CLIP_FLAG_LOOP_TESTED != 0 {
+		clip.loop = .Loops if flags & CLIP_FLAG_LOOPS != 0 else .Once
+	}
 	if !r.ok || clip.fps <= 0 || clip.frame_count < 2 || nb <= 0 || nb > 256 ||
 	   len(r.data) != 24 + nb * 64 + clip.frame_count * 12 + clip.frame_count * nb * 28 {
 		fmt.eprintfln("anim: %s is truncated or corrupt", path)
@@ -148,7 +164,13 @@ clip_save :: proc(clip: Clip, path: string) -> bool {
 	put_f32(&buf, clip.fps)
 	put_u32(&buf, u32(nf))
 	put_u32(&buf, u32(nb))
-	put_u32(&buf, 0) // reserved
+	flags: u32
+	switch clip.loop {
+	case .Unknown:
+	case .Once:  flags |= CLIP_FLAG_LOOP_TESTED
+	case .Loops: flags |= CLIP_FLAG_LOOP_TESTED | CLIP_FLAG_LOOPS
+	}
+	put_u32(&buf, flags)
 	for b in clip.bones {
 		name: [32]u8
 		copy(name[:31], b.name)

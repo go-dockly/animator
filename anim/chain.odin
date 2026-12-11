@@ -24,8 +24,19 @@ package anim
 //     }
 //   }
 //
-// State:      clip, loop (default false), speed (playback rate, default 1),
+// State:      clip, loop, speed (playback rate, default 1),
 //             interruptible (chain interrupts may cut in, default false), next.
+//             clip   one clip name, or a pool to pick from for variation:
+//                    ["idle_1", "idle_2"] or [{ "name": "idle_1", "weight": 3 }, "idle_2"]
+//                    (weight default 1). A clip is picked each time the state is
+//                    entered, never the one that just played when the state re-enters
+//                    itself. Picks come from the player's seed, so a run replays exactly.
+//             loop   default: what the converter measured (every clip in the pool must
+//                    agree); false for .anim files from before it stored that.
+//             reroll a looping pool picks a new clip at every cycle end too (default
+//                    false; tools/chaincheck says which pools join smoothly enough).
+//                    The switch crossfades over "reroll_blend" seconds (default 0.2)
+//                    and aligns "reroll_align" (default "horizontal") like a transition.
 // Transition: to     a state of this chain, "done" (chain finished, game takes over),
 //                    "@other_chain" (start that chain) or "@other_chain.state".
 //             on     "end" (the clip finished; for a loop, a cycle finished) or a flag name.
@@ -92,7 +103,10 @@ Transition :: struct {
 
 State :: struct {
 	name:          string,
-	clip:          int, // index into the clips passed to chain_load
+	clips:         []int, // the pool: indices into the clips passed to chain_load, at least one
+	weights:       []f32, // per clip in the pool, > 0
+	reroll:        Transition, // the switch to a new pick at a cycle end, if rerolls
+	rerolls:       bool,
 	loop:          bool,
 	interruptible: bool,
 	speed:         f32,
@@ -126,8 +140,11 @@ Json_Transition :: struct {
 
 @(private)
 Json_State :: struct {
-	clip:          string,
-	loop:          bool,
+	clip:          json.Value, // a name, or an array of names / { "name", "weight" }
+	loop:          Maybe(bool),
+	reroll:        bool,
+	reroll_blend:  Maybe(f32),
+	reroll_align:  string,
 	interruptible: bool,
 	speed:         f32,
 	next:          []Json_Transition,
@@ -334,12 +351,95 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 			js := jc.states[sname]
 			s := &c.states[si]
 			where_ := fmt.tprintf("%s.%s", cname, sname)
-			s.clip = clip_index(clips, js.clip)
-			if s.clip < 0 {
-				fail(&errors, "%s: no clip named %q", where_, js.clip)
-				s.clip = 0
+			// The pool: "name", or an array of "name" / { "name": ..., "weight": ... }.
+			pool := make([dynamic]int)
+			weights := make([dynamic]f32)
+			add :: proc(pool: ^[dynamic]int, weights: ^[dynamic]f32, clips: []Clip, name: string, weight: f32, where_: string, errors: ^int) {
+				i := clip_index(clips, name)
+				if i < 0 {
+					fail(errors, "%s: no clip named %q", where_, name)
+					return
+				}
+				if weight <= 0 {
+					fail(errors, "%s: clip %q: weight must be above 0", where_, name)
+					return
+				}
+				for k in pool do if k == i {
+					fail(errors, "%s: clip %q is in the pool twice (use \"weight\")", where_, name)
+					return
+				}
+				append(pool, i)
+				append(weights, weight)
 			}
-			s.loop = js.loop
+			#partial switch v in js.clip {
+			case json.String:
+				add(&pool, &weights, clips, string(v), 1, where_, &errors)
+			case json.Array:
+				for e, k in v {
+					#partial switch ev in e {
+					case json.String:
+						add(&pool, &weights, clips, string(ev), 1, where_, &errors)
+					case json.Object:
+						name, _ := ev["name"].(json.String)
+						weight: f32 = 1
+						#partial switch w in ev["weight"] {
+						case json.Float:   weight = f32(w)
+						case json.Integer: weight = f32(w)
+						case nil:
+						case: fail(&errors, "%s: clip[%d]: \"weight\" must be a number", where_, k)
+						}
+						if name == "" {
+							fail(&errors, "%s: clip[%d]: missing \"name\"", where_, k)
+						} else {
+							add(&pool, &weights, clips, string(name), weight, where_, &errors)
+						}
+					case:
+						fail(&errors, "%s: clip[%d] must be a name or { \"name\", \"weight\" }", where_, k)
+					}
+				}
+				if len(v) == 0 do fail(&errors, "%s: empty clip pool", where_)
+			case nil:
+				fail(&errors, "%s: missing \"clip\"", where_)
+			case:
+				fail(&errors, "%s: \"clip\" must be a name or a list of them", where_)
+			}
+			placeholder := len(pool) == 0
+			if placeholder {
+				// Keep going with a placeholder so the rest of the file is checked too.
+				append(&pool, 0)
+				append(&weights, 1)
+			}
+			s.clips, s.weights = pool[:], weights[:]
+
+			// Loop: as written, else as the converter measured the pool's clips.
+			if l, set_ok := js.loop.?; set_ok {
+				s.loop = l
+			} else {
+				loops, once := 0, 0
+				if !placeholder do for i in s.clips {
+					switch clips[i].loop {
+					case .Loops:   loops += 1
+					case .Once:    once += 1
+					case .Unknown:
+					}
+				}
+				if loops > 0 && once > 0 {
+					fail(&errors, "%s: the pool mixes loops and one-shots; split it or set \"loop\"", where_)
+				}
+				s.loop = loops > 0 && once == 0
+			}
+
+			s.rerolls = js.reroll
+			if js.reroll {
+				if !s.loop do fail(&errors, "%s: \"reroll\" needs a looping state", where_)
+				if len(s.clips) < 2 do fail(&errors, "%s: \"reroll\" needs a pool of two or more clips", where_)
+				blend: f32 = js.reroll_blend.? or_else 0.2
+				if blend < 0 do fail(&errors, "%s: negative reroll_blend", where_)
+				s.reroll = compile(
+					{to = sname, on = "end", align = js.reroll_align if js.reroll_align != "" else "horizontal", blend = max(blend, 0)},
+					ci, fmt.tprintf("%s reroll", where_), chain_names[:], state_names, &flags, known_flags, &errors,
+				)
+			}
 			s.interruptible = js.interruptible
 			s.speed = js.speed if js.speed > 0 else 1
 			s.next = make([]Transition, len(js.next))
@@ -405,7 +505,10 @@ Chain_Player :: struct {
 	set:      ^Chain_Set,
 	chain:    int,
 	state:    int,
+	clip:     int,   // the current state's pick from its pool (index into the clips)
+	rng:      u64,   // picks; seeded by chain_start, so a run with the same seed replays exactly
 	time:     f32,   // seconds into the current state's clip (playback speed applied)
+	cycles:   int,   // loop cycles finished in this state before the current pick (rerolls)
 	flags:    Flags, // conditions the game keeps current (chain_set_flag); chain_start clears them
 	latched:  int,   // index into state.next waiting for cycle end, -1 if none
 	done:     bool,  // reached "done"; the last clip holds its final frame
@@ -426,8 +529,40 @@ Chain_Player :: struct {
 	last_align:  [3]f32,
 }
 
-chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int) {
+// Start a chain. `seed` decides every pick from a pool in this run: the same seed
+// and the same flags give the same clips.
+chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int, seed: u64 = 1) {
 	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1}
+	p.rng = seed
+	p.clip = chain_pick(p, chain_current(p), -1)
+}
+
+// splitmix64: small, fast, and good enough to pick clips.
+@(private)
+chain_rand :: proc(p: ^Chain_Player) -> f32 {
+	p.rng += 0x9E3779B97F4A7C15
+	z := p.rng
+	z = (z ~ (z >> 30)) * 0xBF58476D1CE4E5B9
+	z = (z ~ (z >> 27)) * 0x94D049BB133111EB
+	z ~= z >> 31
+	return f32(z >> 40) / f32(1 << 24)
+}
+
+// A clip from the state's pool by weight, other than `avoid` when there is a choice.
+@(private)
+chain_pick :: proc(p: ^Chain_Player, st: ^State, avoid: int) -> int {
+	if len(st.clips) == 1 do return st.clips[0]
+	total: f32 = 0
+	for c, k in st.clips do if c != avoid do total += st.weights[k]
+	x := chain_rand(p) * total
+	last := -1
+	for c, k in st.clips {
+		if c == avoid do continue
+		last = c
+		x -= st.weights[k]
+		if x < 0 do return c
+	}
+	return last
 }
 
 // A flag's id, to set it every frame without looking up its name: -1 if no chain
@@ -487,7 +622,7 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 	remaining := dt
 	for _ in 0 ..< 8 {
 		st := chain_current(p)
-		rt := rts[st.clip]
+		rt := rts[p.clip]
 		chain := &p.set.chains[p.chain]
 		dur := max(rt.duration, 1e-4)
 		t0 := p.time
@@ -526,6 +661,11 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 				}
 			}
 		}
+		reroll := false
+		if pick == nil && boundary >= 0 && st.loop && st.rerolls {
+			// No exit this cycle: carry on with a fresh pick from the pool.
+			pick, at, reroll = &st.reroll, boundary, true
+		}
 		if pick == nil && boundary >= 0 && !st.loop {
 			// Clip finished with nothing to go to: hold the last frame.
 			at = dur
@@ -537,7 +677,9 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			return
 		}
 		remaining = max(t1 - at, 0) / st.speed
+		cycles := p.cycles + int(math.floor(at / dur + 1e-4))
 		delta += chain_take(p, rts, pick^)
+		if reroll do p.cycles = cycles
 		if p.done || remaining <= 0 do return
 		if p.from_clip >= 0 && p.blend_time == 0 {
 			// A crossfade starts inside this step. Its weight is still 0, so the rest of
@@ -556,14 +698,16 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 @(private)
 chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: [3]f32) {
 	from := chain_current(p)
-	rt_a := rts[from.clip]
+	rt_a := rts[p.clip]
 	if t.to_state == DONE {
 		p.done = true
 		p.latched = -1
 		return
 	}
 	to := &p.set.chains[t.to_chain].states[t.to_state]
-	rt_b := rts[to.clip]
+	same := t.to_chain == p.chain && t.to_state == p.state
+	pick := chain_pick(p, to, p.clip if same else -1)
+	rt_b := rts[pick]
 
 	// Alignment: the jump between where A leaves the hips and where B starts them.
 	jump := hips_at(rt_a, p.time, from.loop) - hips_at(rt_b, 0, to.loop)
@@ -579,7 +723,7 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	p.last_jump, p.last_align = jump, align
 
 	if t.blend > 0 {
-		p.from_clip, p.from_time, p.from_loop, p.from_speed = from.clip, p.time, from.loop, from.speed
+		p.from_clip, p.from_time, p.from_loop, p.from_speed = p.clip, p.time, from.loop, from.speed
 		p.blend_time, p.blend_len = 0, t.blend
 		// Alignment still owed by a blend this one cuts short carries over.
 		p.align_total = p.align_total - p.align_done + align
@@ -590,15 +734,20 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 		p.from_clip = -1
 	}
 
-	p.chain, p.state, p.time, p.latched = t.to_chain, t.to_state, 0, -1
+	p.chain, p.state, p.clip, p.time, p.latched, p.cycles = t.to_chain, t.to_state, pick, 0, -1, 0
 	return
+}
+
+// Loop cycles finished in the current state, across rerolls.
+chain_cycles :: proc(p: ^Chain_Player, rts: []Retarget) -> int {
+	return p.cycles + int(p.time / max(rts[p.clip].duration, 1e-4))
 }
 
 // The pose to show: clip b at frame fb, crossfaded from clip a at frame fa by weight
 // w (1 = all b). a == b and w == 1 when not blending.
 chain_pose :: proc(p: ^Chain_Player, rts: []Retarget) -> (a: int, fa: f32, b: int, fb: f32, w: f32) {
 	st := chain_current(p)
-	b, fb, w = st.clip, frame_at(rts[st.clip], p.time, st.loop), 1
+	b, fb, w = p.clip, frame_at(rts[p.clip], p.time, st.loop), 1
 	a, fa = b, fb
 	if p.from_clip >= 0 && p.blend_len > 0 {
 		a, fa = p.from_clip, frame_at(rts[p.from_clip], p.from_time, p.from_loop)

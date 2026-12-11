@@ -75,6 +75,7 @@ Animator :: struct {
 	chains:   ^Chain_Set,
 	position: [3]f32, // world metres: where the character stands
 	yaw:      f32,    // radians about +Y; 0 faces +Z
+	seed:     u64,    // picks from clip pools; give each character its own so a squad doesn't move in step (0: 1)
 
 	in_chain: bool,
 	player:   Chain_Player,
@@ -110,7 +111,9 @@ animator_play_clip :: proc(a: ^Animator, clip: int, loop := true) {
 
 animator_play_chain :: proc(a: ^Animator, chain: int) {
 	a.in_chain = true
-	chain_start(&a.player, a.chains, chain)
+	// Each chain played carries on the picks of the last, so replaying one varies too.
+	seed := a.player.rng if a.player.set != nil else (a.seed if a.seed != 0 else 1)
+	chain_start(&a.player, a.chains, chain, seed)
 }
 
 animator_set_flag :: proc(a: ^Animator, flag_id: int, on := true) {

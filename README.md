@@ -208,6 +208,17 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
 - `"blend"` crossfades (smoothstep). The outgoing clip keeps playing, and root
   motion is blended by the same weight, so speed eases from one clip to the next.
 - `"to"` is a state, `"done"` (the game takes over) or `"@chain"` / `"@chain.state"`.
+- `"clip"` can be a pool for variation: `["run_1", "run_2"]` or
+  `[{ "name": "idle_1", "weight": 3 }, "idle_2"]`. A take is picked each time the
+  state is entered. With `"reroll": true` a looping pool also picks a new take at
+  every cycle end (crossfade `"reroll_blend"`, default 0.2 s; `"reroll_align"`,
+  default `"horizontal"`), never the same take twice in a row. Picks come from
+  the seed passed to `chain_start` (`Animator.seed` per character), so a run
+  replays exactly. chaincheck prints every take pair's seam so you can see
+  whether a pool is safe to reroll.
+- `"loop"` can be left out: fbx2anim stores whether each clip loops in the
+  `.anim` header, and every clip in a pool must agree. Writing `"loop"` overrides
+  it; chaincheck notes where the two disagree (often a bad rename).
 - Under `"clips"`, `"vertical_root_motion": true` moves a clip's net rise into
   root motion (ladders, climbing, stairs) so it loops in place. Don't use it
   on clips that only bend the legs (`crouch_stand`); the feet must stay down.

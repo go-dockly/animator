@@ -211,6 +211,7 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 	clip.name = strings.clone(name, allocator)
 	clip.fps = f32(fps)
 	clip.frame_count = nf
+	clip.loop = .Loops if info.loops else .Once
 	clip.bones = make([]anim.Clip_Bone, nb, allocator)
 	for b, i in bones {
 		clip.bones[i] = {

@@ -69,6 +69,7 @@ Run_Step :: struct {
 
 Run_Segment :: struct {
 	chain, state: int,
+	clip:         int,    // the pick from the state's pool; a reroll starts a new segment
 	first:        int,    // first step
 	count:        int,    // steps
 	blend:        int,    // steps of crossfade at the start
@@ -116,12 +117,14 @@ Run :: struct {
 // leaving and which of its flag exits it takes.
 Run_Options :: struct {
 	chain:  int,
+	seed:   u64, // chain_start's seed: which clips the pools pick
 	cycles: [dynamic]int,
 	exit:   [dynamic]int,
 }
 
 run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 	o.chain = chain
+	if o.seed == 0 do o.seed = 1
 	n := len(set.chains[chain].states)
 	resize(&o.cycles, n)
 	resize(&o.exit, n)
@@ -176,7 +179,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	for name, l in LIMB_BONES do bones[l] = model_bone(rig.model, name)
 
 	p: Chain_Player
-	chain_start(&p, set, chain)
+	chain_start(&p, set, chain, opts.seed)
 	root: [3]f32
 	last_key := -1
 
@@ -200,13 +203,13 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 		if len(exits) > 0 {
 			ours := p.chain == opts.chain
 			flag := exits[clamp(opts.exit[p.state] if ours else 0, 0, len(exits) - 1)]
-			dur := rts[st.clip].duration
+			dur := rts[p.clip].duration
 			fire := p.time >= dur
 			if st.loop {
 				// A loop leaves after `want` cycles. A cycle_end exit switches at the end
 				// of the cycle it was raised in, so it goes up during the last one.
 				want := opts.cycles[p.state] if ours else 3
-				done := int(p.time / dur)
+				done := chain_cycles(&p, rts)
 				waits := false
 				for tr in st.next do if tr.trigger == .Flag && tr.flag == flag do waits = tr.at == .Cycle_End
 				fire = done >= (want - 1 if waits else want)
@@ -364,7 +367,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 		p := &r.steps[i].player
 		if i > 0 {
 			q := &r.steps[i - 1].player
-			if q.chain == p.chain && q.state == p.state {
+			if q.chain == p.chain && q.state == p.state && q.clip == p.clip {
 				r.segments[len(r.segments) - 1].count += 1
 				if p.from_clip >= 0 && r.segments[len(r.segments) - 1].blend == i - r.segments[len(r.segments) - 1].first {
 					r.segments[len(r.segments) - 1].blend += 1
@@ -372,7 +375,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				continue
 			}
 		}
-		seg := Run_Segment{chain = p.chain, state = p.state, first = i, count = 1}
+		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1}
 		if i > 0 {
 			seg.jump = rig_to_world(rig, p.last_jump)
 			seg.align = rig_to_world(rig, p.last_align)
@@ -432,8 +435,10 @@ run_contacts :: proc(r: ^Run, rig: ^Rig, bones: [Limb]int) {
 run_fit_ladder :: proc(r: ^Run, set: ^Chain_Set, rig: ^Rig) {
 	c := &set.chains[r.chain]
 	if c.ladder.state < 0 do return
+	// Rung spacing from the pool's first clip; tools/chaincheck warns when the
+	// pool's clips climb different heights per cycle.
 	st := c.states[c.ladder.state]
-	rt := rig.rts[st.clip]
+	rt := rig.rts[st.clips[0]]
 	rise := rig_to_world(rig, rt.root_motion[len(rt.root_motion) - 1]).y
 	if rise <= 0 do return
 	pitch := rise / f32(c.ladder.rungs_per_cycle)
@@ -499,4 +504,29 @@ run_duration :: proc(r: ^Run) -> f32 {
 run_segment_at :: proc(r: ^Run, step: int) -> ^Run_Segment {
 	for &seg in r.segments do if step >= seg.first && step < seg.first + seg.count do return &seg
 	return nil
+}
+
+// The pop of a seam from clip a into clip b on this rig: a plays one cycle (a loop)
+// or through (a one-shot), then switches to b with this align and blend, as a reroll
+// or a transition would. For judging pools: which takes join smoothly.
+seam_pop :: proc(rig: ^Rig, a, b: int, a_loop: bool, align: Align, blend: f32) -> f32 {
+	flags := []string{"go"}
+	go := Transition{trigger = .Flag, flag = 0, at = .Cycle_End, to_chain = 0, to_state = 1, align = align, blend = blend}
+	if !a_loop do go = Transition{trigger = .Clip_End, to_chain = 0, to_state = 1, align = align, blend = blend}
+	done := Transition{trigger = .Clip_End, to_chain = 0, to_state = DONE}
+	one := []f32{1}
+	states := []State{
+		{name = "a", clips = []int{a}, weights = one, loop = a_loop, speed = 1, next = []Transition{go}},
+		{name = "b", clips = []int{b}, weights = one, loop = false, speed = 1, next = []Transition{done}},
+	}
+	set := Chain_Set{chains = []Chain{{name = "pair", start = 0, states = states, ladder = {state = -1}}}, flags = flags}
+	opts: Run_Options
+	defer run_options_destroy(&opts)
+	run_options_reset(&opts, &set, 0)
+	opts.cycles[0] = 1
+	r: Run
+	defer run_destroy(&r)
+	run_record(&r, &set, 0, &opts, rig)
+	if len(r.segments) < 2 do return 0
+	return r.segments[1].pop
 }

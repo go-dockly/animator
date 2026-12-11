@@ -13,7 +13,9 @@
 // skeletons (Unreal, CMU, Biped, Rokoko) are renamed to Mixamo's (anim/bones.odin).
 //
 // File layout (little-endian), version 1:
-//     "ANIM" u32 version, f32 fps, u32 frame_count, u32 bone_count, u32 reserved
+//     "ANIM" u32 version, f32 fps, u32 frame_count, u32 bone_count, u32 flags
+//     flags: bit 0 the loop test ran, bit 1 the clip loops (anim.CLIP_FLAG_*). Files
+//     from before the loop bit have 0 there; anim.Clip.loop reads them as .Unknown.
 //     bone_count  x { [32]u8 name, i32 parent, f32 rest[7] }      // rest: tx ty tz qx qy qz qw
 //     frame_count x { f32 root[3] }                                 // root motion, metres
 //     frame_count x bone_count x { f32 pose[7] }                    // world pose, root motion removed

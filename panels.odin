@@ -255,7 +255,7 @@ panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	value_row(ctx, "rest pose", fmt.tprintf("%d bones lined up, up to %.0f deg", rt.aligned, rt.max_align) if rt.aligned > 0 else "matches the model")
 	used := strings.builder_make(context.temp_allocator)
 	if s.chains != nil {
-		for ch in s.chains.chains do for st in ch.states do if st.clip == s.clip {
+		for ch in s.chains.chains do for st in ch.states do if slice.contains(st.clips, s.clip) {
 			fmt.sbprintf(&used, "%s%s.%s", ", " if strings.builder_len(used) > 0 else "", ch.name, st.name)
 		}
 	}
@@ -577,7 +577,9 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			label := fmt.tprintf("%s%s", st.name, " (start)" if i == c.start else "")
 			mu.layout_row(ctx, {UI_KEY_W, -1})
 			coloured(ctx, label, COL_VALUE if cur != nil && cur.chain == s.chain && cur.state == i else COL_DIM)
-			mu.label(ctx, fmt.tprintf("%s%s%s", s.clips[st.clip].name, ", loop" if st.loop else "", fmt.tprintf(", x%.2f", st.speed) if st.speed != 1 else ""))
+			pool := strings.builder_make(context.temp_allocator)
+			for c, k in st.clips do fmt.sbprintf(&pool, "%s%s", " | " if k > 0 else "", s.clips[c].name)
+			mu.label(ctx, fmt.tprintf("%s%s%s%s", strings.to_string(pool), ", loop" if st.loop else "", ", reroll" if st.rerolls else "", fmt.tprintf(", x%.2f", st.speed) if st.speed != 1 else ""))
 		}
 	}
 
@@ -586,6 +588,22 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.layout_row(ctx, {UI_KEY_W, -1})
 		mu.label(ctx, "")
 		if .CHANGE in mu.checkbox(ctx, "lock feet while they stand (IK)", &s.lock) do apply_holds(s)
+		pooled := false
+		for st in c.states do if len(st.clips) > 1 do pooled = true
+		if pooled {
+			// Pools pick by the run's seed: step it to see other picks.
+			mu.layout_row(ctx, {UI_KEY_W, 30, 30, -1})
+			coloured(ctx, "pool seed", COL_DIM)
+			if .SUBMIT in mu.button(ctx, "<") && s.opts.seed > 1 {
+				s.opts.seed -= 1
+				s.run_dirty = true
+			}
+			if .SUBMIT in mu.button(ctx, ">") {
+				s.opts.seed += 1
+				s.run_dirty = true
+			}
+			mu.label(ctx, fmt.tprintf("%d", s.opts.seed))
+		}
 		if s.lock {
 			lr := s.lock_rep
 			mu.layout_row(ctx, {UI_KEY_W, -1})
@@ -772,7 +790,7 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if s.mode == .Chain {
 		if seg := anim.run_segment_at(&s.run, anim.run_step_at(&s.run, s.t)); seg != nil {
 			p := &s.run.steps[anim.run_step_at(&s.run, s.t)].player
-			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[anim.chain_current(p).clip].name,
+			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[p.clip].name,
 				fmt.tprintf("   blending from %s", s.clips[p.from_clip].name) if p.from_clip >= 0 else "")
 		}
 	} else if rt := current_rt(s); rt != nil {
@@ -809,7 +827,7 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			}
 			mu.push_clip_rect(ctx, box)
 			mu.draw_text(ctx, font, seg_name(s, seg), {x0 + 5, r.y + 4}, {235, 236, 240, 255})
-			mu.draw_text(ctx, font, s.clips[s.chains.chains[seg.chain].states[seg.state].clip].name, {x0 + 5, r.y + 18}, {200, 202, 210, 200})
+			mu.draw_text(ctx, font, s.clips[seg.clip].name, {x0 + 5, r.y + 18}, {200, 202, 210, 200})
 			mu.pop_clip_rect(ctx)
 			if k > 0 do mu.draw_rect(ctx, {x0 - 1, r.y - 2, 3, r.h - 8}, grade(seg.pop, anim.POP_OK, anim.POP_BAD))
 		}
