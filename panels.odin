@@ -282,7 +282,8 @@ panel_file :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if info.takes > 1 do value_row(ctx, "take", fmt.tprintf("%d of %d: %s", r.take + 1, info.takes, src.take))
 	else do value_row(ctx, "take", src.take)
 	travel := anim.rig_to_world(&s.rig, rt.root_motion[len(rt.root_motion) - 1])
-	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s%s", c.frame_count, c.fps, rt.duration, " (from the keys)" if info.keyed else ""))
+	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s%s%s", c.frame_count, c.fps, rt.duration, " (from the keys)" if info.keyed else "",
+		fmt.tprintf(", %d T-pose frame%s cut", info.tpose, "" if info.tpose == 1 else "s") if info.tpose > 0 else ""))
 	kind := "pose (nothing moves)" if info.still else "loop" if info.loops else "one-shot"
 	value_row(ctx, "kind", kind)
 	value_row(ctx, "travel / cycle", fmt.tprintf("x %.2f  y %.2f  z %.2f m", travel.x, travel.y, travel.z))

@@ -60,6 +60,7 @@ jobs:
       - name: anim tests
         run: |
           odin test anim
+          odin test fbxclip
           odin test .
 
       - name: sandbox builds

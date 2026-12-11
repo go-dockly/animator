@@ -29,6 +29,7 @@ Info :: struct {
 	loops:     bool,   // the last pose matches the first
 	still:     bool,   // nothing moves: an empty take (Mixamo files can carry one beside the real one)
 	keyed:     bool,   // the time range came from the keyframes: the take's own range was shorter (Rokoko)
+	tpose:     int,    // leading T-pose frames cut off (CMU and Rokoko exports start with one)
 	core:      int,    // how many of anim.MIXAMO_CORE the skeleton has, after renaming
 	renamed:   int,    // bones given a Mixamo name by anim.mixamo_names
 }
@@ -174,6 +175,24 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 		}
 	}
 
+	// Names: namespace dropped ("mixamorig:LeftArm" -> "LeftArm"), other skeletons'
+	// names mapped onto Mixamo's.
+	raw := make([]string, nb, context.temp_allocator)
+	for b, i in bones do raw[i] = strings.clone(string(b.element.name.data), context.temp_allocator)
+	names: []string
+	names, info.renamed = anim.mixamo_names(raw, parents, allocator)
+	defer delete(names, allocator) // the strings move into the clip
+	info.core = anim.mixamo_core_count(names)
+
+	// Calibration T-pose: CMU (cgspeed's BVH) and Rokoko exports put one T-pose frame
+	// before the motion, which then jumps into its first real pose. Left in, it is the
+	// clip's start: the loop test compares against it, and nothing can lead into it.
+	info.tpose = tpose_lead(frames, nf, nb, names)
+	if info.tpose > 0 {
+		frames = frames[info.tpose * nb:]
+		nf -= info.tpose
+	}
+
 	info.still = true
 	still_check: for f in 1 ..< nf {
 		for i in 0 ..< nb {
@@ -193,14 +212,6 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 	root: []V
 	root, info.loops = root_track(frames, nf, nb, root_bone, fps)
 
-	// Names: namespace dropped ("mixamorig:LeftArm" -> "LeftArm"), other skeletons'
-	// names mapped onto Mixamo's.
-	raw := make([]string, nb, context.temp_allocator)
-	for b, i in bones do raw[i] = strings.clone(string(b.element.name.data), context.temp_allocator)
-	names: []string
-	names, info.renamed = anim.mixamo_names(raw, parents, allocator)
-	defer delete(names, allocator) // the strings move into the clip
-	info.core = anim.mixamo_core_count(names)
 
 	to32 :: proc(p: Pose64) -> anim.Pose {
 		return anim.Pose{
@@ -232,6 +243,41 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 	}
 	return clip, info, "", true
 }
+
+// How many frames at the start are a calibration T-pose: both arms straight (shoulder
+// to hand at least 97 % of the arm's length), level (within about 11 degrees) and
+// pointing opposite ways. 0 if the clip never leaves the T-pose (it is one: keep it) or
+// the skeleton lacks the arm bones.
+tpose_lead :: proc(frames: []Pose64, nf, nb: int, names: []string) -> int {
+	find :: proc(names: []string, n: string) -> int {
+		for name, i in names do if name == n do return i
+		return -1
+	}
+	l := [3]int{find(names, "LeftArm"), find(names, "LeftForeArm"), find(names, "LeftHand")}
+	r := [3]int{find(names, "RightArm"), find(names, "RightForeArm"), find(names, "RightHand")}
+	for i in 0 ..< 3 do if l[i] < 0 || r[i] < 0 do return 0
+	arm :: proc(frames: []Pose64, f, nb: int, b: [3]int) -> (dir: V, ok: bool) {
+		a, e, h := frames[f * nb + b[0]].t, frames[f * nb + b[1]].t, frames[f * nb + b[2]].t
+		v := h - a
+		reach := math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
+		length := vlen(e - a) + vlen(h - e)
+		if reach < 1e-6 || reach < 0.97 * length do return {}, false
+		dir = v / reach
+		return dir, abs(dir.y) < 0.2
+	}
+	n := 0
+	for f in 0 ..< nf {
+		dl, okl := arm(frames, f, nb, l)
+		dr, okr := arm(frames, f, nb, r)
+		if !okl || !okr || dl.x * dr.x + dl.y * dr.y + dl.z * dr.z > -0.9 do break
+		n += 1
+	}
+	if n > nf - 2 do return 0 // never leaves it, or leaves it for a single frame
+	return n
+}
+
+@(private)
+vlen :: proc(v: V) -> f64 {return math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)}
 
 // First and last keyframe time over every curve of the take's layers.
 @(private)

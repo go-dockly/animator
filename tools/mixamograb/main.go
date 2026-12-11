@@ -290,15 +290,18 @@ func downloadFile(srcURL, dest string) error {
 	if err != nil {
 		return err
 	}
-	// some job URLs still want the auth header
-	req.Header.Set("Authorization", "Bearer "+*token)
+	// Do NOT add Authorization here – the URL is already pre-signed by Mixamo.
+	// Adding Bearer makes S3 return 400 Bad Request.
+	req.Header.Set("User-Agent", "mixamograb/1.0")
+
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		return fmt.Errorf("download %s: %s", srcURL, resp.Status)
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		return fmt.Errorf("download %s: %s – %s", srcURL, resp.Status, body)
 	}
 	f, err := os.Create(dest)
 	if err != nil {

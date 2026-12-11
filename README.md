@@ -356,7 +356,8 @@ the exact fit.
   several takes becomes one `<name>_<take>.anim` per take; an empty take beside a
   real one (some Mixamo files carry a still "Take 001") is skipped. Clips from other
   sources (Unreal, CMU, Biped, HumanIK, Rokoko skeletons) convert too; check them in
-  the sandbox's Files first.
+  the sandbox's Files first. CMU and Rokoko exports start with a calibration T-pose
+  frame; the converter cuts leading T-pose frames off (`fbxclip.tpose_lead`) and says so.
 - **Characters:** export as `.glb` with a Mixamo-named skeleton. Mixamo's
   auto-rigger produces one; in Meshy pick the **Mixamo** skeleton template
   (its default 24-bone `meshyrig` uses different names). Bones the clips don't

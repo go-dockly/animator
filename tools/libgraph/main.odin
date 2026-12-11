@@ -97,6 +97,7 @@ Clip_Info :: struct {
 	source:   string, // the folder given on the command line
 	duration: f32,
 	loops:    bool,
+	tpose:    int,    // leading T-pose frames fbxclip cut off
 	travel:   [3]f32, // root motion over the clip, metres
 	start:    Desc,
 	end:      Desc,
@@ -210,6 +211,7 @@ main :: proc() {
 				ci.id = id
 				ci.source = root
 				ci.loops = info.loops
+				ci.tpose = info.tpose
 				append(&clips, ci)
 			}
 			free_all(context.temp_allocator)
@@ -463,19 +465,21 @@ write_report :: proc(path: string, clips: []Clip_Info, edges: []Pair, failures: 
 
 	// per source
 	fmt.sbprintln(&b, "== sources")
-	fmt.sbprintfln(&b, "  %-24s %6s %8s %8s %8s %8s", "source", "clips", "in core", "no exit", "no entry", "loops")
+	fmt.sbprintfln(&b, "  %-24s %6s %8s %8s %8s %8s %8s", "source", "clips", "in core", "no exit", "no entry", "loops", "T-pose")
+	fmt.sbprintln(&b, "  (T-pose: clips that started with a calibration T-pose, cut off when loading)")
 	core_n := 0
 	for c in clips do if c.scc == 0 do core_n += 1
 	for root in roots {
-		total, core, dead, unreach, loops := 0, 0, 0, 0, 0
+		total, core, dead, unreach, loops, tposed := 0, 0, 0, 0, 0, 0
 		for c in clips do if c.source == root {
 			total += 1
 			if c.scc == 0 do core += 1
 			if c.out_good == 0 do dead += 1
 			if c.in_good == 0 do unreach += 1
 			if c.loops do loops += 1
+			if c.tpose > 0 do tposed += 1
 		}
-		fmt.sbprintfln(&b, "  %-24s %6d %7d%% %7d%% %7d%% %7d%%", root, total, pct(core, total), pct(dead, total), pct(unreach, total), pct(loops, total))
+		fmt.sbprintfln(&b, "  %-24s %6d %7d%% %7d%% %7d%% %7d%% %7d%%", root, total, pct(core, total), pct(dead, total), pct(unreach, total), pct(loops, total), pct(tposed, total))
 	}
 	good_edges := 0
 	for e in edges do if e.cost < good do good_edges += 1
@@ -560,10 +564,11 @@ pct :: proc(a, b: int) -> int {return 0 if b == 0 else int(math.round(100 * f32(
 write_clips :: proc(path: string, clips: []Clip_Info) {
 	b := strings.builder_make()
 	defer strings.builder_destroy(&b)
-	fmt.sbprintln(&b, "id\tsource\tseconds\tloops\tstart\tend\tstart_yaw\tturn\ttravel_m\tin\tout\tcore\tnext1\tcost1\tnext2\tcost2\tnext3\tcost3\tprev1\tcost1")
+	fmt.sbprintln(&b, "id\tsource\tseconds\tloops\tstart\tend\tstart_yaw\tturn\ttravel_m\ttravel_right_m\ttravel_fwd_m\tin\tout\tcore\tnext1\tcost1\tnext2\tcost2\tnext3\tcost3\tprev1\tcost1")
 	for c in clips {
-		fmt.sbprintf(&b, "%s\t%s\t%.2f\t%v\t%s\t%s\t%.0f\t%.0f\t%.2f\t%d\t%d\t%v", c.id, c.source, c.duration, c.loops,
-			STANCE_NAMES[c.s_stance], STANCE_NAMES[c.e_stance], c.start.yaw, c.turn, linalg.length(c.travel.xz), c.in_good, c.out_good, c.scc == 0)
+		// travel_right: the character's right is -X when it faces +Z
+		fmt.sbprintf(&b, "%s\t%s\t%.2f\t%v\t%s\t%s\t%.0f\t%.0f\t%.2f\t%.2f\t%.2f\t%d\t%d\t%v", c.id, c.source, c.duration, c.loops,
+			STANCE_NAMES[c.s_stance], STANCE_NAMES[c.e_stance], c.start.yaw, c.turn, linalg.length(c.travel.xz), -c.travel.x, c.travel.z, c.in_good, c.out_good, c.scc == 0)
 		for e in c.next do fmt.sbprintf(&b, "\t%s\t%.1f", clips[e.other].id if e.other >= 0 else "", e.cost)
 		e := c.prev[0]
 		fmt.sbprintfln(&b, "\t%s\t%.1f", clips[e.other].id if e.other >= 0 else "", e.cost)

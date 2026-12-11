@@ -12,7 +12,9 @@ settings the animator expects:
 
 ```bash
 # from the animator repo root
-export MIXAMO_TOKEN='eyJ...'          # from the browser: Network tab -> Authorization header
+export MIXAMO_TOKEN=''
+
+          # from the browser: Network tab -> Authorization header
 export MIXAMO_CHARACTER='ef7eb018-...' # your character's UUID
 
 go run ./tools/mixamograb -dry-run     # list what would be downloaded
