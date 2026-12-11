@@ -82,6 +82,13 @@ Animator :: struct {
 	time:     f32,
 	loop:     bool,
 	holds:    [Limb]Hold, // hands and feet put on targets by IK when drawn
+	// Uneven ground (limbs.odin, limb_ground): when set, the feet stand on it, the
+	// body comes down for the lower foot. `position` is still where the character
+	// stands; keep its y on the ground under it.
+	ground:      Ground,
+	ground_user: rawptr,
+	ground_state: Ground_State, // eases the ground's changes over time
+	last_dt:     f32,
 }
 
 // A hand or foot held on a point in the world (a rung, a ledge, a step): weight 0 lets
@@ -119,6 +126,7 @@ animator_finished :: proc(a: ^Animator) -> bool {
 // Advance by dt seconds and move the character by its root motion. Returns the move,
 // world metres.
 animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
+	a.last_dt = dt
 	local: [3]f32
 	if a.in_chain {
 		local = chain_update(&a.player, a.rig.rts, dt)
@@ -137,7 +145,7 @@ animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 // Pose the rig's model for this character and set its transform. The model is shared,
 // so call this right before drawing this character (animator_draw does both).
 animator_pose :: proc(a: ^Animator) {
-	held := false
+	held := a.ground != nil
 	for h in a.holds do if h.weight > 0 do held = true
 	if !held {
 		if a.in_chain {
@@ -154,6 +162,10 @@ animator_pose :: proc(a: ^Animator) {
 		} else {
 			rt := a.rig.rts[a.clip]
 			sample_pose(rt, frame_at(rt, a.time, a.loop), ik.pose)
+		}
+		// Ground first, so held hands and feet still go where they're held.
+		if a.ground != nil {
+			limb_ground(ik, a.rig, a.ground, a.ground_user, a.position, yaw_rotation(a.yaw), &a.ground_state, a.last_dt)
 		}
 		// World target -> relative to the character, unturned, in model space.
 		unturn := 1 / yaw_rotation(a.yaw)

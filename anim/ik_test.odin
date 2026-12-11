@@ -11,9 +11,9 @@ leg_clip :: proc() -> Clip {
 	parents := []int{-1, 0, 1, 2, 3, 0, 5, 6, 7, 0}
 	nb, nf := len(names), 9
 	c := Clip{name = "legs", fps = 10, frame_count = nf}
-	c.bones = make([]Clip_Bone, nb, context.temp_allocator)
-	c.frames = make([]Pose, nf * nb, context.temp_allocator)
-	c.root_motion = make([][3]f32, nf, context.temp_allocator)
+	c.bones = make([]Clip_Bone, nb, allocator = context.temp_allocator)
+	c.frames = make([]Pose, nf * nb, allocator = context.temp_allocator)
+	c.root_motion = make([][3]f32, nf, allocator = context.temp_allocator)
 	for f in 0 ..< nf {
 		bob := f32(f % 3) * 0.025
 		for s in 0 ..< 2 {
@@ -46,7 +46,7 @@ at :: proc(c: Clip, f: int, name: string) -> [3]f32 {
 tuned :: proc(c: Clip, f: proc(t: ^Tune)) -> Clip {
 	t := TUNE_DEFAULT
 	f(&t)
-	return clip_tuned(c, t, context.temp_allocator)
+	return clip_tuned(c, t, allocator = context.temp_allocator)
 }
 
 @(test)
@@ -100,9 +100,9 @@ elbow_swivel_keeps_the_hand :: proc(t: ^testing.T) {
 	parents := []int{-1, 0, 1, 2}
 	pts := [][3]f32{{0, 1, 0}, {0.2, 1.4, 0}, {0.5, 1.4, 0}, {0.5, 1.4, 0.3}}
 	a := Clip{name = "arm", fps = 10, frame_count = 2}
-	a.bones = make([]Clip_Bone, 4, context.temp_allocator)
-	a.frames = make([]Pose, 8, context.temp_allocator)
-	a.root_motion = make([][3]f32, 2, context.temp_allocator)
+	a.bones = make([]Clip_Bone, 4, allocator = context.temp_allocator)
+	a.frames = make([]Pose, 8, allocator = context.temp_allocator)
+	a.root_motion = make([][3]f32, 2, allocator = context.temp_allocator)
 	for i in 0 ..< 4 {
 		a.bones[i] = {name = names[i], parent = parents[i], rest = {t = pts[i], r = 1}}
 		a.frames[i] = {t = pts[i], r = 1}
@@ -136,4 +136,53 @@ two_bone_ik_reaches_a_target :: proc(t: ^testing.T) {
 	testing.expect(t, linalg.length(frame[end].t - target) < 1e-4)
 	testing.expect(t, abs(linalg.length(frame[mid].t - frame[up].t) - 0.42) < 1e-3)
 	testing.expect(t, abs(linalg.length(frame[end].t - frame[mid].t) - 0.42) < 1e-3)
+}
+
+@(test)
+lock_feet_takes_out_a_slide :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	c := leg_clip()
+	nb := len(c.bones)
+	// The left foot (and toes) skate 5 mm forward per frame while planted: 0.05 m/s.
+	for f in 0 ..< c.frame_count {
+		for name in ([]string{"LeftFoot", "LeftToeBase"}) do c.frames[f * nb + find_clip_bone(c, name)].t.z += f32(f) * 0.005
+	}
+	kept := tuned(c, proc(t: ^Tune) {t.keep_feet = true})
+	locked := tuned(c, proc(t: ^Tune) {t.lock_feet = true})
+	toe0 := at(locked, 0, "LeftToeBase")
+	for f in 0 ..< c.frame_count {
+		testing.expectf(t, linalg.length(at(locked, f, "LeftToeBase") - toe0) < 1e-3, "frame %d toe %v vs %v", f, at(locked, f, "LeftToeBase"), toe0)
+		// keep feet follows the slide; the right foot never slid.
+		testing.expect(t, linalg.length(at(kept, f, "LeftToeBase") - at(c, f, "LeftToeBase")) < 1e-4)
+		testing.expect(t, linalg.length(at(locked, f, "RightToeBase") - at(c, f, "RightToeBase")) < 1e-4)
+	}
+	// On the slide's average spot.
+	testing.expect(t, abs(toe0.z - (0.12 + 0.02)) < 1e-3)
+}
+
+@(test)
+pins_move_or_hold_a_limb :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	c := leg_clip() // 9 frames at 10 fps: PIN_EASE is 3 frames
+	off := [3]f32{0, 0.1, 0.05}
+	moved := clip_tuned(c, TUNE_DEFAULT, {{limb = .Left_Foot, first = 4, last = 5, key = 4, offset = off}}, context.temp_allocator)
+	for f in 4 ..= 5 {
+		testing.expect(t, linalg.length(at(moved, f, "LeftFoot") - (at(c, f, "LeftFoot") + off)) < 1e-3)
+		testing.expect(t, linalg.length(at(moved, f, "LeftToeBase") - (at(c, f, "LeftToeBase") + off)) < 1e-3)
+	}
+	// Eased: part of the way one frame out, untouched four frames out.
+	d3 := linalg.length(at(moved, 3, "LeftFoot") - at(c, 3, "LeftFoot"))
+	testing.expect(t, d3 > 0.01 && d3 < linalg.length(off) - 0.01)
+	testing.expect(t, linalg.length(at(moved, 0, "LeftFoot") - at(c, 0, "LeftFoot")) < 1e-5)
+	testing.expect(t, linalg.length(at(moved, 5, "RightFoot") - at(c, 5, "RightFoot")) < 1e-5)
+
+	// Fixed: the body travels 10 cm a frame, the foot stays on its point (with root
+	// motion) for the whole range.
+	for f in 0 ..< c.frame_count do c.root_motion[f] = {0, 0, 0.1 * f32(f)}
+	held := clip_tuned(c, TUNE_DEFAULT, {{limb = .Left_Foot, first = 2, last = 4, key = 2, fixed = true}}, context.temp_allocator)
+	point := at(c, 2, "LeftFoot") + c.root_motion[2]
+	for f in 2 ..= 4 {
+		got := at(held, f, "LeftFoot") + held.root_motion[f]
+		testing.expectf(t, linalg.length(got - point) < 1e-3, "frame %d: %v vs %v", f, got, point)
+	}
 }

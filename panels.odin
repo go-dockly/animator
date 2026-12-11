@@ -463,11 +463,45 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	mu.layout_row(ctx, {UI_KEY_W, 110, -1})
 	mu.label(ctx, "")
 	mu.checkbox(ctx, "mirror", &t.mirror)
-	if .SUBMIT in mu.button(ctx, "reset") do t^ = anim.TUNE_DEFAULT
+	if .SUBMIT in mu.button(ctx, "reset") {
+		t^ = anim.TUNE_DEFAULT
+		if len(s.pins) > 0 {
+			clear(&s.pins)
+			tune_apply(s) // the sliders may not have changed
+		}
+	}
 	mu.label(ctx, "")
 	mu.checkbox(ctx, "keep feet", &t.keep_feet)
+	mu.checkbox(ctx, "lock feet", &t.lock_feet)
 
 	if t^ != before do tune_apply(s)
+
+	// Pins, made by dragging a hand or foot in the viewport.
+	mu.layout_row(ctx, {UI_KEY_W, -1})
+	coloured(ctx, "pins", COL_DIM)
+	mu.checkbox(ctx, "drag hands and feet to pin them", &s.show_pins)
+	pins_changed := false
+	del := -1
+	rt := current_rt(s)
+	for &p, i in s.pins {
+		mu.push_id(ctx, uintptr(i + 1))
+		mu.layout_row(ctx, {UI_KEY_W, -90, 60, -1})
+		if .SUBMIT in mu.button(ctx, fmt.tprintf("%s @%d", limb_name(p.limb), p.key)) && rt != nil {
+			seek(s, f32(p.key) / rt.fps)
+		}
+		pa, pb := f32(p.first), f32(p.last)
+		range_slider(ctx, &pa, &pb, 0, f32(frames - 1), min_gap = 0)
+		if int(pa) != p.first || int(pb) != p.last {
+			p.first, p.last = int(pa), int(pb)
+			p.key = clamp(p.key, p.first, p.last)
+			pins_changed = true
+		}
+		if .CHANGE in mu.checkbox(ctx, "fixed", &p.fixed) do pins_changed = true
+		if .SUBMIT in mu.button(ctx, "x") do del = i
+		mu.pop_id(ctx)
+	}
+	if del >= 0 do pin_delete(s, del)
+	else if pins_changed do tune_apply(s)
 
 	// Save as .anim.
 	row := s.clip if s.mode == .Clip else s.file + 100000
@@ -492,9 +526,9 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 
 // A slider with two handles, for a range of whole numbers (frames): drag either
 // handle, or click the track to move the nearer one there. The handles stay at least
-// one apart.
+// min_gap apart.
 @(private = "file")
-range_slider :: proc(ctx: ^mu.Context, lo, hi: ^f32, low, high: f32) {
+range_slider :: proc(ctx: ^mu.Context, lo, hi: ^f32, low, high: f32, min_gap: f32 = 1) {
 	@(static) dragging: int // 1 lo, 2 hi, while the mouse is down
 	id := mu.get_id(ctx, uintptr(lo))
 	r := mu.layout_next(ctx)
@@ -516,8 +550,8 @@ range_slider :: proc(ctx: ^mu.Context, lo, hi: ^f32, low, high: f32) {
 			dl, dh := abs(v - lo^), abs(v - hi^)
 			dragging = 1 if dl < dh || (dl == dh && v <= lo^) else 2
 		}
-		if dragging == 1 do lo^ = clamp(v, low, hi^ - 1)
-		else do hi^ = clamp(v, lo^ + 1, high)
+		if dragging == 1 do lo^ = clamp(v, low, hi^ - min_gap)
+		else do hi^ = clamp(v, lo^ + min_gap, high)
 	} else if ctx.focus_id != id {
 		dragging = 0
 	}
@@ -549,6 +583,19 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 
 	// How the run leaves each state that waits for a flag.
 	if .ACTIVE in mu.header(ctx, "Run", {.EXPANDED}) {
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		if .CHANGE in mu.checkbox(ctx, "lock feet while they stand (IK)", &s.lock) do apply_holds(s)
+		if s.lock {
+			lr := s.lock_rep
+			mu.layout_row(ctx, {UI_KEY_W, -1})
+			coloured(ctx, "locked", COL_DIM)
+			if lr.out_of_reach > 0 {
+				coloured(ctx, fmt.tprintf("%d plants, %d out of reach", lr.plants, lr.out_of_reach), COL_BAD)
+			} else {
+				coloured(ctx, fmt.tprintf("%d plants, slid up to %.1f cm", lr.plants, lr.largest * 100), COL_OK if lr.plants > 0 else COL_DIM)
+			}
+		}
 		any := false
 		for &st, i in c.states {
 			exits := anim.state_exits(&st)
@@ -617,7 +664,7 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		value_row(ctx, "rung spacing", fmt.tprintf("%.3f m (fitted to %s)", l.pitch, rc.states[rc.ladder.state].name))
 		mu.layout_row(ctx, {UI_KEY_W, -1})
 		mu.label(ctx, "")
-		mu.checkbox(ctx, "snap holds onto the rungs (IK)", &s.snap)
+		if .CHANGE in mu.checkbox(ctx, "snap holds onto the rungs (IK)", &s.snap) do apply_holds(s)
 		rep := s.snap_rep
 		mu.layout_row(ctx, {UI_KEY_W, -1})
 		coloured(ctx, "snapped", COL_DIM)
@@ -677,6 +724,11 @@ panel_view :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	mu.checkbox(ctx, "holds", &s.show_contacts)
 	mu.checkbox(ctx, "ladder", &s.show_ladder)
 	mu.layout_row(ctx, {UI_KEY_W, 80, 80, -1})
+	coloured(ctx, "ground", COL_DIM)
+	for k in Ground_Kind {
+		if select_button(ctx, fmt.tprintf("%v", k), s.ground == k) do s.ground = k
+	}
+	mu.layout_row(ctx, {UI_KEY_W, 80, 80, -1})
 	coloured(ctx, "camera", COL_DIM)
 	if .SUBMIT in mu.button(ctx, "front") do s.yaw, s.pitch = 0, 0.12
 	if .SUBMIT in mu.button(ctx, "side") do s.yaw, s.pitch = math.PI / 2, 0.05
@@ -697,6 +749,7 @@ panel_keys :: proc(ctx: ^mu.Context) {
 		{"DEL", "move the file to _trash/ (U undoes)"},
 		{"drag / wheel", "orbit / zoom"},
 		{"F", "follow the hips"},
+		{"G", "ground: flat, slope, steps"},
 		{"F1", "hide the panels"},
 	}
 	for r in rows do value_row(ctx, r[0], r[1])

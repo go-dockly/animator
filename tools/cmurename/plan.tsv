@@ -1,0 +1,2539 @@
+old	new	description
+FBX/inspect_engine.fbx	FBX/work/inspect_engine.fbx	named by hand
+FBX/jump_up_straight.fbx	FBX/jump/jump_up_straight.fbx	named by hand
+FBX/swing_pole.fbx	FBX/climb/swing_pole.fbx	named by hand
+FBX/walk_across_roof.fbx	FBX/climb/walk_across_roof.fbx	named by hand
+FBX/walk_around_attic.fbx	FBX/climb/walk_around_attic.fbx	named by hand
+FBX/walk_forward.fbx	FBX/locomotion/walk/walk_forward.fbx	named by hand
+FBX/02_01.fbx	FBX/locomotion/walk/walk_001.fbx	walk
+FBX/02_02.fbx	FBX/locomotion/walk/walk_002.fbx	walk
+FBX/02_03.fbx	FBX/locomotion/run/run_jog_01.fbx	run/jog
+FBX/02_05.fbx	FBX/combat/fight_punch_1.fbx	punch/strike
+FBX/02_06.fbx	FBX/objects/pick_up_scoop.fbx	bend over, scoop up, rise, lift arm
+FBX/02_07.fbx	FBX/combat/sword_fight_1.fbx	swordplay
+FBX/02_08.fbx	FBX/combat/sword_fight_2.fbx	swordplay
+FBX/02_09.fbx	FBX/combat/sword_fight_3.fbx	swordplay
+FBX/02_10.fbx	FBX/daily/wash_self_1.fbx	wash self
+FBX/03_01.fbx	FBX/locomotion/walk_terrain/walk_uneven_01.fbx	walk on uneven terrain
+FBX/03_02.fbx	FBX/locomotion/walk_terrain/walk_uneven_02.fbx	walk on uneven terrain
+FBX/03_03.fbx	FBX/locomotion/walk_terrain/walk_uneven_03.fbx	walk on uneven terrain
+FBX/03_04.fbx	FBX/locomotion/walk_terrain/walk_uneven_04.fbx	walk on uneven terrain
+FBX/05_01.fbx	FBX/locomotion/walk/walk_003.fbx	walk
+FBX/05_02.fbx	FBX/dance/dance_pirouette_arms.fbx	dance - expressive arms, pirouette
+FBX/05_03.fbx	FBX/dance/dance_arabesque_turn.fbx	dance - sideways arabesque, turn step, folding arms
+FBX/05_04.fbx	FBX/dance/dance_arabesque_bend_back.fbx	dance - sideways arabesque, folding arms, bending back
+FBX/05_05.fbx	FBX/dance/dance_leg_raise_jete.fbx	dance - quasi-cou-de-pied, raised leg above hip-height, jete en tourant
+FBX/05_06.fbx	FBX/dance/dance_cartwheel_pirouette_jete.fbx	dance - cartwheel-like start, pirouettes, jete
+FBX/05_07.fbx	FBX/dance/dance_jete_arabesque_pirouette.fbx	dance - small jetes, attitude/arabesque, shifted-axis pirouette, turn
+FBX/05_08.fbx	FBX/dance/dance_rond_de_jambe_jete.fbx	dance - rond de jambe in the air, jete, turn
+FBX/05_09.fbx	FBX/dance/dance_glissade_arabesque_1.fbx	dance - glissade devant, glissade derriere, attitude/arabesque
+FBX/05_10.fbx	FBX/dance/dance_glissade_arabesque_2.fbx	dance - glissade devant, glissade derriere, attitude/arabesque
+FBX/05_11.fbx	FBX/dance/dance_side_steps_pirouette.fbx	dance - sideways steps, pirouette
+FBX/05_12.fbx	FBX/dance/dance_tendu_rotate.fbx	dance - arms held high, pointe tendue a terre, upper body rotation
+FBX/05_13.fbx	FBX/dance/dance_jete_pirouette.fbx	dance - small jetes, pirouette
+FBX/05_14.fbx	FBX/dance/dance_retire_arabesque_1.fbx	dance - retire derriere, attitude/arabesque
+FBX/05_15.fbx	FBX/dance/dance_retire_arabesque_2.fbx	dance - retire derriere, attitude/arabesque
+FBX/05_16.fbx	FBX/dance/dance_coupe_jete.fbx	dance - coupe dessous, jete en tourant
+FBX/05_17.fbx	FBX/dance/dance_coupe_grand_jete.fbx	dance - coupe dessous, grand jete en tourant
+FBX/05_18.fbx	FBX/dance/dance_arabesque_jete_bend_back_1.fbx	dance - attitude/arabesque, jete en tourant, bending back
+FBX/05_19.fbx	FBX/dance/dance_arabesque_jete_bend_back_2.fbx	dance - attitude/arabesque, jete en tourant, bending back
+FBX/05_20.fbx	FBX/dance/dance_arabesque_jete_bend_back_3.fbx	dance - attitude/arabesque, jete en tourant, bending back
+FBX/06_01.fbx	FBX/locomotion/walk/walk_004.fbx	walk
+FBX/06_02.fbx	FBX/sports/basketball/bball_dribble_forward_1.fbx	basketball - forward dribble
+FBX/06_03.fbx	FBX/sports/basketball/bball_dribble_forward_2.fbx	basketball - forward dribble
+FBX/06_04.fbx	FBX/sports/basketball/bball_dribble_forward_3.fbx	basketball - forward dribble
+FBX/06_05.fbx	FBX/sports/basketball/bball_dribble_forward_4.fbx	basketball - forward dribble
+FBX/06_06.fbx	FBX/sports/basketball/bball_dribble_back_1.fbx	basketball - backward dribble
+FBX/06_07.fbx	FBX/sports/basketball/bball_dribble_back_2.fbx	basketball - backward dribble
+FBX/06_08.fbx	FBX/sports/basketball/bball_dribble_sideways_1.fbx	basketball - sideways dribble
+FBX/06_09.fbx	FBX/sports/basketball/bball_dribble_sideways_2.fbx	basketball - sideways dribble
+FBX/06_10.fbx	FBX/sports/basketball/bball_dribble_turn_left_90.fbx	basketball - forward dribble, 90-degree left turns
+FBX/06_11.fbx	FBX/sports/basketball/bball_dribble_turn_right_90.fbx	basketball - forward dribble, 90-degree right turns
+FBX/06_12.fbx	FBX/sports/basketball/bball_dribble_turn_right_crossover.fbx	basketball - forward dribble, 90-degree right turns, crossover dribble
+FBX/06_13.fbx	FBX/sports/basketball/bball_dribble_freestyle.fbx	basketball - low, fast free style dribble, dribble through legs
+FBX/06_14.fbx	FBX/sports/basketball/bball_crossover_shoot.fbx	basketball - crossover dribble, shoot
+FBX/06_15.fbx	FBX/sports/basketball/bball_dribble_shoot.fbx	basketball - dribble, shoot
+FBX/07_01.fbx	FBX/locomotion/walk/walk_005.fbx	walk
+FBX/07_02.fbx	FBX/locomotion/walk/walk_006.fbx	walk
+FBX/07_03.fbx	FBX/locomotion/walk/walk_007.fbx	walk
+FBX/07_05.fbx	FBX/locomotion/walk/walk_slow_01.fbx	slow walk
+FBX/07_06.fbx	FBX/locomotion/walk/walk_008.fbx	walk
+FBX/07_07.fbx	FBX/locomotion/walk/walk_009.fbx	walk
+FBX/07_08.fbx	FBX/locomotion/walk/walk_010.fbx	walk
+FBX/07_09.fbx	FBX/locomotion/walk/walk_011.fbx	walk
+FBX/07_10.fbx	FBX/locomotion/walk/walk_012.fbx	walk
+FBX/07_11.fbx	FBX/locomotion/walk/walk_013.fbx	walk
+FBX/07_12.fbx	FBX/locomotion/walk/walk_brisk_1.fbx	brisk walk
+FBX/08_01.fbx	FBX/locomotion/walk/walk_014.fbx	walk
+FBX/08_02.fbx	FBX/locomotion/walk/walk_015.fbx	walk
+FBX/08_03.fbx	FBX/locomotion/walk/walk_016.fbx	walk
+FBX/08_04.fbx	FBX/locomotion/walk/walk_slow_02.fbx	slow walk
+FBX/08_05.fbx	FBX/locomotion/walk/walk_stride.fbx	walk/stride
+FBX/08_06.fbx	FBX/locomotion/walk/walk_017.fbx	walk
+FBX/08_07.fbx	FBX/locomotion/walk/walk_stride_exaggerated.fbx	walk, exaggerated stride
+FBX/08_08.fbx	FBX/locomotion/walk/walk_018.fbx	walk
+FBX/08_09.fbx	FBX/locomotion/walk/walk_019.fbx	walk
+FBX/08_10.fbx	FBX/locomotion/walk/walk_020.fbx	walk
+FBX/08_11.fbx	FBX/locomotion/walk/walk_slow_stride.fbx	slow walk/stride
+FBX/09_01.fbx	FBX/locomotion/run/run_01.fbx	run
+FBX/09_02.fbx	FBX/locomotion/run/run_02.fbx	run
+FBX/09_03.fbx	FBX/locomotion/run/run_03.fbx	run
+FBX/09_04.fbx	FBX/locomotion/run/run_04.fbx	run
+FBX/09_05.fbx	FBX/locomotion/run/run_05.fbx	run
+FBX/09_06.fbx	FBX/locomotion/run/run_06.fbx	run
+FBX/09_07.fbx	FBX/locomotion/run/run_07.fbx	run
+FBX/09_08.fbx	FBX/locomotion/run/run_08.fbx	run
+FBX/09_09.fbx	FBX/locomotion/run/run_09.fbx	run
+FBX/09_10.fbx	FBX/locomotion/run/run_10.fbx	run
+FBX/09_11.fbx	FBX/locomotion/run/run_11.fbx	run
+FBX/09_12.fbx	FBX/locomotion/walk_turn/walk_navigate_01.fbx	navigate - walk forward, backward, sideways
+FBX/10_01.fbx	FBX/sports/ball/soccer_kick_1.fbx	soccer - kick ball
+FBX/10_02.fbx	FBX/sports/ball/soccer_kick_2.fbx	soccer - kick ball
+FBX/10_03.fbx	FBX/sports/ball/soccer_kick_3.fbx	soccer - kick ball
+FBX/10_04.fbx	FBX/locomotion/walk/walk_021.fbx	walk
+FBX/10_05.fbx	FBX/sports/ball/soccer_kick_4.fbx	soccer - kick ball
+FBX/10_06.fbx	FBX/sports/ball/soccer_kick_5.fbx	soccer - kick ball
+FBX/11_01.fbx	FBX/sports/ball/soccer_kick_6.fbx	soccer - kick ball
+FBX/12_01.fbx	FBX/locomotion/walk/walk_022.fbx	walk
+FBX/12_02.fbx	FBX/locomotion/walk/walk_023.fbx	walk
+FBX/12_03.fbx	FBX/locomotion/walk/walk_024.fbx	walk
+FBX/12_04.fbx	FBX/fitness/tai_chi.fbx	tai chi
+FBX/13_01.fbx	FBX/sit_lie/sit_stool_high_stand_1.fbx	sit on high stool, stand up
+FBX/13_02.fbx	FBX/sit_lie/sit_stool_high_stand_2.fbx	sit on high stool, stand up
+FBX/13_03.fbx	FBX/sit_lie/sit_stool_high_stand_3.fbx	sit on high stool, stand up
+FBX/13_04.fbx	FBX/sit_lie/sit_stool_chin_in_hand.fbx	sit on stepstool, chin in hand
+FBX/13_05.fbx	FBX/sit_lie/sit_stool_fidget_stand.fbx	sit on stepstool, hands against chin, fidget, stand up
+FBX/13_06.fbx	FBX/sit_lie/sit_stool_chin_stand.fbx	sit on stepstool, hands against chin, elbow out, stand up
+FBX/13_07.fbx	FBX/daily/drink_soda_open_1.fbx	unscrew bottlecap, drink soda
+FBX/13_08.fbx	FBX/daily/drink_soda_open_close.fbx	unscrew bottlecap, drink soda, screw on bottlecap
+FBX/13_09.fbx	FBX/daily/drink_soda_1.fbx	drink soda
+FBX/13_10.fbx	FBX/jump/jump_reach_up_1.fbx	jump up to grab, reach for, tiptoe
+FBX/13_11.fbx	FBX/jump/jump_forward_01.fbx	forward jump
+FBX/13_12.fbx	FBX/jump/jump_reach_up_2.fbx	jump up to grab, reach for, tiptoe
+FBX/13_13.fbx	FBX/jump/jump_forward_02.fbx	forward jump
+FBX/13_14.fbx	FBX/gesture/emote_laugh_1.fbx	laugh
+FBX/13_15.fbx	FBX/gesture/emote_laugh_2.fbx	laugh
+FBX/13_16.fbx	FBX/gesture/emote_laugh_3.fbx	laugh
+FBX/13_17.fbx	FBX/combat/fight_box_1.fbx	boxing
+FBX/13_18.fbx	FBX/combat/fight_box_2.fbx	boxing
+FBX/13_19.fbx	FBX/jump/jump_forward_03.fbx	forward jump
+FBX/13_20.fbx	FBX/work/wash_window_01.fbx	wash windows
+FBX/13_21.fbx	FBX/work/wash_window_02.fbx	wash windows
+FBX/13_22.fbx	FBX/work/wash_window_03.fbx	wash windows
+FBX/13_23.fbx	FBX/work/sweep_1.fbx	sweep floor
+FBX/13_24.fbx	FBX/work/sweep_2.fbx	sweep floor
+FBX/13_25.fbx	FBX/work/sweep_3.fbx	sweep floor
+FBX/13_26.fbx	FBX/gesture/gesture_direct_traffic.fbx	direct traffic, wave
+FBX/13_27.fbx	FBX/gesture/gesture_direct_traffic_point_1.fbx	direct traffic, wave, point
+FBX/13_28.fbx	FBX/gesture/gesture_direct_traffic_point_2.fbx	direct traffic, wave, point
+FBX/13_29.fbx	FBX/fitness/exercise_jacks_twist_squat.fbx	jumping jacks, side twists, bend over, squats
+FBX/13_30.fbx	FBX/fitness/exercise_jacks_squat_jog.fbx	jumping jacks, side twists, squats, jog
+FBX/13_31.fbx	FBX/fitness/exercise_jacks_bend_jog.fbx	jumping jacks, side twists, bend over, jog
+FBX/13_32.fbx	FBX/jump/jump_forward_04.fbx	forward jump
+FBX/13_33.fbx	FBX/climb/climb_ladder_1.fbx	climb ladder
+FBX/13_34.fbx	FBX/climb/climb_ladder_2.fbx	climb ladder
+FBX/13_35.fbx	FBX/climb/climb_steps_1.fbx	climb 3 steps
+FBX/13_36.fbx	FBX/climb/climb_steps_2.fbx	climb 3 steps
+FBX/13_37.fbx	FBX/climb/climb_steps_3.fbx	climb 3 steps
+FBX/13_38.fbx	FBX/climb/climb_steps_4.fbx	climb 3 steps
+FBX/13_39.fbx	FBX/jump/jump_01.fbx	jump
+FBX/13_40.fbx	FBX/jump/jump_02.fbx	jump
+FBX/13_41.fbx	FBX/jump/jump_03.fbx	jump
+FBX/13_42.fbx	FBX/jump/jump_04.fbx	jump
+FBX/14_01.fbx	FBX/combat/fight_box_3.fbx	boxing
+FBX/14_02.fbx	FBX/combat/fight_box_4.fbx	boxing
+FBX/14_03.fbx	FBX/combat/fight_box_5.fbx	boxing
+FBX/14_04.fbx	FBX/daily/drink_soda_close.fbx	drink soda, screw on bottlecap
+FBX/14_05.fbx	FBX/daily/drink_soda_open_2.fbx	unscrew bottlecap, drink soda
+FBX/14_06.fbx	FBX/fitness/exercise_jacks_jog_stretch_1.fbx	jumping jacks, jog, squats, side twists, stretches
+FBX/14_07.fbx	FBX/jump/jump_reach_up_3.fbx	jump up to grab, reach for, tiptoe
+FBX/14_08.fbx	FBX/jump/jump_reach_up_4.fbx	jump up to grab, reach for, tiptoe
+FBX/14_09.fbx	FBX/jump/jump_reach_up_5.fbx	jump up to grab, reach for, tiptoe
+FBX/14_10.fbx	FBX/work/wash_window_04.fbx	wash windows
+FBX/14_11.fbx	FBX/work/wash_window_05.fbx	wash windows
+FBX/14_12.fbx	FBX/work/wash_window_06.fbx	wash windows
+FBX/14_13.fbx	FBX/work/mop_1.fbx	mop floor
+FBX/14_14.fbx	FBX/fitness/exercise_jacks_jog_stretch_2.fbx	jumping jacks, jog, squats, side twists, stretches
+FBX/14_15.fbx	FBX/work/mop_2.fbx	mop floor
+FBX/14_16.fbx	FBX/work/sweep_4.fbx	sweep floor
+FBX/14_17.fbx	FBX/gesture/emote_laugh_4.fbx	laugh
+FBX/14_18.fbx	FBX/gesture/emote_laugh_5.fbx	laugh
+FBX/14_19.fbx	FBX/gesture/emote_laugh_6.fbx	laugh
+FBX/14_20.fbx	FBX/fitness/exercise_jacks_reach_bend.fbx	jumping jacks, side twists, reach up, bend over
+FBX/14_21.fbx	FBX/climb/climb_steps_5.fbx	climb 3 steps
+FBX/14_22.fbx	FBX/climb/climb_steps_6.fbx	climb 3 steps
+FBX/14_23.fbx	FBX/climb/climb_steps_7.fbx	climb 3 steps
+FBX/14_24.fbx	FBX/gesture/gesture_direct_traffic_point_3.fbx	direct traffic, wave, point
+FBX/14_25.fbx	FBX/gesture/gesture_direct_traffic_point_4.fbx	direct traffic, wave, point
+FBX/14_26.fbx	FBX/gesture/gesture_direct_traffic_point_5.fbx	direct traffic, wave, point
+FBX/14_27.fbx	FBX/sit_lie/sit_stool_high_stand_4.fbx	sit on high stool, stand up
+FBX/14_28.fbx	FBX/sit_lie/sit_stool_high_stand_5.fbx	sit on high stool, stand up
+FBX/14_29.fbx	FBX/sit_lie/sit_stool_swing_legs_stand.fbx	sit on stepstool, stand up, swing legs
+FBX/14_30.fbx	FBX/sit_lie/sit_stool_cross_legs.fbx	sit on stepstool, ankle on other knee, hand on chin
+FBX/14_31.fbx	FBX/sit_lie/sit_stool_stand_1.fbx	sit on stepstool, stand up
+FBX/14_32.fbx	FBX/sit_lie/sit_stool_stand_2.fbx	sit on stepstool, stand up
+FBX/14_33.fbx	FBX/climb/climb_ladder_3.fbx	climb ladder
+FBX/14_34.fbx	FBX/climb/climb_ladder_4.fbx	climb ladder
+FBX/14_35.fbx	FBX/climb/climb_ladder_5.fbx	climb ladder
+FBX/14_36.fbx	FBX/sit_lie/sit_stool_stand_3.fbx	sit on stepstool, stand up
+FBX/14_37.fbx	FBX/daily/drink_soda_2.fbx	drink soda
+FBX/15_01.fbx	FBX/locomotion/walk/walk_wander_1.fbx	walk/wander
+FBX/15_02.fbx	FBX/climb/stool_climb_sit_stand.fbx	climb, step over, sit on, stand on stepstool
+FBX/15_03.fbx	FBX/locomotion/walk/walk_wander_2.fbx	walk/wander
+FBX/15_04.fbx	FBX/sequence/mix_wash_dance_box_1.fbx	wash windows, paint; hand signals; dance - Egyptian walk, the Dive, the Twist, the Cabbage Patch; boxing
+FBX/15_05.fbx	FBX/sequence/mix_wash_dance_box_2.fbx	wash windows, paint; hand signals; dance - Egyptian walk, the Dive, the Twist, the Cabbage Patch; boxing
+FBX/15_06.fbx	FBX/objects/reach_forward.fbx	lean forward, reach for
+FBX/15_07.fbx	FBX/objects/reach_forward_tiptoe.fbx	lean forward, tiptoe, reach for
+FBX/15_08.fbx	FBX/gesture/gesture_revolve_forearms.fbx	hand signals - horizontally revolve forearms
+FBX/15_09.fbx	FBX/locomotion/walk/walk_wander_3.fbx	walk/wander
+FBX/15_10.fbx	FBX/sit_lie/sit_stool_high_stand_6.fbx	sit on high stool, stand up
+FBX/15_11.fbx	FBX/sequence/mix_wash_paint_signals.fbx	wash windows, paint figure eights; hand signals
+FBX/15_12.fbx	FBX/sequence/mix_wash_bball_dance.fbx	wash windows; basketball - dribble, lay-up shot, pass; throw ball; dance - Egyptian walk, the Dive, the Twist; strew
+FBX/15_13.fbx	FBX/combat/fight_box_6.fbx	boxing
+FBX/15_14.fbx	FBX/locomotion/walk/walk_wander_4.fbx	walk/wander
+FBX/16_01.fbx	FBX/jump/jump_05.fbx	jump
+FBX/16_02.fbx	FBX/jump/jump_06.fbx	jump
+FBX/16_03.fbx	FBX/jump/jump_high_1.fbx	high jump
+FBX/16_04.fbx	FBX/jump/jump_high_2.fbx	high jump
+FBX/16_05.fbx	FBX/jump/jump_forward_05.fbx	forward jump
+FBX/16_06.fbx	FBX/jump/jump_forward_06.fbx	forward jump
+FBX/16_07.fbx	FBX/jump/jump_forward_07.fbx	forward jump
+FBX/16_08.fbx	FBX/locomotion/run/run_jog_stop_1.fbx	run/jog, sudden stop
+FBX/16_09.fbx	FBX/jump/jump_forward_08.fbx	forward jump
+FBX/16_10.fbx	FBX/jump/jump_forward_09.fbx	forward jump
+FBX/16_11.fbx	FBX/locomotion/walk_turn/walk_veer_left_1.fbx	walk, veer left
+FBX/16_12.fbx	FBX/locomotion/walk_turn/walk_veer_left_2.fbx	walk, veer left
+FBX/16_13.fbx	FBX/locomotion/walk_turn/walk_veer_right_1.fbx	walk, veer right
+FBX/16_14.fbx	FBX/locomotion/walk_turn/walk_veer_right_2.fbx	walk, veer right
+FBX/16_15.fbx	FBX/locomotion/walk/walk_025.fbx	walk
+FBX/16_16.fbx	FBX/locomotion/walk/walk_026.fbx	walk
+FBX/16_17.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_01.fbx	walk, 90-degree left turn
+FBX/16_18.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_02.fbx	walk, 90-degree left turn
+FBX/16_19.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_01.fbx	walk, 90-degree right turn
+FBX/16_20.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_02.fbx	walk, 90-degree right turn
+FBX/16_21.fbx	FBX/locomotion/walk/walk_027.fbx	walk
+FBX/16_22.fbx	FBX/locomotion/walk/walk_028.fbx	walk
+FBX/16_23.fbx	FBX/locomotion/walk_turn/walk_veer_left_3.fbx	walk, veer left
+FBX/16_24.fbx	FBX/locomotion/walk_turn/walk_veer_left_4.fbx	walk, veer left
+FBX/16_25.fbx	FBX/locomotion/walk_turn/walk_veer_right_3.fbx	walk, veer right
+FBX/16_26.fbx	FBX/locomotion/walk_turn/walk_veer_right_4.fbx	walk, veer right
+FBX/16_27.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_03.fbx	walk, 90-degree left turn
+FBX/16_28.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_04.fbx	walk, 90-degree left turn
+FBX/16_29.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_03.fbx	walk, 90-degree right turn
+FBX/16_30.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_04.fbx	walk, 90-degree right turn
+FBX/16_31.fbx	FBX/locomotion/walk/walk_029.fbx	walk
+FBX/16_32.fbx	FBX/locomotion/walk/walk_030.fbx	walk
+FBX/16_33.fbx	FBX/locomotion/walk/walk_slow_stop_1.fbx	slow walk, stop
+FBX/16_34.fbx	FBX/locomotion/walk/walk_slow_stop_2.fbx	slow walk, stop
+FBX/16_35.fbx	FBX/locomotion/run/run_jog_02.fbx	run/jog
+FBX/16_36.fbx	FBX/locomotion/run/run_jog_03.fbx	run/jog
+FBX/16_37.fbx	FBX/locomotion/run/run_jog_veer_left_1.fbx	run/jog, veer left
+FBX/16_38.fbx	FBX/locomotion/run/run_jog_veer_left_2.fbx	run/jog, veer left
+FBX/16_39.fbx	FBX/locomotion/run/run_jog_veer_right_1.fbx	run/jog, veer right
+FBX/16_40.fbx	FBX/locomotion/run/run_jog_veer_right_2.fbx	run/jog, veer right
+FBX/16_41.fbx	FBX/locomotion/run/run_jog_turn_left_90_1.fbx	run/jog, 90-degree left turn
+FBX/16_42.fbx	FBX/locomotion/run/run_jog_turn_left_90_2.fbx	run/jog, 90-degree left turn
+FBX/16_43.fbx	FBX/locomotion/run/run_jog_turn_right_90_1.fbx	run/jog, 90-degree right turn
+FBX/16_44.fbx	FBX/locomotion/run/run_jog_turn_right_90_2.fbx	run/jog, 90-degree right turn
+FBX/16_45.fbx	FBX/locomotion/run/run_jog_04.fbx	run/jog
+FBX/16_46.fbx	FBX/locomotion/run/run_jog_05.fbx	run/jog
+FBX/16_47.fbx	FBX/locomotion/walk/walk_031.fbx	walk
+FBX/16_48.fbx	FBX/locomotion/run/run_veer_left.fbx	run, veer left
+FBX/16_49.fbx	FBX/locomotion/run/run_veer_right_1.fbx	run, veer right
+FBX/16_50.fbx	FBX/locomotion/run/run_veer_right_2.fbx	run, veer right
+FBX/16_51.fbx	FBX/locomotion/run/run_turn_left_90_1.fbx	run, 90-degree left turn
+FBX/16_52.fbx	FBX/locomotion/run/run_turn_left_90_2.fbx	run, 90-degree left turn
+FBX/16_53.fbx	FBX/locomotion/run/run_turn_right_90_1.fbx	run, 90-degree right turn
+FBX/16_54.fbx	FBX/locomotion/run/run_turn_right_90_2.fbx	run, 90-degree right turn
+FBX/16_55.fbx	FBX/locomotion/run/run_12.fbx	run
+FBX/16_56.fbx	FBX/locomotion/run/run_jog_06.fbx	run/jog
+FBX/16_57.fbx	FBX/locomotion/run/run_jog_stop_2.fbx	run/jog, sudden stop
+FBX/16_58.fbx	FBX/locomotion/walk/walk_032.fbx	walk
+FBX/17_01.fbx	FBX/locomotion/walk_style/walk_angry_1.fbx	walk with anger, frustration
+FBX/17_02.fbx	FBX/locomotion/walk_style/walk_angry_2.fbx	walk with anger, frustration
+FBX/17_03.fbx	FBX/locomotion/walk_style/walk_stealth_1.fbx	walk stealthily
+FBX/17_04.fbx	FBX/locomotion/walk_style/walk_stealth_2.fbx	walk stealthily
+FBX/17_05.fbx	FBX/locomotion/walk_style/walk_hobble.fbx	walk/hobble
+FBX/17_06.fbx	FBX/locomotion/walk_style/walk_jaunty_1.fbx	whistle, walk jauntily
+FBX/17_07.fbx	FBX/locomotion/walk_style/walk_jaunty_2.fbx	whistle, walk jauntily
+FBX/17_08.fbx	FBX/locomotion/walk_style/walk_heavyset_1.fbx	muscular, heavyset person's walk
+FBX/17_09.fbx	FBX/locomotion/walk_style/walk_heavyset_2.fbx	muscular, heavyset person's walk
+FBX/17_10.fbx	FBX/combat/fight_box_7.fbx	boxing
+FBX/18_01.fbx	FBX/pair/pair_walk_shake_hands_1_a.fbx	walk, shake hands (2 subjects - subject A)
+FBX/18_02.fbx	FBX/pair/pair_walk_shake_hands_2_a.fbx	walk, shake hands (2 subjects - subject A)
+FBX/18_03.fbx	FBX/pair/pair_pull_resist_1_a.fbx	A pulls B; B resists (2 subjects - subject A)
+FBX/18_04.fbx	FBX/pair/pair_pull_resist_2_a.fbx	A pulls B; B resists (2 subjects - subject A)
+FBX/18_05.fbx	FBX/pair/pair_pull_elbow_resist_1_a.fbx	A pulls B by the elbow; B resists (2 subjects - subject A)
+FBX/18_06.fbx	FBX/pair/pair_pull_elbow_resist_2_a.fbx	A pulls B by the elbow; B resists (2 subjects - subject A)
+FBX/18_07.fbx	FBX/pair/pair_lead_by_arm_a.fbx	navigate busy sidewalk; A leads the way, takes B by the arm (2 subjects - subject A)
+FBX/18_08.fbx	FBX/pair/pair_talk_gesture_a.fbx	conversation - explain with hand gestures (2 subjects - subject A)
+FBX/18_09.fbx	FBX/pair/pair_talk_gesture_walk_a.fbx	conversation - explain with hand gestures, walk (2 subjects - subject A)
+FBX/18_10.fbx	FBX/pair/pair_quarrel_1_a.fbx	quarrel - angry hand gestures (2 subjects - subject A)
+FBX/18_11.fbx	FBX/pair/pair_quarrel_2_a.fbx	quarrel - angry hand gestures (2 subjects - subject A)
+FBX/18_12.fbx	FBX/pair/pair_meet_sit_a.fbx	friends meet, hang out; A sits, B joins A (2 subjects - subject A)
+FBX/18_13.fbx	FBX/pair/pair_scramble_seat_1_a.fbx	run, scramble for last seat (2 subjects - subject A)
+FBX/18_14.fbx	FBX/pair/pair_scramble_seat_2_a.fbx	run, scramble for last seat (2 subjects - subject A)
+FBX/18_15.fbx	FBX/dance/dance_chicken_1_a.fbx	chicken dance (2 subjects - subject A)
+FBX/19_01.fbx	FBX/pair/pair_walk_shake_hands_1_b.fbx	walk, shake hands (2 subjects - subject B)
+FBX/19_02.fbx	FBX/pair/pair_walk_shake_hands_2_b.fbx	walk, shake hands (2 subjects - subject B)
+FBX/19_03.fbx	FBX/pair/pair_pull_resist_1_b.fbx	A pulls B; B resists (2 subjects - subject B)
+FBX/19_04.fbx	FBX/pair/pair_pull_resist_2_b.fbx	A pulls B; B resists (2 subjects - subject B)
+FBX/19_05.fbx	FBX/pair/pair_pull_elbow_resist_1_b.fbx	A pulls B by the elbow; B resists (2 subjects - subject B)
+FBX/19_06.fbx	FBX/pair/pair_pull_elbow_resist_2_b.fbx	A pulls B by the elbow; B resists (2 subjects - subject B)
+FBX/19_07.fbx	FBX/pair/pair_lead_by_arm_b.fbx	navigate busy sidewalk; A leads the way, takes B by the arm (2 subjects - subject B)
+FBX/19_08.fbx	FBX/pair/pair_talk_gesture_b.fbx	conversation - explain with hand gestures (2 subjects - subject B)
+FBX/19_09.fbx	FBX/pair/pair_talk_gesture_walk_b.fbx	conversation - explain with hand gestures, walk (2 subjects - subject B)
+FBX/19_10.fbx	FBX/pair/pair_quarrel_1_b.fbx	quarrel - angry hand gestures (2 subjects - subject B)
+FBX/19_11.fbx	FBX/pair/pair_quarrel_2_b.fbx	quarrel - angry hand gestures (2 subjects - subject B)
+FBX/19_12.fbx	FBX/pair/pair_meet_sit_b.fbx	friends meet, hang out; A sits, B joins A (2 subjects - subject B)
+FBX/19_13.fbx	FBX/pair/pair_scramble_seat_1_b.fbx	run, scramble for last seat (2 subjects - subject B)
+FBX/19_14.fbx	FBX/pair/pair_scramble_seat_2_b.fbx	run, scramble for last seat (2 subjects - subject B)
+FBX/19_15.fbx	FBX/dance/dance_chicken_1_b.fbx	chicken dance (2 subjects - subject B)
+FBX/20_01.fbx	FBX/dance/dance_chicken_2_a.fbx	chicken dance (2 subjects - subject A)
+FBX/20_02.fbx	FBX/pair/pair_walk_link_arms_1_a.fbx	link arms, walk (2 subjects - subject A)
+FBX/20_03.fbx	FBX/pair/pair_walk_link_arms_2_a.fbx	link arms, walk (2 subjects - subject A)
+FBX/20_04.fbx	FBX/pair/pair_walk_sync_1_a.fbx	synchronized walk (2 subjects - subject A)
+FBX/20_05.fbx	FBX/pair/pair_walk_sync_2_a.fbx	synchronized walk (2 subjects - subject A)
+FBX/20_06.fbx	FBX/pair/pair_march_soldiers_1_a.fbx	soldiers march (2 subjects - subject A)
+FBX/20_07.fbx	FBX/pair/pair_march_soldiers_2_a.fbx	soldiers march (2 subjects - subject A)
+FBX/20_08.fbx	FBX/pair/pair_march_zombie_a.fbx	zombie march (2 subjects - subject A)
+FBX/20_09.fbx	FBX/pair/pair_ring_around_rosie_a.fbx	nursery rhyme - ring around the rosey (2 subjects - subject A)
+FBX/20_10.fbx	FBX/pair/pair_whip_360_a.fbx	360-degree two-person whip (2 subjects - subject A)
+FBX/20_11.fbx	FBX/pair/pair_walk_high_five_a.fbx	high-five, walk (2 subjects - subject A)
+FBX/20_12.fbx	FBX/pair/pair_walk_low_five_a.fbx	low-five, walk (2 subjects - subject A)
+FBX/20_13.fbx	FBX/pair/pair_blindfold_tag_a.fbx	blind man's bluff (blindfold tag) (2 subjects - subject A)
+FBX/21_01.fbx	FBX/dance/dance_chicken_2_b.fbx	chicken dance (2 subjects - subject B)
+FBX/21_02.fbx	FBX/pair/pair_walk_link_arms_1_b.fbx	link arms, walk (2 subjects - subject B)
+FBX/21_03.fbx	FBX/pair/pair_walk_link_arms_2_b.fbx	link arms, walk (2 subjects - subject B)
+FBX/21_04.fbx	FBX/pair/pair_walk_sync_1_b.fbx	synchronized walk (2 subjects - subject B)
+FBX/21_05.fbx	FBX/pair/pair_walk_sync_2_b.fbx	synchronized walk (2 subjects - subject B)
+FBX/21_06.fbx	FBX/pair/pair_march_soldiers_1_b.fbx	soldiers march (2 subjects - subject B)
+FBX/21_07.fbx	FBX/pair/pair_march_soldiers_2_b.fbx	soldiers march (2 subjects - subject B)
+FBX/21_08.fbx	FBX/pair/pair_march_zombie_b.fbx	zombie march (2 subjects - subject B)
+FBX/21_09.fbx	FBX/pair/pair_ring_around_rosie_b.fbx	nursery rhyme - ring around the rosey (2 subjects - subject B)
+FBX/21_10.fbx	FBX/pair/pair_whip_360_b.fbx	360-degree two-person whip (2 subjects - subject B)
+FBX/21_11.fbx	FBX/pair/pair_walk_high_five_b.fbx	high-five, walk (2 subjects - subject B)
+FBX/21_12.fbx	FBX/pair/pair_walk_low_five_b.fbx	low-five, walk (2 subjects - subject B)
+FBX/21_13.fbx	FBX/pair/pair_blindfold_tag_b.fbx	blind man's bluff (blindfold tag) (2 subjects - subject B)
+FBX/22_01.fbx	FBX/pair/pair_pull_up_1_a.fbx	B sits; A pulls up B (2 subjects - subject A)
+FBX/22_02.fbx	FBX/pair/pair_pull_up_2_a.fbx	A sits; B pulls up A (2 subjects - subject A)
+FBX/22_03.fbx	FBX/pair/pair_comfort_kneel_a.fbx	A sits, holds face in hands; B kneels, comforts A (2 subjects - subject A)
+FBX/22_04.fbx	FBX/pair/pair_comfort_one_hand_1_a.fbx	B comforts A, puts one hand on A's shoulder (2 subjects - subject A)
+FBX/22_05.fbx	FBX/pair/pair_comfort_both_hands_1_a.fbx	A comforts B, puts both hands on B's shoulders (2 subjects - subject A)
+FBX/22_06.fbx	FBX/pair/pair_comfort_both_hands_2_a.fbx	B comforts A, puts both hands on A's shoulders (2 subjects - subject A)
+FBX/22_07.fbx	FBX/pair/pair_comfort_one_hand_2_a.fbx	A comforts B, puts one hand on B's shoulder (2 subjects - subject A)
+FBX/22_08.fbx	FBX/pair/pair_walk_hold_hands_a.fbx	hold hands, swing arms, walk (2 subjects - subject A)
+FBX/22_09.fbx	FBX/pair/pair_shoulder_rub_a.fbx	A gives B a shoulder rub; B sits, A stands (2 subjects - subject A)
+FBX/22_10.fbx	FBX/pair/pair_shelter_1_a.fbx	A shelters B, a younger child, from harm (2 subjects - subject A)
+FBX/22_11.fbx	FBX/pair/pair_shelter_2_a.fbx	B shelters A, a younger child, from harm (2 subjects - subject A)
+FBX/22_12.fbx	FBX/pair/pair_stumble_into_a.fbx	A stumbles into B (2 subjects - subject A)
+FBX/22_13.fbx	FBX/pair/pair_pass_soda_a.fbx	A passes soda to B; both drink (2 subjects - subject A)
+FBX/22_14.fbx	FBX/pair/pair_squat_alternate_a.fbx	alternating squats (2 subjects - subject A)
+FBX/22_15.fbx	FBX/pair/pair_jacks_alternate_a.fbx	alternating jumping jacks (2 subjects - subject A)
+FBX/22_16.fbx	FBX/pair/pair_jacks_sync_a.fbx	synchronized jumping jacks (2 subjects - subject A)
+FBX/22_17.fbx	FBX/pair/pair_arm_wrestle_a.fbx	rush up, arm wrestle (2 subjects - subject A)
+FBX/22_18.fbx	FBX/pair/pair_stare_down_1_a.fbx	A stares down B, leans with hands on high stool (2 subjects - subject A)
+FBX/22_19.fbx	FBX/pair/pair_stare_down_2_a.fbx	B stares down A, leans with hands on high stool (2 subjects - subject A)
+FBX/22_20.fbx	FBX/pair/pair_threaten_stool_a.fbx	violence - A picks up high stool, threatens to strike B (2 subjects - subject A)
+FBX/22_21.fbx	FBX/pair/pair_talk_pound_stool_a.fbx	conversation - B pounds high stool, points at A (2 subjects - subject A)
+FBX/22_22.fbx	FBX/pair/pair_walk_catch_keys_1_a.fbx	walk; B catches keys thrown by A (2 subjects - subject A)
+FBX/22_23.fbx	FBX/pair/pair_walk_catch_keys_2_a.fbx	walk; A catches keys thrown by B (2 subjects - subject A)
+FBX/22_24.fbx	FBX/pair/pair_walk_catch_wallet_1_a.fbx	walk; B catches wallet thrown by A (2 subjects - subject A)
+FBX/22_25.fbx	FBX/pair/pair_walk_catch_wallet_2_a.fbx	walk; A catches wallet thrown by B (2 subjects - subject A)
+FBX/23_01.fbx	FBX/pair/pair_pull_up_1_b.fbx	B sits; A pulls up B (subjects - subject B)
+FBX/23_02.fbx	FBX/pair/pair_pull_up_2_b.fbx	A sits; B pulls up A (subjects - subject B)
+FBX/23_03.fbx	FBX/pair/pair_comfort_kneel_b.fbx	A sits, holds face in hands; B kneels, comforts A (2 subjects - subject B)
+FBX/23_04.fbx	FBX/pair/pair_comfort_one_hand_1_b.fbx	B comforts A, puts one hand on A's shoulder (2 subjects - subject B)
+FBX/23_05.fbx	FBX/pair/pair_comfort_both_hands_1_b.fbx	A comforts B, puts both hands on B's shoulders (2 subjects - subject B)
+FBX/23_06.fbx	FBX/pair/pair_comfort_both_hands_2_b.fbx	B comforts A, puts both hands on A's shoulders (2 subjects - subject B)
+FBX/23_07.fbx	FBX/pair/pair_comfort_one_hand_2_b.fbx	A comforts B, puts one hand on B's shoulder (2 subjects - subject B)
+FBX/23_08.fbx	FBX/pair/pair_walk_hold_hands_b.fbx	hold hands, swing arms, walk (2 subjects - subject B)
+FBX/23_09.fbx	FBX/pair/pair_shoulder_rub_b.fbx	A gives B a shoulder rub; B sits, A stands (subjects - subject B)
+FBX/23_10.fbx	FBX/pair/pair_shelter_1_b.fbx	A shelters B, a younger child, from harm (2 subjects - subject B)
+FBX/23_11.fbx	FBX/pair/pair_shelter_2_b.fbx	B shelters A, a younger child, from harm (2 subjects - subject B)
+FBX/23_12.fbx	FBX/pair/pair_stumble_into_b.fbx	A stumbles into B (2 subjects - subject B)
+FBX/23_13.fbx	FBX/pair/pair_pass_soda_b.fbx	A passes soda to B; both drink (2 subjects - subject B)
+FBX/23_14.fbx	FBX/pair/pair_squat_alternate_b.fbx	alternating squats (2 subjects - subject B)
+FBX/23_15.fbx	FBX/pair/pair_jacks_alternate_b.fbx	alternating jumping jacks (2 subjects - subject B)
+FBX/23_16.fbx	FBX/pair/pair_jacks_sync_b.fbx	synchronized jumping jacks (2 subjects - subject B)
+FBX/23_17.fbx	FBX/pair/pair_arm_wrestle_b.fbx	rush up, arm wrestle (2 subjects - subject B)
+FBX/23_18.fbx	FBX/pair/pair_stare_down_1_b.fbx	A stares down B, leans with hands on high stool (2 subjects - subject B)
+FBX/23_19.fbx	FBX/pair/pair_stare_down_2_b.fbx	B stares down A, leans with hands on high stool (2 subjects - subject B)
+FBX/23_20.fbx	FBX/pair/pair_threaten_stool_b.fbx	violence - A picks up high stool, threatens to strike B (2 subjects - subject B)
+FBX/23_21.fbx	FBX/pair/pair_talk_pound_stool_b.fbx	conversation - B pounds high stool, points at A (2 subjects - subject B)
+FBX/23_22.fbx	FBX/pair/pair_walk_catch_keys_1_b.fbx	walk; B catches keys thrown by A (2 subjects - subject B)
+FBX/23_23.fbx	FBX/pair/pair_walk_catch_keys_2_b.fbx	walk; A catches keys thrown by B (2 subjects - subject B)
+FBX/23_24.fbx	FBX/pair/pair_walk_catch_wallet_1_b.fbx	walk; B catches wallet thrown by A (2 subjects - subject B)
+FBX/23_25.fbx	FBX/pair/pair_walk_catch_wallet_2_b.fbx	walk; A catches wallet thrown by B (2 subjects - subject B)
+FBX/24_01.fbx	FBX/gesture/rhyme_little_teapot_01.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/25_01.fbx	FBX/gesture/rhyme_little_teapot_02.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/26_01.fbx	FBX/locomotion/walk/walk_033.fbx	walk
+FBX/26_02.fbx	FBX/gesture/gesture_basketball_signals_01.fbx	basketball signals
+FBX/26_03.fbx	FBX/gesture/rhyme_little_teapot_03.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/26_04.fbx	FBX/gesture/rhyme_little_teapot_04.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/26_05.fbx	FBX/gesture/mime_alaska_vacation_01.fbx	Alaska vacation
+FBX/26_06.fbx	FBX/gesture/mime_alaska_vacation_02.fbx	Alaska vacation
+FBX/26_07.fbx	FBX/gesture/rhyme_cock_robin_01.fbx	nursery rhyme - Cock Robin
+FBX/26_08.fbx	FBX/gesture/rhyme_cock_robin_02.fbx	nursery rhyme - Cock Robin
+FBX/26_09.fbx	FBX/objects/pick_up_bend.fbx	bend, pick up
+FBX/26_10.fbx	FBX/objects/pick_up_lift_1.fbx	bend, lift
+FBX/26_11.fbx	FBX/objects/pick_up_lift_2.fbx	bend, lift
+FBX/27_01.fbx	FBX/locomotion/walk/walk_034.fbx	walk
+FBX/27_02.fbx	FBX/gesture/gesture_basketball_signals_02.fbx	basketball signals
+FBX/27_03.fbx	FBX/gesture/rhyme_little_teapot_05.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/27_04.fbx	FBX/gesture/mime_alaska_vacation_03.fbx	Alaskan vacation
+FBX/27_05.fbx	FBX/gesture/rhyme_cock_robin_03.fbx	nursery rhyme - Cock Robin
+FBX/27_06.fbx	FBX/gesture/gesture_basketball_signals_03.fbx	basketball signals
+FBX/27_07.fbx	FBX/gesture/rhyme_little_teapot_06.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/27_08.fbx	FBX/gesture/mime_alaska_vacation_04.fbx	Alaskan vacation
+FBX/27_09.fbx	FBX/gesture/mime_alaska_vacation_05.fbx	Alaskan vacation
+FBX/27_10.fbx	FBX/gesture/rhyme_cock_robin_04.fbx	nursery rhyme - Cock Robin
+FBX/27_11.fbx	FBX/animal/animal_prairie_dog_01.fbx	prairie dog (human subject)
+FBX/28_01.fbx	FBX/gesture/gesture_basketball_signals_04.fbx	basketball signals
+FBX/28_02.fbx	FBX/gesture/rhyme_little_teapot_07.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/28_03.fbx	FBX/gesture/mime_alaska_vacation_06.fbx	Alaskan vacation
+FBX/28_04.fbx	FBX/gesture/rhyme_cock_robin_05.fbx	nursery rhyme - Cock Robin
+FBX/28_05.fbx	FBX/gesture/gesture_basketball_signals_05.fbx	basketball signals
+FBX/28_06.fbx	FBX/gesture/rhyme_little_teapot_08.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/28_07.fbx	FBX/gesture/mime_alaska_vacation_07.fbx	Alaskan vacation
+FBX/28_08.fbx	FBX/gesture/rhyme_cock_robin_06.fbx	nursery rhyme - Cock Robin
+FBX/28_09.fbx	FBX/animal/animal_prairie_dog_02.fbx	prairie dog (human subject)
+FBX/28_10.fbx	FBX/animal/animal_whale_1.fbx	whale (human subject)
+FBX/28_11.fbx	FBX/animal/animal_bear_1.fbx	bear (human subject)
+FBX/28_12.fbx	FBX/animal/animal_dog_1.fbx	dog (human subject)
+FBX/28_13.fbx	FBX/animal/animal_snake_1.fbx	snake (human subject)
+FBX/28_14.fbx	FBX/animal/animal_chicken_01.fbx	chicken (human subject)
+FBX/28_15.fbx	FBX/animal/animal_monkey_01.fbx	monkey (human subject)
+FBX/28_16.fbx	FBX/animal/animal_mouse_1.fbx	mouse (human subject)
+FBX/28_17.fbx	FBX/animal/animal_cat_1.fbx	cat (human subject)
+FBX/28_18.fbx	FBX/animal/animal_elephant_1.fbx	elephant (human subject)
+FBX/28_19.fbx	FBX/animal/animal_dinosaur_1.fbx	dinosaur (human subject)
+FBX/29_01.fbx	FBX/locomotion/walk/walk_035.fbx	walk
+FBX/29_02.fbx	FBX/gesture/gesture_basketball_signals_06.fbx	basketball signals
+FBX/29_03.fbx	FBX/gesture/rhyme_little_teapot_09.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/29_04.fbx	FBX/gesture/mime_alaska_vacation_08.fbx	Alaskan vacation
+FBX/29_05.fbx	FBX/gesture/mime_alaska_vacation_09.fbx	Alaskan vacation
+FBX/29_06.fbx	FBX/gesture/rhyme_cock_robin_07.fbx	nursery rhyme - Cock Robin
+FBX/29_07.fbx	FBX/gesture/gesture_basketball_signals_07.fbx	basketball signals
+FBX/29_08.fbx	FBX/gesture/rhyme_little_teapot_10.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/29_09.fbx	FBX/gesture/mime_alaska_vacation_10.fbx	Alaskan vacation
+FBX/29_10.fbx	FBX/gesture/rhyme_cock_robin_08.fbx	nursery rhyme - Cock Robin
+FBX/29_11.fbx	FBX/gesture/mime_alaska_vacation_11.fbx	Alaskan vacation
+FBX/29_12.fbx	FBX/gesture/mime_alaska_vacation_12.fbx	Alaskan vacation
+FBX/29_13.fbx	FBX/gesture/mime_alaska_vacation_13.fbx	Alaskan vacation
+FBX/29_14.fbx	FBX/animal/animal_prairie_dog_03.fbx	prairie dog (human subject)
+FBX/29_15.fbx	FBX/animal/animal_whale_2.fbx	whale (human subject)
+FBX/29_16.fbx	FBX/animal/animal_bear_2.fbx	bear (human subject)
+FBX/29_17.fbx	FBX/animal/animal_dog_2.fbx	dog (human subject)
+FBX/29_18.fbx	FBX/animal/animal_cat_2.fbx	cat (human subject)
+FBX/29_19.fbx	FBX/animal/animal_fish_1.fbx	fish (human subject)
+FBX/29_20.fbx	FBX/animal/animal_elephant_2.fbx	elephant (human subject)
+FBX/29_21.fbx	FBX/animal/animal_mouse_2.fbx	mouse (human subject)
+FBX/29_22.fbx	FBX/animal/animal_chicken_02.fbx	chicken (human subject)
+FBX/29_23.fbx	FBX/animal/animal_dinosaur_2.fbx	dinosaur (human subject)
+FBX/29_24.fbx	FBX/animal/animal_snake_2.fbx	snake (human subject)
+FBX/29_25.fbx	FBX/animal/animal_monkey_02.fbx	monkey (human subject)
+FBX/30_01.fbx	FBX/gesture/gesture_basketball_signals_08.fbx	basketball signals
+FBX/30_02.fbx	FBX/gesture/rhyme_little_teapot_11.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/30_03.fbx	FBX/gesture/mime_alaska_vacation_14.fbx	Alaskan vacation
+FBX/30_04.fbx	FBX/gesture/mime_alaska_vacation_15.fbx	Alaskan vacation
+FBX/30_05.fbx	FBX/gesture/rhyme_cock_robin_09.fbx	nursery rhyme - Cock Robin
+FBX/30_06.fbx	FBX/gesture/rhyme_cock_robin_10.fbx	nursery rhyme - Cock Robin
+FBX/30_07.fbx	FBX/gesture/gesture_basketball_signals_09.fbx	basketball signals
+FBX/30_08.fbx	FBX/gesture/rhyme_little_teapot_12.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/30_09.fbx	FBX/gesture/mime_alaska_vacation_16.fbx	Alaskan vacation
+FBX/30_10.fbx	FBX/gesture/rhyme_cock_robin_11.fbx	nursery rhyme - Cock Robin
+FBX/30_11.fbx	FBX/gesture/mime_alaska_vacation_17.fbx	Alaskan vacation
+FBX/30_12.fbx	FBX/gesture/mime_alaska_vacation_18.fbx	Alaskan vacation
+FBX/30_13.fbx	FBX/animal/animal_prairie_dog_04.fbx	prairie dog (human subject)
+FBX/30_14.fbx	FBX/animal/animal_whale_3.fbx	whale (human subject)
+FBX/30_15.fbx	FBX/animal/animal_bear_3.fbx	bear (human subject)
+FBX/30_16.fbx	FBX/animal/animal_dog_3.fbx	dog (human subject)
+FBX/30_17.fbx	FBX/animal/animal_cat_3.fbx	cat (human subject)
+FBX/30_18.fbx	FBX/animal/animal_elephant_3.fbx	elephant (human subject)
+FBX/30_19.fbx	FBX/animal/animal_mouse_3.fbx	mouse (human subject)
+FBX/30_20.fbx	FBX/animal/animal_chicken_03.fbx	chicken (human subject)
+FBX/30_21.fbx	FBX/animal/animal_snake_3.fbx	snake (human subject)
+FBX/30_22.fbx	FBX/animal/animal_trex_1.fbx	Tyrannosaurus rex (human subject)
+FBX/30_23.fbx	FBX/animal/animal_monkey_03.fbx	monkey (human subject)
+FBX/31_01.fbx	FBX/gesture/gesture_basketball_signals_10.fbx	basketball signals
+FBX/31_02.fbx	FBX/gesture/rhyme_little_teapot_13.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/31_03.fbx	FBX/gesture/mime_alaska_vacation_19.fbx	Alaskan vacation
+FBX/31_04.fbx	FBX/gesture/rhyme_cock_robin_12.fbx	nursery rhyme - Cock Robin
+FBX/31_05.fbx	FBX/gesture/gesture_basketball_signals_11.fbx	basketball signals
+FBX/31_06.fbx	FBX/gesture/rhyme_little_teapot_14.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/31_07.fbx	FBX/gesture/mime_alaska_vacation_20.fbx	Alaskan vacation
+FBX/31_08.fbx	FBX/gesture/rhyme_cock_robin_13.fbx	nursery rhyme - Cock Robin
+FBX/31_09.fbx	FBX/gesture/mime_alaska_vacation_21.fbx	Alaskan vacation
+FBX/31_10.fbx	FBX/gesture/mime_alaska_vacation_22.fbx	Alaskan vacation
+FBX/31_11.fbx	FBX/animal/animal_prairie_dog_05.fbx	prairie dog (human subject)
+FBX/31_12.fbx	FBX/animal/animal_whale_4.fbx	whale (human subject)
+FBX/31_13.fbx	FBX/animal/animal_bear_4.fbx	bear (human subject)
+FBX/31_14.fbx	FBX/animal/animal_dog_4.fbx	dog (human subject)
+FBX/31_15.fbx	FBX/animal/animal_cat_4.fbx	cat (human subject)
+FBX/31_16.fbx	FBX/animal/animal_elephant_4.fbx	elephant (human subject)
+FBX/31_17.fbx	FBX/animal/animal_trex_2.fbx	Tyrannosaurus rex (human subject)
+FBX/31_18.fbx	FBX/animal/animal_mouse_4.fbx	mouse (human subject)
+FBX/31_19.fbx	FBX/animal/animal_chicken_04.fbx	chicken (human subject)
+FBX/31_20.fbx	FBX/animal/animal_snake_4.fbx	snake (human subject)
+FBX/31_21.fbx	FBX/animal/animal_monkey_04.fbx	monkey (human subject)
+FBX/32_01.fbx	FBX/locomotion/walk/walk_036.fbx	walk
+FBX/32_02.fbx	FBX/locomotion/walk/walk_037.fbx	walk
+FBX/32_03.fbx	FBX/gesture/gesture_basketball_signals_12.fbx	basketball signals
+FBX/32_04.fbx	FBX/gesture/rhyme_little_teapot_15.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/32_05.fbx	FBX/gesture/mime_alaska_vacation_23.fbx	Alaskan vacation
+FBX/32_06.fbx	FBX/gesture/rhyme_cock_robin_14.fbx	nursery rhyme - Cock Robin
+FBX/32_07.fbx	FBX/gesture/gesture_basketball_signals_13.fbx	basketball signals
+FBX/32_08.fbx	FBX/gesture/rhyme_little_teapot_16.fbx	nursery rhyme - "I'm a little teapot..."
+FBX/32_09.fbx	FBX/gesture/mime_alaska_vacation_24.fbx	Alaskan vacation
+FBX/32_10.fbx	FBX/gesture/rhyme_cock_robin_15.fbx	nursery rhyme - Cock Robin
+FBX/32_11.fbx	FBX/gesture/mime_alaska_vacation_25.fbx	Alaskan vacation
+FBX/32_12.fbx	FBX/gesture/mime_alaska_vacation_26.fbx	Alaskan vacation
+FBX/32_13.fbx	FBX/animal/animal_prairie_dog_06.fbx	prairie dog (human subject)
+FBX/32_14.fbx	FBX/animal/animal_bear_5.fbx	bear (human subject)
+FBX/32_15.fbx	FBX/animal/animal_dog_5.fbx	dog (human subject)
+FBX/32_16.fbx	FBX/animal/animal_cat_5.fbx	cat (human subject)
+FBX/32_17.fbx	FBX/animal/animal_elephant_5.fbx	elephant (human subject)
+FBX/32_18.fbx	FBX/animal/animal_mouse_5.fbx	mouse (human subject)
+FBX/32_19.fbx	FBX/animal/animal_chicken_05.fbx	chicken (human subject)
+FBX/32_20.fbx	FBX/animal/animal_trex_3.fbx	Tyrannosaurus rex (human subject)
+FBX/32_21.fbx	FBX/animal/animal_snake_5.fbx	snake (human subject)
+FBX/32_22.fbx	FBX/animal/animal_monkey_05.fbx	monkey (human subject)
+FBX/33_01.fbx	FBX/sports/ball/football_throw_catch_a.fbx	football - throw, catch (2 subjects - subject A)
+FBX/33_02.fbx	FBX/sports/ball/football_throw_catch_jump_a.fbx	football - throw, catch, jump around (2 subjects - subject A)
+FBX/34_01.fbx	FBX/sports/ball/football_throw_catch_b.fbx	football - throw, catch (2 subjects - subject B)
+FBX/34_02.fbx	FBX/sports/ball/football_throw_catch_jump_b.fbx	football - throw, catch, jump around (2 subjects - subject B)
+FBX/35_01.fbx	FBX/locomotion/walk/walk_038.fbx	walk
+FBX/35_02.fbx	FBX/locomotion/walk/walk_039.fbx	walk
+FBX/35_03.fbx	FBX/locomotion/walk/walk_040.fbx	walk
+FBX/35_04.fbx	FBX/locomotion/walk/walk_041.fbx	walk
+FBX/35_05.fbx	FBX/locomotion/walk/walk_042.fbx	walk
+FBX/35_06.fbx	FBX/locomotion/walk/walk_043.fbx	walk
+FBX/35_07.fbx	FBX/locomotion/walk/walk_044.fbx	walk
+FBX/35_08.fbx	FBX/locomotion/walk/walk_045.fbx	walk
+FBX/35_09.fbx	FBX/locomotion/walk/walk_046.fbx	walk
+FBX/35_10.fbx	FBX/locomotion/walk/walk_047.fbx	walk
+FBX/35_11.fbx	FBX/locomotion/walk/walk_048.fbx	walk
+FBX/35_12.fbx	FBX/locomotion/walk/walk_049.fbx	walk
+FBX/35_13.fbx	FBX/locomotion/walk/walk_050.fbx	walk
+FBX/35_14.fbx	FBX/locomotion/walk/walk_051.fbx	walk
+FBX/35_15.fbx	FBX/locomotion/walk/walk_052.fbx	walk
+FBX/35_16.fbx	FBX/locomotion/walk/walk_053.fbx	walk
+FBX/35_17.fbx	FBX/locomotion/run/run_jog_07.fbx	run/jog
+FBX/35_18.fbx	FBX/locomotion/run/run_jog_08.fbx	run/jog
+FBX/35_19.fbx	FBX/locomotion/run/run_jog_09.fbx	run/jog
+FBX/35_20.fbx	FBX/locomotion/run/run_jog_10.fbx	run/jog
+FBX/35_21.fbx	FBX/locomotion/run/run_jog_11.fbx	run/jog
+FBX/35_22.fbx	FBX/locomotion/run/run_jog_12.fbx	run/jog
+FBX/35_23.fbx	FBX/locomotion/run/run_jog_13.fbx	run/jog
+FBX/35_24.fbx	FBX/locomotion/run/run_jog_14.fbx	run/jog
+FBX/35_25.fbx	FBX/locomotion/run/run_jog_15.fbx	run/jog
+FBX/35_26.fbx	FBX/locomotion/run/run_jog_16.fbx	run/jog
+FBX/35_27.fbx	FBX/locomotion/walk_terrain/walk_obstacles_01.fbx	navigate around obstacles
+FBX/35_28.fbx	FBX/locomotion/walk/walk_054.fbx	walk
+FBX/35_29.fbx	FBX/locomotion/walk/walk_055.fbx	walk
+FBX/35_30.fbx	FBX/locomotion/walk/walk_056.fbx	walk
+FBX/35_31.fbx	FBX/locomotion/walk/walk_057.fbx	walk
+FBX/35_32.fbx	FBX/locomotion/walk/walk_058.fbx	walk
+FBX/35_33.fbx	FBX/locomotion/walk/walk_059.fbx	walk
+FBX/35_34.fbx	FBX/locomotion/walk/walk_060.fbx	walk
+FBX/36_01.fbx	FBX/locomotion/walk_terrain/walk_uneven_05.fbx	walk on uneven terrain
+FBX/36_02.fbx	FBX/locomotion/walk_turn/walk_turn_around_back_1.fbx	walk forward, turn around, walk back
+FBX/36_03.fbx	FBX/locomotion/walk_turn/walk_turn_around_back_2.fbx	walk forward, turn around, walk back
+FBX/36_04.fbx	FBX/locomotion/walk_terrain/walk_uneven_06.fbx	walk on uneven terrain
+FBX/36_05.fbx	FBX/locomotion/walk_terrain/walk_uneven_07.fbx	walk on uneven terrain
+FBX/36_06.fbx	FBX/locomotion/walk_terrain/walk_uneven_08.fbx	walk on uneven terrain
+FBX/36_07.fbx	FBX/locomotion/walk_terrain/walk_uneven_09.fbx	walk on uneven terrain
+FBX/36_08.fbx	FBX/locomotion/walk_terrain/walk_uneven_10.fbx	walk on uneven terrain
+FBX/36_09.fbx	FBX/locomotion/walk_turn/walk_turn_around_back_3.fbx	walk forward, turn around, walk back
+FBX/36_10.fbx	FBX/locomotion/walk_terrain/walk_uneven_11.fbx	walk on uneven terrain
+FBX/36_11.fbx	FBX/locomotion/walk_terrain/walk_uneven_12.fbx	walk on uneven terrain
+FBX/36_12.fbx	FBX/locomotion/walk_terrain/walk_uneven_13.fbx	walk on uneven terrain
+FBX/36_13.fbx	FBX/locomotion/walk_terrain/walk_uneven_14.fbx	walk on uneven terrain
+FBX/36_14.fbx	FBX/locomotion/walk_terrain/walk_uneven_15.fbx	walk on uneven terrain
+FBX/36_15.fbx	FBX/locomotion/walk_terrain/walk_uneven_16.fbx	walk on uneven terrain
+FBX/36_16.fbx	FBX/locomotion/walk_terrain/walk_uneven_17.fbx	walk on uneven terrain
+FBX/36_17.fbx	FBX/locomotion/walk_terrain/walk_uneven_18.fbx	walk on uneven terrain
+FBX/36_18.fbx	FBX/locomotion/walk_terrain/walk_uneven_19.fbx	walk on uneven terrain
+FBX/36_19.fbx	FBX/locomotion/walk_terrain/walk_uneven_20.fbx	walk on uneven terrain
+FBX/36_20.fbx	FBX/locomotion/walk_terrain/walk_uneven_21.fbx	walk on uneven terrain
+FBX/36_21.fbx	FBX/locomotion/walk_terrain/walk_uneven_22.fbx	walk on uneven terrain
+FBX/36_22.fbx	FBX/locomotion/walk_terrain/walk_uneven_23.fbx	walk on uneven terrain
+FBX/36_23.fbx	FBX/locomotion/walk_terrain/walk_uneven_24.fbx	walk on uneven terrain
+FBX/36_24.fbx	FBX/locomotion/walk_terrain/walk_uneven_25.fbx	walk on uneven terrain
+FBX/36_25.fbx	FBX/locomotion/walk_terrain/walk_uneven_26.fbx	walk on uneven terrain
+FBX/36_26.fbx	FBX/locomotion/walk_terrain/walk_uneven_27.fbx	walk on uneven terrain
+FBX/36_27.fbx	FBX/locomotion/walk_terrain/walk_uneven_28.fbx	walk on uneven terrain
+FBX/36_28.fbx	FBX/locomotion/walk_terrain/walk_uneven_29.fbx	walk on uneven terrain
+FBX/36_29.fbx	FBX/locomotion/walk_terrain/walk_uneven_30.fbx	walk on uneven terrain
+FBX/36_30.fbx	FBX/locomotion/walk_terrain/walk_uneven_31.fbx	walk on uneven terrain
+FBX/36_31.fbx	FBX/locomotion/walk_terrain/walk_uneven_32.fbx	walk on uneven terrain
+FBX/36_32.fbx	FBX/locomotion/walk_terrain/walk_uneven_33.fbx	walk on uneven terrain
+FBX/36_33.fbx	FBX/locomotion/walk_terrain/walk_uneven_34.fbx	walk on uneven terrain
+FBX/36_34.fbx	FBX/locomotion/walk_terrain/walk_uneven_35.fbx	walk on uneven terrain
+FBX/36_35.fbx	FBX/locomotion/walk_terrain/walk_uneven_36.fbx	walk on uneven terrain
+FBX/36_36.fbx	FBX/locomotion/walk_terrain/walk_uneven_37.fbx	walk on uneven terrain
+FBX/36_37.fbx	FBX/jump/hop_uneven.fbx	jump/hop on uneven terrain
+FBX/37_01.fbx	FBX/locomotion/walk/walk_slow_03.fbx	slow walk
+FBX/38_01.fbx	FBX/locomotion/walk/walk_061.fbx	walk
+FBX/38_02.fbx	FBX/locomotion/walk/walk_062.fbx	walk
+FBX/38_03.fbx	FBX/locomotion/run/run_circle_1.fbx	run around in a circle
+FBX/38_04.fbx	FBX/locomotion/walk_turn/walk_frequent_turns.fbx	walk around, frequent turns, cyclic walk along a line
+FBX/39_01.fbx	FBX/locomotion/walk/walk_063.fbx	walk
+FBX/39_02.fbx	FBX/locomotion/walk/walk_064.fbx	walk
+FBX/39_03.fbx	FBX/locomotion/walk/walk_065.fbx	walk
+FBX/39_04.fbx	FBX/locomotion/walk/walk_066.fbx	walk
+FBX/39_05.fbx	FBX/locomotion/walk/walk_067.fbx	walk
+FBX/39_06.fbx	FBX/locomotion/walk/walk_068.fbx	walk
+FBX/39_07.fbx	FBX/locomotion/walk/walk_069.fbx	walk
+FBX/39_08.fbx	FBX/locomotion/walk/walk_070.fbx	walk
+FBX/39_09.fbx	FBX/locomotion/walk/walk_071.fbx	walk
+FBX/39_10.fbx	FBX/locomotion/walk/walk_072.fbx	walk
+FBX/39_11.fbx	FBX/locomotion/walk_turn/walk_turn_around_back_4.fbx	walk forward, turn around, walk back
+FBX/39_12.fbx	FBX/locomotion/walk/walk_073.fbx	walk
+FBX/39_13.fbx	FBX/locomotion/walk/walk_074.fbx	walk
+FBX/39_14.fbx	FBX/locomotion/walk/walk_075.fbx	walk
+FBX/40_02.fbx	FBX/locomotion/walk_turn/walk_navigate_02.fbx	navigate - walk forward, backward, on a diagonal
+FBX/40_03.fbx	FBX/locomotion/walk_turn/walk_navigate_03.fbx	navigate - walk forward, backward, on a diagonal
+FBX/40_04.fbx	FBX/locomotion/walk_turn/walk_navigate_04.fbx	navigate - walk forward, backward, on a diagonal
+FBX/40_05.fbx	FBX/locomotion/walk_turn/walk_navigate_05.fbx	navigate - walk forward, backward, on a diagonal
+FBX/40_06.fbx	FBX/climb/stool_climb_sit_jump.fbx	climb, step over, sit on, jump over stepstool
+FBX/40_07.fbx	FBX/climb/stool_climb_jump_over_1.fbx	climb, step over, jump over stepstool
+FBX/40_08.fbx	FBX/climb/stool_climb_jump_over_2.fbx	climb, step over, jump over stepstool
+FBX/40_09.fbx	FBX/climb/stool_climb_jump_over_3.fbx	climb, step over, jump over stepstool
+FBX/40_10.fbx	FBX/idle/idle_wait_bus_1.fbx	wait for bus
+FBX/40_11.fbx	FBX/idle/idle_wait_bus_2.fbx	wait for bus
+FBX/40_12.fbx	FBX/gesture/gesture_basketball_signals_14.fbx	basketball signals
+FBX/41_02.fbx	FBX/locomotion/walk_turn/walk_navigate_06.fbx	navigate - walk forward, backward, sideways, on a diagonal
+FBX/41_03.fbx	FBX/locomotion/walk_turn/walk_navigate_07.fbx	navigate - walk forward, backward, sideways, on a diagonal
+FBX/41_04.fbx	FBX/locomotion/walk_turn/walk_navigate_08.fbx	navigate - walk forward, backward, on a diagonal
+FBX/41_05.fbx	FBX/locomotion/walk_turn/walk_navigate_09.fbx	navigate - walk forward, backward, on a diagonal
+FBX/41_06.fbx	FBX/locomotion/walk_turn/walk_navigate_10.fbx	navigate - walk forward, backward, on a diagonal
+FBX/41_07.fbx	FBX/climb/stool_climb_jump_around_1.fbx	climb, step over, jump over, navigate around stepstool
+FBX/41_08.fbx	FBX/climb/stool_climb_jump_around_2.fbx	climb, step over, jump over, navigate around stepstool
+FBX/41_09.fbx	FBX/climb/stool_climb_jump_around_3.fbx	climb, step over, jump over, navigate around stepstool
+FBX/41_10.fbx	FBX/gesture/gesture_basketball_signals_15.fbx	basketball signals
+FBX/41_11.fbx	FBX/gesture/gesture_basketball_signals_16.fbx	basketball signals
+FBX/42_01.fbx	FBX/fitness/stretch_full.fbx	stretch - rotate head, shoulders, arms, legs
+FBX/43_01.fbx	FBX/locomotion/walk/walk_076.fbx	walk
+FBX/43_02.fbx	FBX/climb/playground_swing_bar_1.fbx	playground - grip bar, swing body
+FBX/43_03.fbx	FBX/climb/playground_swing_bar_2.fbx	playground - grip bar, swing body
+FBX/45_01.fbx	FBX/locomotion/walk/walk_077.fbx	walk
+FBX/46_01.fbx	FBX/locomotion/walk/walk_078.fbx	walk
+FBX/47_01.fbx	FBX/locomotion/walk_turn/walk_turn_around_back_5.fbx	walk forward, turn around, walk back
+FBX/49_01.fbx	FBX/locomotion/walk/walk_079.fbx	walk
+FBX/49_02.fbx	FBX/jump/jump_hop_one_foot_1.fbx	jump up and down, hop on one foot
+FBX/49_03.fbx	FBX/jump/jump_hop_one_foot_2.fbx	jump up and down, hop on one foot
+FBX/49_04.fbx	FBX/locomotion/run/run_leap_1.fbx	run, leap
+FBX/49_05.fbx	FBX/locomotion/run/run_leap_2.fbx	run, leap
+FBX/49_06.fbx	FBX/acrobatics/acro_cartwheel_01.fbx	cartwheel
+FBX/49_07.fbx	FBX/acrobatics/acro_cartwheel_02.fbx	cartwheel
+FBX/49_08.fbx	FBX/acrobatics/acro_cartwheel_03.fbx	cartwheels
+FBX/49_09.fbx	FBX/dance/dance_arabesque_side.fbx	dance - arms held high, side arabesque
+FBX/49_10.fbx	FBX/dance/dance_arabesque_fold_1.fbx	dance - fold in from side arabesque, curl inwards
+FBX/49_11.fbx	FBX/dance/dance_arabesque_fold_2.fbx	dance - fold in from side arabesque, curl inwards
+FBX/49_12.fbx	FBX/dance/dance_lean_forward_arch_1.fbx	dance - lean forward, bring back leg forward, arching arms
+FBX/49_13.fbx	FBX/dance/dance_arabesque_fold_3.fbx	dance - fold in from side arabesque, curl inwards
+FBX/49_14.fbx	FBX/dance/dance_lean_forward_arch_2.fbx	dance - lean forward, bring back leg forward, arching arms
+FBX/49_15.fbx	FBX/dance/dance_pose_folded.fbx	static dance pose - folded in, head lowered, leg bent
+FBX/49_16.fbx	FBX/dance/dance_arabesque_fold_4.fbx	dance - fold in from side arabesque, curl inwards
+FBX/49_17.fbx	FBX/dance/dance_lean_forward_arch_3.fbx	dance - lean forward, bring back leg forward, arching arms
+FBX/49_18.fbx	FBX/acrobatics/balance_one_leg_1.fbx	balance on one leg, outstretched arms
+FBX/49_19.fbx	FBX/acrobatics/balance_one_leg_2.fbx	balance on one leg, outstretched arms
+FBX/49_20.fbx	FBX/acrobatics/balance_one_leg_3.fbx	balance on one leg, outstretched arms
+FBX/49_21.fbx	FBX/acrobatics/acro_ropes.fbx	acrobatics - spin/twirl, hang on ropes
+FBX/49_22.fbx	FBX/dance/dance_lean_back_balance.fbx	dance - lean back on bent leg, balance, bend elbow by ear
+FBX/54_01.fbx	FBX/animal/animal_monkey_06.fbx	monkey (human subject)
+FBX/54_02.fbx	FBX/animal/animal_bear_6.fbx	bear (human subject)
+FBX/54_03.fbx	FBX/animal/animal_penguin_1.fbx	penguin (human subject)
+FBX/54_04.fbx	FBX/animal/animal_pterosaur_1.fbx	pterosaur (human subject)
+FBX/54_05.fbx	FBX/animal/animal_pterosaur_2.fbx	pterosaur (human subject)
+FBX/54_06.fbx	FBX/animal/animal_pterosaur_3.fbx	pterosaur (human subject)
+FBX/54_07.fbx	FBX/animal/animal_prairie_dog_07.fbx	prairie dog (human subject)
+FBX/54_08.fbx	FBX/animal/animal_roadrunner_1.fbx	roadrunner (human subject)
+FBX/54_09.fbx	FBX/animal/animal_mantis_1.fbx	insect/praying mantis (human subject)
+FBX/54_10.fbx	FBX/idle/pose_ghost_1.fbx	ghost (human subject)
+FBX/54_11.fbx	FBX/animal/animal_penguin_2.fbx	penguin (human subject)
+FBX/54_12.fbx	FBX/animal/animal_dragon_1.fbx	dragon (human subject)
+FBX/54_13.fbx	FBX/animal/animal_dragon_2.fbx	dragon (human subject)
+FBX/54_14.fbx	FBX/animal/animal_monkey_07.fbx	monkey (human subject)
+FBX/54_15.fbx	FBX/animal/animal_prairie_dog_08.fbx	prairie dog (human subject)
+FBX/54_16.fbx	FBX/idle/pose_superhero_1.fbx	superhero
+FBX/54_17.fbx	FBX/animal/animal_squirrel_1.fbx	squirrel (human subject)
+FBX/54_18.fbx	FBX/animal/animal_squirrel_2.fbx	squirrel (human subject)
+FBX/54_19.fbx	FBX/animal/animal_squirrel_robotic.fbx	squirrel - robotic like motion (human subject)
+FBX/54_20.fbx	FBX/locomotion/walk_terrain/walk_obstacles_02.fbx	follow path, walk around obstacles
+FBX/54_21.fbx	FBX/locomotion/walk_terrain/walk_obstacles_03.fbx	follow path, walk around obstacles
+FBX/54_22.fbx	FBX/locomotion/walk_terrain/walk_obstacles_04.fbx	follow path, walk around obstacles
+FBX/54_23.fbx	FBX/animal/animal_monkey_08.fbx	monkey (human subject)
+FBX/54_24.fbx	FBX/animal/animal_hummingbird_1.fbx	hummingbird (human subject)
+FBX/54_25.fbx	FBX/animal/animal_chicken_06.fbx	chicken (human subject)
+FBX/54_26.fbx	FBX/animal/animal_chicken_07.fbx	chicken (human subject)
+FBX/54_27.fbx	FBX/animal/animal_chicken_08.fbx	chicken (human subject)
+FBX/55_01.fbx	FBX/dance/dance_whirl.fbx	dance, whirl
+FBX/55_02.fbx	FBX/dance/dance_lambada.fbx	lambada dance
+FBX/55_03.fbx	FBX/idle/pose_genie.fbx	genie (human subject)
+FBX/55_04.fbx	FBX/locomotion/walk/walk_080.fbx	walk
+FBX/55_05.fbx	FBX/animal/animal_hummingbird_2.fbx	hummingbird (human subject)
+FBX/55_06.fbx	FBX/animal/animal_chicken_09.fbx	chicken (human subject)
+FBX/55_07.fbx	FBX/animal/animal_chicken_10.fbx	chicken (human subject)
+FBX/55_08.fbx	FBX/animal/animal_monkey_09.fbx	monkey (human subject)
+FBX/55_09.fbx	FBX/animal/animal_monkey_10.fbx	monkey (human subject)
+FBX/55_10.fbx	FBX/animal/animal_hummingbird_3.fbx	hummingbird (human subject)
+FBX/55_11.fbx	FBX/animal/animal.fbx	animal (human subject)
+FBX/55_12.fbx	FBX/animal/animal_bear_dance.fbx	dancing bear (human subject)
+FBX/55_13.fbx	FBX/animal/animal_mantis_2.fbx	insect/praying mantis (human subject)
+FBX/55_14.fbx	FBX/animal/animal_prairie_dog_09.fbx	prairie dog (human subject)
+FBX/55_15.fbx	FBX/animal/animal_roadrunner_2.fbx	roadrunner (human subject)
+FBX/55_16.fbx	FBX/animal/animal_panda.fbx	panda (human subject)
+FBX/55_17.fbx	FBX/idle/pose_ghost_2.fbx	ghost (human subject)
+FBX/55_18.fbx	FBX/animal/animal_penguin_3.fbx	penguin (human subject)
+FBX/55_19.fbx	FBX/animal/animal_dragon_3.fbx	dragon (human subject)
+FBX/55_20.fbx	FBX/animal/animal_hippo_ballerina.fbx	hippo ballerina (human subject)
+FBX/55_21.fbx	FBX/animal/animal_pterosaur_4.fbx	pterosaur (human subject)
+FBX/55_22.fbx	FBX/idle/pose_superhero_2.fbx	superhero
+FBX/55_23.fbx	FBX/idle/pose_devil.fbx	devil
+FBX/55_24.fbx	FBX/animal/animal_various.fbx	various animals (human subject)
+FBX/55_25.fbx	FBX/animal/animal_dance.fbx	dancing animal (human subject)
+FBX/55_26.fbx	FBX/animal/animal_monkey_11.fbx	monkey (human subject)
+FBX/55_27.fbx	FBX/animal/animal_ant_dance.fbx	dancing ant (human subject)
+FBX/55_28.fbx	FBX/animal/animal_monkey_bear.fbx	monkey/bear (human subject)
+FBX/56_01.fbx	FBX/locomotion/walk/walk_around.fbx	walk around
+FBX/56_02.fbx	FBX/sequence/mix_vignette_fists_wipe_smash.fbx	vignettes - fists up, wipe window, yawn, stretch, angrily grab, smash against wall
+FBX/56_03.fbx	FBX/sequence/mix_vignette_fists_smash_skip.fbx	vignettes - fists up, wipe window, yawn, stretch, angrily grab, smash against wall, lift open window, throw punches, skip
+FBX/56_04.fbx	FBX/sequence/mix_vignette_fists_window_jump.fbx	vignettes - fists up, wipe window, grab, lift open window, throw punches, yawn, stretch, walk, jump
+FBX/56_05.fbx	FBX/sequence/mix_vignette_walk_drink_run.fbx	vignettes - walk, drink water, run/jog, jump, wipe window, lift open window, throw punches, yawn, stretch
+FBX/56_06.fbx	FBX/sequence/mix_vignette_punch_skip_leap.fbx	vignettes - throw punches, grab, skip, yawn, stretch, leap, lift open window, walk, jump/bound
+FBX/56_07.fbx	FBX/sequence/mix_vignette_yawn_walk_run.fbx	vignettes - yawn, stretch, walk, run/jog, angrily grab, jump, skip, halt
+FBX/56_08.fbx	FBX/sequence/mix_vignette_window_hop_run.fbx	vignettes - lift open window, smash against wall, hop, walk, run/jog, yawn, stretch
+FBX/60_01.fbx	FBX/pair/pair_dance_salsa_01_a.fbx	salsa dance
+FBX/60_02.fbx	FBX/pair/pair_dance_salsa_02_a.fbx	salsa dance
+FBX/60_03.fbx	FBX/pair/pair_dance_salsa_03_a.fbx	salsa dance
+FBX/60_04.fbx	FBX/pair/pair_dance_salsa_04_a.fbx	salsa dance
+FBX/60_05.fbx	FBX/pair/pair_dance_salsa_05_a.fbx	salsa dance
+FBX/60_06.fbx	FBX/pair/pair_dance_salsa_06_a.fbx	salsa dance
+FBX/60_07.fbx	FBX/pair/pair_dance_salsa_07_a.fbx	salsa dance
+FBX/60_08.fbx	FBX/pair/pair_dance_salsa_08_a.fbx	salsa dance
+FBX/60_09.fbx	FBX/pair/pair_dance_salsa_09_a.fbx	salsa dance
+FBX/60_10.fbx	FBX/pair/pair_dance_salsa_10_a.fbx	salsa dance
+FBX/60_11.fbx	FBX/pair/pair_dance_salsa_11_a.fbx	salsa dance
+FBX/60_12.fbx	FBX/pair/pair_dance_salsa_12_a.fbx	salsa dance
+FBX/60_13.fbx	FBX/pair/pair_dance_salsa_13_a.fbx	salsa dance
+FBX/60_14.fbx	FBX/pair/pair_dance_salsa_14_a.fbx	salsa dance
+FBX/60_15.fbx	FBX/pair/pair_dance_salsa_15_a.fbx	salsa dance
+FBX/61_01.fbx	FBX/pair/pair_dance_salsa_01_b.fbx	salsa dance
+FBX/61_02.fbx	FBX/pair/pair_dance_salsa_02_b.fbx	salsa dance
+FBX/61_03.fbx	FBX/pair/pair_dance_salsa_03_b.fbx	salsa dance
+FBX/61_04.fbx	FBX/pair/pair_dance_salsa_04_b.fbx	salsa dance
+FBX/61_05.fbx	FBX/pair/pair_dance_salsa_05_b.fbx	salsa dance
+FBX/61_06.fbx	FBX/pair/pair_dance_salsa_06_b.fbx	salsa dance
+FBX/61_07.fbx	FBX/pair/pair_dance_salsa_07_b.fbx	salsa dance
+FBX/61_08.fbx	FBX/pair/pair_dance_salsa_08_b.fbx	salsa dance
+FBX/61_09.fbx	FBX/pair/pair_dance_salsa_09_b.fbx	salsa dance
+FBX/61_10.fbx	FBX/pair/pair_dance_salsa_10_b.fbx	salsa dance
+FBX/61_11.fbx	FBX/pair/pair_dance_salsa_11_b.fbx	salsa dance
+FBX/61_12.fbx	FBX/pair/pair_dance_salsa_12_b.fbx	salsa dance
+FBX/61_13.fbx	FBX/pair/pair_dance_salsa_13_b.fbx	salsa dance
+FBX/61_14.fbx	FBX/pair/pair_dance_salsa_14_b.fbx	salsa dance
+FBX/61_15.fbx	FBX/pair/pair_dance_salsa_15_b.fbx	salsa dance
+FBX/62_01.fbx	FBX/work/wrench_loosen_1.fbx	bolt loosening, wrench
+FBX/62_02.fbx	FBX/work/wrench_tighten.fbx	bolt tightening, wrench
+FBX/62_03.fbx	FBX/work/saw.fbx	sawing, hand saw
+FBX/62_04.fbx	FBX/work/screw_1.fbx	screwing
+FBX/62_05.fbx	FBX/work/screw_2.fbx	screwing
+FBX/62_06.fbx	FBX/work/unscrew.fbx	unscrewing
+FBX/62_07.fbx	FBX/work/hammer_nail_1.fbx	hammering a nail
+FBX/62_08.fbx	FBX/work/hammer_nail_2.fbx	hammering a nail
+FBX/62_09.fbx	FBX/work/pull_nail.fbx	pulling a nail
+FBX/62_10.fbx	FBX/work/hammer.fbx	hammering sequence
+FBX/62_11.fbx	FBX/work/clean_up.fbx	cleaning up
+FBX/62_12.fbx	FBX/daily/drink_tired.fbx	hard days drink
+FBX/62_13.fbx	FBX/objects/carry_stool.fbx	moving a stool
+FBX/62_14.fbx	FBX/objects/umbrella_open_1.fbx	opening umbrella
+FBX/62_15.fbx	FBX/objects/umbrella_open_2.fbx	opening umbrella
+FBX/62_16.fbx	FBX/objects/umbrella_close.fbx	closing umbrella
+FBX/62_17.fbx	FBX/objects/umbrella_open_close.fbx	opening and closing umbrella
+FBX/62_18.fbx	FBX/objects/box_close.fbx	closing a box
+FBX/62_19.fbx	FBX/objects/box_open.fbx	opening a box
+FBX/62_20.fbx	FBX/objects/box_close_move_open.fbx	closing, moving and opening a box
+FBX/62_21.fbx	FBX/work/rope_coil.fbx	coiling a rope
+FBX/62_22.fbx	FBX/_review/calib/calib_dynamic.fbx	dynamic calibration
+FBX/62_23.fbx	FBX/work/bolt_tighten.fbx	bolt tightening
+FBX/62_24.fbx	FBX/work/bolt_insert_tighten.fbx	bolt tightening, with putting bolt in
+FBX/62_25.fbx	FBX/work/wrench_loosen_2.fbx	bolt loosening, wrench
+FBX/63_01.fbx	FBX/sports/golf/golf_swing_01.fbx	Swing
+FBX/63_02.fbx	FBX/sports/golf/golf_01.fbx	
+FBX/63_03.fbx	FBX/sports/golf/golf_02.fbx	
+FBX/63_04.fbx	FBX/sports/golf/golf_03.fbx	
+FBX/63_05.fbx	FBX/sports/golf/golf_04.fbx	
+FBX/63_06.fbx	FBX/sports/golf/golf_05.fbx	
+FBX/63_07.fbx	FBX/sports/golf/golf_06.fbx	
+FBX/63_08.fbx	FBX/sports/golf/golf_07.fbx	
+FBX/63_09.fbx	FBX/sports/golf/golf_08.fbx	
+FBX/63_10.fbx	FBX/sports/golf/golf_09.fbx	
+FBX/63_11.fbx	FBX/sports/golf/golf_10.fbx	
+FBX/63_12.fbx	FBX/sports/golf/golf_11.fbx	
+FBX/63_13.fbx	FBX/sports/golf/golf_12.fbx	
+FBX/63_14.fbx	FBX/sports/golf/golf_13.fbx	
+FBX/63_15.fbx	FBX/sports/golf/golf_14.fbx	
+FBX/63_16.fbx	FBX/sports/golf/golf_15.fbx	
+FBX/63_17.fbx	FBX/sports/golf/golf_16.fbx	
+FBX/63_18.fbx	FBX/sports/golf/golf_17.fbx	
+FBX/63_19.fbx	FBX/sports/golf/golf_18.fbx	
+FBX/63_20.fbx	FBX/sports/golf/golf_19.fbx	
+FBX/63_21.fbx	FBX/sports/golf/golf_20.fbx	
+FBX/63_22.fbx	FBX/sports/golf/golf_21.fbx	
+FBX/63_23.fbx	FBX/sports/golf/golf_22.fbx	
+FBX/63_24.fbx	FBX/sports/golf/golf_23.fbx	
+FBX/63_25.fbx	FBX/sports/golf/golf_24.fbx	
+FBX/63_26.fbx	FBX/sports/golf/golf_25.fbx	
+FBX/63_27.fbx	FBX/sports/golf/golf_26.fbx	
+FBX/63_28.fbx	FBX/sports/golf/golf_27.fbx	
+FBX/63_29.fbx	FBX/sports/golf/golf_28.fbx	
+FBX/63_30.fbx	FBX/sports/golf/golf_29.fbx	
+FBX/64_01.fbx	FBX/sports/golf/golf_swing_02.fbx	Swing
+FBX/64_02.fbx	FBX/sports/golf/golf_swing_03.fbx	Swing
+FBX/64_03.fbx	FBX/sports/golf/golf_swing_04.fbx	Swing
+FBX/64_04.fbx	FBX/sports/golf/golf_swing_05.fbx	Swing
+FBX/64_05.fbx	FBX/sports/golf/golf_swing_06.fbx	Swing
+FBX/64_06.fbx	FBX/sports/golf/golf_swing_07.fbx	Swing
+FBX/64_07.fbx	FBX/sports/golf/golf_swing_08.fbx	Swing
+FBX/64_08.fbx	FBX/sports/golf/golf_swing_09.fbx	Swing
+FBX/64_09.fbx	FBX/sports/golf/golf_swing_10.fbx	Swing
+FBX/64_10.fbx	FBX/sports/golf/golf_swing_11.fbx	Swing
+FBX/64_11.fbx	FBX/sports/golf/golf_putt_1.fbx	Putt
+FBX/64_12.fbx	FBX/sports/golf/golf_putt_2.fbx	Putt
+FBX/64_13.fbx	FBX/sports/golf/golf_putt_3.fbx	Putt
+FBX/64_14.fbx	FBX/sports/golf/golf_putt_4.fbx	Putt
+FBX/64_15.fbx	FBX/sports/golf/golf_putt_5.fbx	Putt
+FBX/64_16.fbx	FBX/sports/golf/golf_place_tee_1.fbx	Placing Tee
+FBX/64_17.fbx	FBX/sports/golf/golf_place_tee_2.fbx	Placing Tee
+FBX/64_18.fbx	FBX/sports/golf/golf_place_tee_3.fbx	Placing Tee
+FBX/64_19.fbx	FBX/sports/golf/golf_place_tee_4.fbx	Placing Tee
+FBX/64_20.fbx	FBX/sports/golf/golf_place_tee_5.fbx	Placing Tee
+FBX/64_21.fbx	FBX/sports/golf/golf_place_ball_1.fbx	Placing Ball
+FBX/64_22.fbx	FBX/sports/golf/golf_place_ball_2.fbx	Placing Ball
+FBX/64_23.fbx	FBX/sports/golf/golf_place_ball_3.fbx	Placing Ball
+FBX/64_24.fbx	FBX/sports/golf/golf_place_ball_4.fbx	Placing Ball
+FBX/64_25.fbx	FBX/sports/golf/golf_place_ball_5.fbx	Placing Ball
+FBX/64_26.fbx	FBX/sports/golf/golf_pick_up_ball_1.fbx	Picking up Ball
+FBX/64_27.fbx	FBX/sports/golf/golf_pick_up_ball_2.fbx	Picking up Ball
+FBX/64_28.fbx	FBX/sports/golf/golf_pick_up_ball_3.fbx	Picking up Ball
+FBX/64_29.fbx	FBX/sports/golf/golf_pick_up_ball_4.fbx	Picking up Ball
+FBX/64_30.fbx	FBX/sports/golf/golf_pick_up_ball_5.fbx	Picking up Ball
+FBX/69_01.fbx	FBX/locomotion/walk/walk_forward_01.fbx	walk forward
+FBX/69_02.fbx	FBX/locomotion/walk/walk_forward_02.fbx	walk forward
+FBX/69_03.fbx	FBX/locomotion/walk/walk_forward_03.fbx	walk forward
+FBX/69_04.fbx	FBX/locomotion/walk/walk_forward_04.fbx	walk forward
+FBX/69_05.fbx	FBX/locomotion/walk/walk_forward_05.fbx	walk forward
+FBX/69_06.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_1.fbx	walk and turn (repeated)
+FBX/69_07.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_2.fbx	walk and turn (repeated)
+FBX/69_08.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_3.fbx	walk and turn (repeated)
+FBX/69_09.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_4.fbx	walk and turn (repeated)
+FBX/69_10.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_5.fbx	walk and turn (repeated)
+FBX/69_11.fbx	FBX/locomotion/walk_turn/walk_turn_repeat_6.fbx	walk and turn (repeated)
+FBX/69_12.fbx	FBX/locomotion/walk_turn/walk_turn_both_repeat.fbx	walk and turn both directions (repeated)
+FBX/69_13.fbx	FBX/locomotion/walk_turn/walk_turn_in_place_repeat_1.fbx	walk, turn in place (repeated)
+FBX/69_14.fbx	FBX/locomotion/walk_turn/walk_turn_in_place_repeat_2.fbx	walk, turn in place (repeated)
+FBX/69_15.fbx	FBX/locomotion/walk_turn/walk_turn_in_place_repeat_3.fbx	walk, turn in place (repeated)
+FBX/69_16.fbx	FBX/locomotion/turn/turn_in_place_1.fbx	turn in place
+FBX/69_17.fbx	FBX/locomotion/turn/turn_in_place_2.fbx	turn in place
+FBX/69_18.fbx	FBX/locomotion/turn/turn_in_place_opposite_1.fbx	turn in place (opposite direction)
+FBX/69_19.fbx	FBX/locomotion/turn/turn_in_place_opposite_2.fbx	turn in place (opposite direction)
+FBX/69_20.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_05.fbx	walk forward 90 degree right turn
+FBX/69_21.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_06.fbx	walk forward 90 degree right turn
+FBX/69_22.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_07.fbx	walk forward 90 degree right turn
+FBX/69_23.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_08.fbx	walk forward 90 degree right turn
+FBX/69_24.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_05.fbx	walk forward 90 degree left turn
+FBX/69_25.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_06.fbx	walk forward 90 degree left turn
+FBX/69_26.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_07.fbx	walk forward 90 degree left turn
+FBX/69_27.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_08.fbx	walk forward 90 degree left turn
+FBX/69_28.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_smooth_1.fbx	walk forward 90 degree smooth right turn
+FBX/69_29.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_smooth_2.fbx	walk forward 90 degree smooth right turn
+FBX/69_30.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_smooth_3.fbx	walk forward 90 degree smooth right turn
+FBX/69_31.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_smooth_1.fbx	walk forward 90 degree smooth left turn
+FBX/69_32.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_smooth_2.fbx	walk forward 90 degree smooth left turn
+FBX/69_33.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_smooth_3.fbx	walk forward 90 degree smooth left turn
+FBX/69_34.fbx	FBX/locomotion/walk_back_side/walk_back_turn_1.fbx	walk backwards and turn
+FBX/69_35.fbx	FBX/locomotion/walk_back_side/walk_back_turn_2.fbx	walk backwards and turn
+FBX/69_36.fbx	FBX/locomotion/walk_back_side/walk_back_turn_3.fbx	walk backwards and turn
+FBX/69_37.fbx	FBX/locomotion/walk_back_side/walk_back_turn_4.fbx	walk backwards and turn
+FBX/69_38.fbx	FBX/locomotion/walk_back_side/walk_back_turn_repeat.fbx	walk backwards and turn (repeated)
+FBX/69_39.fbx	FBX/locomotion/walk_back_side/walk_back_turn_in_place_1.fbx	walk backward, turn in place
+FBX/69_40.fbx	FBX/locomotion/walk_back_side/walk_back_turn_in_place_2.fbx	walk backward, turn in place
+FBX/69_41.fbx	FBX/locomotion/walk_back_side/walk_back_turn_in_place_3.fbx	walk backward, turn in place
+FBX/69_42.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_1.fbx	walk sideways and turn (repeated)
+FBX/69_43.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_2.fbx	walk sideways and turn (repeated)
+FBX/69_44.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_3.fbx	walk sideways and turn (repeated)
+FBX/69_45.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_4.fbx	walk sideways and turn (repeated)
+FBX/69_46.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_5.fbx	walk sideways and turn (repeated)
+FBX/69_47.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_repeat_6.fbx	walk sideways and turn (repeated)
+FBX/69_48.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_1.fbx	walk sideways and turn (opposite direction)
+FBX/69_49.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_2.fbx	walk sideways and turn (opposite direction)
+FBX/69_50.fbx	FBX/locomotion/walk_back_side/walk_sideways_back.fbx	walk sideways and backwards
+FBX/69_51.fbx	FBX/locomotion/walk_back_side/walk_back_turn_5.fbx	walk backwards and turn
+FBX/69_52.fbx	FBX/locomotion/walk_back_side/walk_back_turn_6.fbx	walk backwards and turn
+FBX/69_53.fbx	FBX/locomotion/walk_back_side/walk_back_turn_7.fbx	walk backwards and turn
+FBX/69_54.fbx	FBX/locomotion/walk_back_side/walk_back_turn_8.fbx	walk backwards and turn
+FBX/69_55.fbx	FBX/locomotion/walk_back_side/walk_back_turn_9.fbx	walk backwards and turn
+FBX/69_56.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_3.fbx	walk sideways and turn (opposite direction)
+FBX/69_57.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_4.fbx	walk sideways and turn (opposite direction)
+FBX/69_58.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_5.fbx	walk sideways and turn (opposite direction)
+FBX/69_59.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_1.fbx	walk sideways and turn
+FBX/69_60.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_2.fbx	walk sideways and turn
+FBX/69_61.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_3.fbx	walk sideways and turn
+FBX/69_62.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_6.fbx	walk sideways and turn (opposite direction)
+FBX/69_63.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_7.fbx	walk sideways and turn (opposite direction)
+FBX/69_64.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_opposite_8.fbx	walk sideways and turn (opposite direction)
+FBX/69_65.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_4.fbx	walk sideways and turn
+FBX/69_66.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_5.fbx	walk sideways and turn
+FBX/69_67.fbx	FBX/locomotion/walk_back_side/walk_sideways_turn_6.fbx	walk sideways and turn
+FBX/69_68.fbx	FBX/objects/pick_up_set_down_walk.fbx	walk forward and pick up object, set down object
+FBX/69_69.fbx	FBX/objects/pick_up_carry_back.fbx	walk forward and pick up object, carry back object
+FBX/69_70.fbx	FBX/objects/pick_up_move_squat_1.fbx	walk up to object, squat, pick up object, set down in another place.
+FBX/69_71.fbx	FBX/objects/pick_up_move_squat_2.fbx	walk up to object, squat, pick up object, set down in another place
+FBX/69_72.fbx	FBX/objects/pick_up_move.fbx	walk up to object, pick up object, set down in another place
+FBX/69_73.fbx	FBX/objects/pick_up_move_lean_1.fbx	walk up to object, lean over, pick up object, set down in another place
+FBX/69_74.fbx	FBX/objects/pick_up_move_lean_2.fbx	walk up to object, lean over, pick up object, set down in another place
+FBX/69_75.fbx	FBX/objects/pick_up_move_squat_3.fbx	walk up to object, squat, pick up object, set down in another place
+FBX/70_01.fbx	FBX/objects/carry_suitcase_5lb_1.fbx	carry 5.5lb suitcase
+FBX/70_02.fbx	FBX/objects/carry_suitcase_5lb_2.fbx	carry 5.5lb suitcase
+FBX/70_03.fbx	FBX/objects/carry_suitcase_19lb_01.fbx	carry 19.5lb suitcase
+FBX/70_04.fbx	FBX/objects/carry_suitcase_19lb_02.fbx	carry 19.5lb suitcase
+FBX/70_05.fbx	FBX/objects/carry_suitcase_19lb_03.fbx	carry 19.5lb suitcase
+FBX/70_06.fbx	FBX/objects/carry_suitcase_19lb_04.fbx	carry 19.5lb suitcase
+FBX/70_07.fbx	FBX/objects/carry_suitcase_19lb_05.fbx	carry 19.5lb suitcase
+FBX/70_08.fbx	FBX/objects/carry_suitcase_19lb_06.fbx	carry 19.5lb suitcase
+FBX/70_09.fbx	FBX/objects/carry_suitcase_19lb_07.fbx	carry 19.5lb suitcase
+FBX/70_10.fbx	FBX/objects/carry_suitcase_12lb_1.fbx	carry 12.5lb suitcase
+FBX/70_11.fbx	FBX/objects/carry_suitcase_12lb_2.fbx	carry 12.5lb suitcase
+FBX/70_12.fbx	FBX/objects/carry_suitcase_12lb_3.fbx	carry 12.5lb suitcase
+FBX/70_13.fbx	FBX/objects/carry_suitcase_12lb_4.fbx	carry 12.5lb suitcase
+FBX/73_01.fbx	FBX/_review/unknown/unknown_73_01.fbx	
+FBX/73_02.fbx	FBX/_review/unknown/unknown_73_02.fbx	
+FBX/73_03.fbx	FBX/_review/unknown/unknown_73_03.fbx	
+FBX/73_04.fbx	FBX/_review/unknown/unknown_73_04.fbx	
+FBX/73_05.fbx	FBX/_review/unknown/unknown_73_05.fbx	
+FBX/73_06.fbx	FBX/_review/unknown/unknown_73_06.fbx	
+FBX/73_07.fbx	FBX/_review/unknown/unknown_73_07.fbx	
+FBX/73_08.fbx	FBX/_review/unknown/unknown_73_08.fbx	
+FBX/73_09.fbx	FBX/_review/unknown/unknown_73_09.fbx	
+FBX/73_10.fbx	FBX/_review/unknown/unknown_73_10.fbx	
+FBX/73_11.fbx	FBX/_review/unknown/unknown_73_11.fbx	
+FBX/73_12.fbx	FBX/_review/unknown/unknown_73_12.fbx	
+FBX/73_13.fbx	FBX/_review/unknown/unknown_73_13.fbx	
+FBX/74_01.fbx	FBX/locomotion/walk_style/walk_stiff_1.fbx	stiff walk
+FBX/74_02.fbx	FBX/locomotion/walk_style/walk_stiff_2.fbx	stiff walk
+FBX/74_03.fbx	FBX/combat/fight_kick_1.fbx	kick
+FBX/74_04.fbx	FBX/combat/fight_kick_2.fbx	kick
+FBX/74_05.fbx	FBX/combat/fight_kick_3.fbx	kick
+FBX/74_06.fbx	FBX/combat/fight_kick_4.fbx	kick
+FBX/74_07.fbx	FBX/objects/pick_up_lift_3.fbx	lifting up
+FBX/74_08.fbx	FBX/objects/pick_up_lift_4.fbx	lifting up
+FBX/74_09.fbx	FBX/_review/unknown/unknown_74_09.fbx	Unknown
+FBX/74_10.fbx	FBX/idle/peek_1.fbx	peeping
+FBX/74_11.fbx	FBX/idle/peek_2.fbx	peeping
+FBX/74_12.fbx	FBX/idle/pose_thinker.fbx	thinker
+FBX/74_13.fbx	FBX/_review/calib/calib_range_of_motion_01.fbx	Range of motion
+FBX/74_14.fbx	FBX/locomotion/walk_terrain/walk_slope_1.fbx	slope 1
+FBX/74_15.fbx	FBX/locomotion/walk_terrain/walk_slope_2.fbx	slope1
+FBX/74_16.fbx	FBX/locomotion/walk_terrain/walk_slope_3.fbx	slope 2
+FBX/74_17.fbx	FBX/locomotion/walk_terrain/walk_slope_4.fbx	slope 2
+FBX/74_18.fbx	FBX/locomotion/walk_terrain/walk_slope_5.fbx	slope 3
+FBX/74_19.fbx	FBX/locomotion/walk_terrain/walk_slope_6.fbx	slope 3
+FBX/74_20.fbx	FBX/locomotion/walk_style/walk_stiff_3.fbx	stiff walk
+FBX/75_01.fbx	FBX/locomotion/run/run_jump_1.fbx	run jump
+FBX/75_02.fbx	FBX/locomotion/run/run_jump_2.fbx	run jump
+FBX/75_03.fbx	FBX/locomotion/run/run_jump_3.fbx	run jump
+FBX/75_04.fbx	FBX/locomotion/run/run_wide_legs.fbx	wide leg run
+FBX/75_05.fbx	FBX/locomotion/run/run_cross_legs.fbx	cross leg run
+FBX/75_06.fbx	FBX/jump/jump_turn_180_1.fbx	180 jump
+FBX/75_07.fbx	FBX/jump/jump_angle.fbx	angle jumps
+FBX/75_08.fbx	FBX/jump/jump_turn_360_1.fbx	360 jumps
+FBX/75_09.fbx	FBX/jump/jump_turn_360_2.fbx	360 jump
+FBX/75_10.fbx	FBX/jump/jump_double_1.fbx	2 jump
+FBX/75_11.fbx	FBX/jump/jump_double_2.fbx	2 jump
+FBX/75_12.fbx	FBX/jump/jump_box.fbx	box jump
+FBX/75_13.fbx	FBX/jump/hopscotch_1.fbx	hopscotch
+FBX/75_14.fbx	FBX/jump/hopscotch_2.fbx	hopscotch
+FBX/75_15.fbx	FBX/jump/jump_long_1.fbx	long jumps
+FBX/75_16.fbx	FBX/combat/fight_kick_jump.fbx	jump kick
+FBX/75_17.fbx	FBX/sit_lie/sit_medium_1.fbx	medium sit
+FBX/75_18.fbx	FBX/sit_lie/sit_high.fbx	high sit
+FBX/75_19.fbx	FBX/sit_lie/sit_medium_2.fbx	medium sit
+FBX/75_20.fbx	FBX/sit_lie/sit_low.fbx	low sit
+FBX/76_01.fbx	FBX/combat/fight_back_off_punch.fbx	walk backwards then attack with a punch
+FBX/76_02.fbx	FBX/combat/fight_back_off_feint_attack.fbx	walk backwards, feign a few attacks, then attack
+FBX/76_03.fbx	FBX/combat/dodge_attacker.fbx	avoid attacker
+FBX/76_04.fbx	FBX/idle/idle_guard.fbx	defensive guard pose
+FBX/76_05.fbx	FBX/combat/swat_bug_1.fbx	swatting at pesky bug
+FBX/76_06.fbx	FBX/locomotion/step/step_avoid.fbx	avoid stepping on something
+FBX/76_07.fbx	FBX/_review/unknown/unknown_76_07.fbx	Unknown
+FBX/76_08.fbx	FBX/locomotion/step/step_over_careful.fbx	careful stepping over things
+FBX/76_09.fbx	FBX/locomotion/walk_back_side/walk_back_1.fbx	walking backwards
+FBX/76_10.fbx	FBX/locomotion/turn/turn.fbx	turning
+FBX/76_11.fbx	FBX/locomotion/step/step_back_quick.fbx	quick large steps backwards
+FBX/77_01.fbx	FBX/idle/look_around_1.fbx	looking around
+FBX/77_02.fbx	FBX/idle/idle_1.fbx	standing
+FBX/77_03.fbx	FBX/idle/idle_ready.fbx	ready stance
+FBX/77_04.fbx	FBX/idle/look_around_2.fbx	Looking around
+FBX/77_05.fbx	FBX/idle/look_around_flashlight.fbx	look around with flashlight
+FBX/77_06.fbx	FBX/idle/search_ground.fbx	searching ground
+FBX/77_07.fbx	FBX/idle/search_ground_poke_1.fbx	poking ground
+FBX/77_08.fbx	FBX/idle/search_ground_hands.fbx	investigating thing on ground with two hands
+FBX/77_09.fbx	FBX/combat/duck_dodge.fbx	duck to avoid flying object
+FBX/77_10.fbx	FBX/locomotion/run/run_careful_1.fbx	careful run
+FBX/77_11.fbx	FBX/locomotion/run/run_careful_2.fbx	careful run
+FBX/77_12.fbx	FBX/locomotion/run/run_careful_circle.fbx	careful run in circle
+FBX/77_13.fbx	FBX/locomotion/run/run_careful_figure8.fbx	careful run in figure eight
+FBX/77_14.fbx	FBX/locomotion/sneak/sneak_creep_1.fbx	careful creeping
+FBX/77_15.fbx	FBX/locomotion/sneak/sneak_creep_2.fbx	careful creeping
+FBX/77_16.fbx	FBX/sit_lie/lie_down_stand_up_ready_1.fbx	laying down, getting up, careful ready pose
+FBX/77_17.fbx	FBX/sit_lie/lie_down_stand_up_ready_2.fbx	laying down, getting up, careful ready pose
+FBX/77_18.fbx	FBX/sit_lie/lie_back_stand_up_ready.fbx	laying down on back, getting up, careful ready pose
+FBX/77_19.fbx	FBX/locomotion/walk_style/walk_limp_right_1.fbx	limping, hurt right leg
+FBX/77_20.fbx	FBX/locomotion/walk_style/walk_limp_right_2.fbx	limping, hurt right leg
+FBX/77_21.fbx	FBX/fitness/stretch_1.fbx	stretching
+FBX/77_22.fbx	FBX/locomotion/walk_style/walk_limp_right_3.fbx	limping, hurt right leg
+FBX/77_23.fbx	FBX/locomotion/walk_style/walk_limp_right_4.fbx	limping, hurt right leg
+FBX/77_24.fbx	FBX/locomotion/walk_style/walk_limp_right_5.fbx	limping, hurt right leg
+FBX/77_25.fbx	FBX/locomotion/walk_style/walk_careful_search_1.fbx	careful walk and search
+FBX/77_26.fbx	FBX/locomotion/walk_style/walk_careful_search_2.fbx	careful walk and search
+FBX/77_27.fbx	FBX/locomotion/walk_style/walk_careful_search_3.fbx	careful walk and search
+FBX/77_28.fbx	FBX/locomotion/walk_style/walk_careful.fbx	careful walk
+FBX/77_29.fbx	FBX/locomotion/sneak/sneak_creep_3.fbx	creeping walk
+FBX/77_30.fbx	FBX/locomotion/sneak/sneak_creep_4.fbx	creeping walk
+FBX/77_31.fbx	FBX/locomotion/sneak/sneak_silent.fbx	silent walk
+FBX/77_32.fbx	FBX/locomotion/sneak/sneak_creep_5.fbx	creeping walk
+FBX/77_33.fbx	FBX/locomotion/sneak/sneak_creep_limp.fbx	creeping with limp
+FBX/77_34.fbx	FBX/locomotion/sneak/sneak_creep_pause.fbx	creep and pause, repeat
+FBX/78_01.fbx	FBX/sports/basketball/bball_run_turn_left_tight.fbx	LeftTightTurn         CleanedGRS
+FBX/78_02.fbx	FBX/sports/basketball/bball_run_turn_right_wide_1.fbx	RightWideTurn            CleanedGRS
+FBX/78_03.fbx	FBX/sports/basketball/bball_run_turn_left_wide_1.fbx	LeftWideTurn     CleanedGRS
+FBX/78_04.fbx	FBX/sports/basketball/bball_run_turn_left_supertight_1.fbx	SuperTightLeft        CleanedGRS
+FBX/78_05.fbx	FBX/sports/basketball/bball_run_turn_right_supertight_1.fbx	SuperTightRight         CleanedGRS
+FBX/78_06.fbx	FBX/sports/basketball/bball_run_straight_1.fbx	RunningStraight       CleanedGRS
+FBX/78_07.fbx	FBX/sports/basketball/bball_run_curve_right_wide_1.fbx	RunningWideRight       CleanedGRS
+FBX/78_08.fbx	FBX/sports/basketball/bball_run_curve_left_wide_1.fbx	RunningWideLeft      CleanedGRS
+FBX/78_09.fbx	FBX/sports/basketball/bball_run_curve_left_tight.fbx	RunningTigherLeft      CleanedGRS
+FBX/78_10.fbx	FBX/sports/basketball/bball_run_curve_right_tight_1.fbx	RunningTighterRight      CleanedGRS
+FBX/78_11.fbx	FBX/_review/calib/calib_1.fbx	calibration
+FBX/78_12.fbx	FBX/sports/basketball/bball_run_no_ball_1.fbx	RunningNoBall     CleanedGRS
+FBX/78_13.fbx	FBX/sports/basketball/bball_offense_spin_left_1.fbx	OffensiveMoveSpinLeft            CleanedGRS
+FBX/78_14.fbx	FBX/sports/basketball/bball_offense_spin_left_2.fbx	OffensiveMoveSpinLeft      CleanedGRS
+FBX/78_15.fbx	FBX/sports/basketball/bball_offense_go_right_1.fbx	OffensiveMoveGoRight     CleanedGRS
+FBX/78_16.fbx	FBX/sports/basketball/bball_offense_go_left_1.fbx	OffensiveMoveGoLeft         CleanedGRs
+FBX/78_17.fbx	FBX/sports/basketball/bball_offense_spin_right_1.fbx	OffensiveMoveSpinRight             CleanedGRS
+FBX/78_18.fbx	FBX/sports/basketball/bball_walk_evasive_left_1.fbx	WalkEvasiveLeft      CleanedGRS
+FBX/78_19.fbx	FBX/sports/basketball/bball_walk_evasive_right_1.fbx	WalkEvasiveRight              CleanedGRS
+FBX/78_20.fbx	FBX/sports/basketball/bball_feint_left_go_right_1.fbx	FeintLeftMoveRight            CleanedGRS
+FBX/78_21.fbx	FBX/sports/basketball/bball_feint_right_go_left_1.fbx	FeintRightMoveLeft      CleanedGRS
+FBX/78_22.fbx	FBX/sports/basketball/bball_fake_shot_break_right_1.fbx	FakeShotBreakRight     CleanedGRs
+FBX/78_23.fbx	FBX/sports/basketball/bball_fake_shot_break_left_1.fbx	FakeShotBreakLeft            CleanedGRS
+FBX/78_24.fbx	FBX/sports/basketball/bball_defense_straight_1.fbx	DefensiveStraightNoStop          CleanedGRS
+FBX/78_25.fbx	FBX/sports/basketball/bball_defense_straight_stop_1.fbx	DefensiveStraightWithStop          CleanedGRS
+FBX/78_26.fbx	FBX/sports/basketball/bball_defense_right_stop_1.fbx	DefensiveRightStopToStop           CleanedGRS
+FBX/78_27.fbx	FBX/sports/basketball/bball_defense_left_stop_1.fbx	DefensiveLeftStopToStop              CleanedGRS
+FBX/78_28.fbx	FBX/sports/basketball/bball_defense_zigzag_1.fbx	DefensiveMoveZigZag           CleanedGRS
+FBX/78_29.fbx	FBX/sports/basketball/bball_defense_side_to_side_1.fbx	DefensiveMoveSideToSide           CleanedGRS
+FBX/78_30.fbx	FBX/sports/basketball/bball_defense_side_to_side_2.fbx	DefensiveMoveSideToSide           CleanedGRS
+FBX/78_31.fbx	FBX/sports/basketball/bball_pivot_1.fbx	Pivoting     CleanedGRS
+FBX/78_32.fbx	FBX/sports/basketball/bball_drive_straight_1.fbx	SraightDriveFromStop          Cleaned GRS
+FBX/78_33.fbx	FBX/sports/basketball/bball_drive_right_1.fbx	RightDrive (left then right)    Cleaned GRS
+FBX/78_34.fbx	FBX/sports/basketball/bball_drive_left_1.fbx	LeftDrive (right then left)    Cleaned GRS
+FBX/78_35.fbx	FBX/sports/basketball/bball_run_turn_right_tight_1.fbx	RightTightTurn    CleanedGRS
+FBX/79_01.fbx	FBX/work/chop_wood_1.fbx	chopping wood
+FBX/79_02.fbx	FBX/sports/swim/swim_1.fbx	swimming
+FBX/79_03.fbx	FBX/sports/swim/swim_2.fbx	swimming
+FBX/79_04.fbx	FBX/work/dig_1.fbx	digging
+FBX/79_05.fbx	FBX/work/sew_1.fbx	sewing
+FBX/79_06.fbx	FBX/gesture/gesture_shake_hands_1.fbx	hand shake
+FBX/79_07.fbx	FBX/_review/bad/bad_lost_marker.fbx	lost marker
+FBX/79_08.fbx	FBX/combat/fight_box_8.fbx	boxing
+FBX/79_09.fbx	FBX/daily/cook_slice_bread.fbx	slicing bread
+FBX/79_10.fbx	FBX/daily/cook_chop_onions_1.fbx	chopping onions
+FBX/79_11.fbx	FBX/_review/calib/calib_2.fbx	Subject calibration
+FBX/79_12.fbx	FBX/daily/eat_dinner.fbx	eating dinner
+FBX/79_13.fbx	FBX/daily/cook_mix_batter_1.fbx	mixing batter
+FBX/79_14.fbx	FBX/daily/cook_knead_dough_1.fbx	making dough
+FBX/79_15.fbx	FBX/daily/eat_sandwich.fbx	eating a sandwich
+FBX/79_16.fbx	FBX/daily/pay_1.fbx	buying something
+FBX/79_17.fbx	FBX/daily/play_violin_1.fbx	playing violin
+FBX/79_18.fbx	FBX/daily/play_drums_1.fbx	playing drums
+FBX/79_19.fbx	FBX/daily/play_piano_1.fbx	playing piano
+FBX/79_20.fbx	FBX/work/hang_picture_1.fbx	hanging a picture
+FBX/79_21.fbx	FBX/daily/dress_pullover.fbx	putting on a pull over
+FBX/79_22.fbx	FBX/_review/calib/calib_range_of_motion_02.fbx	range of motion
+FBX/79_23.fbx	FBX/daily/dress_jacket.fbx	putting on a jacket
+FBX/79_24.fbx	FBX/daily/dress_sweater_buttons.fbx	putting on button up sweater
+FBX/79_25.fbx	FBX/objects/carry_heavy_box.fbx	moving heavy box
+FBX/79_26.fbx	FBX/work/plant_tree.fbx	planting a tree
+FBX/79_27.fbx	FBX/work/plant_1.fbx	planting a plant
+FBX/79_28.fbx	FBX/daily/dress_cap.fbx	putting on a ball cap
+FBX/79_29.fbx	FBX/daily/dress_dress.fbx	putting on a dress
+FBX/79_30.fbx	FBX/objects/push_swing_1.fbx	pushing a swing
+FBX/79_31.fbx	FBX/work/write_chalkboard_1.fbx	writing on a chalkboard
+FBX/79_32.fbx	FBX/work/write_chalkboard_2.fbx	writing on a chalkboard
+FBX/79_33.fbx	FBX/daily/drink_beer_chug.fbx	chug a beer
+FBX/79_34.fbx	FBX/work/fish_rod_1.fbx	fishing
+FBX/79_35.fbx	FBX/work/fish_rod_2.fbx	fishing
+FBX/79_36.fbx	FBX/daily/phone_answer_1.fbx	answering the phone
+FBX/79_37.fbx	FBX/daily/phone_dial_1.fbx	dialing phone
+FBX/79_38.fbx	FBX/daily/drink_water.fbx	drinking water
+FBX/79_39.fbx	FBX/daily/drink_martini.fbx	sipping martinee
+FBX/79_40.fbx	FBX/daily/drink_soda_3.fbx	drinking a soda
+FBX/79_41.fbx	FBX/daily/drink_coffee.fbx	sipping coffee
+FBX/79_42.fbx	FBX/daily/eat_soup_1.fbx	eating soup
+FBX/79_43.fbx	FBX/work/paint_1.fbx	painting
+FBX/79_44.fbx	FBX/work/wash_window_07.fbx	washing a window
+FBX/79_45.fbx	FBX/animal/animal_bear_7.fbx	bear
+FBX/79_46.fbx	FBX/animal/animal_bear_8.fbx	bear
+FBX/79_47.fbx	FBX/animal/animal_chicken_11.fbx	chicken
+FBX/79_48.fbx	FBX/animal/animal_elephant_6.fbx	elephant
+FBX/79_49.fbx	FBX/animal/animal_monkey_12.fbx	monkey
+FBX/79_50.fbx	FBX/animal/animal_mouse_6.fbx	mouse
+FBX/79_51.fbx	FBX/animal/animal_chipmunk_1.fbx	chipmunk
+FBX/79_52.fbx	FBX/animal/animal_prairie_dog_10.fbx	prairie dog
+FBX/79_53.fbx	FBX/animal/animal_dog_6.fbx	dog
+FBX/79_54.fbx	FBX/animal/animal_snake_6.fbx	snake
+FBX/79_55.fbx	FBX/work/sweep_5.fbx	sweeping
+FBX/79_56.fbx	FBX/animal/animal_trex_4.fbx	T-rex
+FBX/79_57.fbx	FBX/animal/animal_fish_2.fbx	fish
+FBX/79_58.fbx	FBX/animal/animal_bird_1.fbx	bird
+FBX/79_59.fbx	FBX/animal/animal_cat_6.fbx	cat
+FBX/79_60.fbx	FBX/animal/animal_chicken_12.fbx	chicken
+FBX/79_61.fbx	FBX/animal/animal_cow.fbx	cow
+FBX/79_62.fbx	FBX/animal/animal_chicken_13.fbx	chicken
+FBX/79_63.fbx	FBX/animal/animal_tiger.fbx	tiger
+FBX/79_64.fbx	FBX/animal/animal_penguin_4.fbx	penguin
+FBX/79_65.fbx	FBX/animal/animal_horse.fbx	horse
+FBX/79_66.fbx	FBX/_review/bad/bad_video_mismatch.fbx	movie and trial dont match
+FBX/79_67.fbx	FBX/_review/bad/bad_no_video.fbx	no movie
+FBX/79_68.fbx	FBX/gesture/emote_cold_1.fbx	cold
+FBX/79_69.fbx	FBX/gesture/emote_very_happy.fbx	very happy
+FBX/79_70.fbx	FBX/gesture/emote_laugh_7.fbx	laughing
+FBX/79_71.fbx	FBX/gesture/emote_sad.fbx	sad
+FBX/79_72.fbx	FBX/gesture/emote_cry_1.fbx	crying
+FBX/79_73.fbx	FBX/gesture/emote_scared.fbx	scared
+FBX/79_74.fbx	FBX/gesture/emote_upset.fbx	upset
+FBX/79_75.fbx	FBX/daily/tv_remote.fbx	channel surfing
+FBX/79_76.fbx	FBX/daily/drive_1.fbx	driving
+FBX/79_77.fbx	FBX/work/vacuum_1.fbx	vacuuming
+FBX/79_78.fbx	FBX/daily/film_camera.fbx	taking a movie
+FBX/79_79.fbx	FBX/daily/dress_headphones_1.fbx	putting on headphones
+FBX/79_80.fbx	FBX/daily/use_pda.fbx	using a palm pilot
+FBX/79_81.fbx	FBX/daily/groom_brush_teeth.fbx	brushing teeth
+FBX/79_82.fbx	FBX/daily/groom_deodorant.fbx	putting on deoderant
+FBX/79_83.fbx	FBX/daily/groom_shave.fbx	shaving
+FBX/79_84.fbx	FBX/daily/groom_comb_hair.fbx	combing hair
+FBX/79_85.fbx	FBX/daily/type_laptop.fbx	typing on a laptop
+FBX/79_86.fbx	FBX/combat/bow_shoot.fbx	shooting bow and arrow
+FBX/79_87.fbx	FBX/work/rake_1.fbx	raking
+FBX/79_88.fbx	FBX/combat/swat_bug_2.fbx	swatting at a fly
+FBX/79_89.fbx	FBX/objects/carry_baby.fbx	holding a baby
+FBX/79_90.fbx	FBX/daily/wash_self_2.fbx	washing
+FBX/79_91.fbx	FBX/sports/ball/football_throw.fbx	football
+FBX/79_92.fbx	FBX/sports/ball/throw_frisbee_1.fbx	frisbee
+FBX/79_93.fbx	FBX/fitness/exercise_weight_lift.fbx	weight lifting
+FBX/79_94.fbx	FBX/gesture/gesture_flex.fbx	flexing
+FBX/79_95.fbx	FBX/fitness/exercise_row.fbx	rowing
+FBX/79_96.fbx	FBX/combat/gun_shoot_1.fbx	shooting a gun
+FBX/80_01.fbx	FBX/gesture/gesture_shake_hands_2.fbx	shaking hands
+FBX/80_02.fbx	FBX/daily/cook_chop_onions_2.fbx	chopping onions
+FBX/80_03.fbx	FBX/combat/gun_shoot_2.fbx	shooting a gun
+FBX/80_04.fbx	FBX/work/sew_2.fbx	sewing
+FBX/80_05.fbx	FBX/work/dig_2.fbx	digging a hole
+FBX/80_06.fbx	FBX/daily/pay_2.fbx	paying for something
+FBX/80_07.fbx	FBX/work/hang_picture_2.fbx	hanging picture
+FBX/80_08.fbx	FBX/objects/pick_up_1.fbx	picking up something
+FBX/80_09.fbx	FBX/work/plant_flower.fbx	planting a flower
+FBX/80_10.fbx	FBX/combat/fight_box_9.fbx	boxing
+FBX/80_11.fbx	FBX/daily/dress_sweater.fbx	putting on a sweater
+FBX/80_12.fbx	FBX/work/fish_rod_3.fbx	fishing
+FBX/80_13.fbx	FBX/daily/play_drums_2.fbx	drumming
+FBX/80_14.fbx	FBX/gesture/gesture_teach.fbx	teaching
+FBX/80_15.fbx	FBX/daily/dress_coat.fbx	putting on a coat
+FBX/80_16.fbx	FBX/daily/cook_mix_batter_2.fbx	mixing batter
+FBX/80_17.fbx	FBX/daily/cook_knead_dough_2.fbx	hand mixing dough
+FBX/80_18.fbx	FBX/work/vacuum_2.fbx	vacuuming
+FBX/80_19.fbx	FBX/work/sweep_push_broom_1.fbx	pushing broom
+FBX/80_20.fbx	FBX/work/plant_2.fbx	planting
+FBX/80_21.fbx	FBX/objects/push_swing_2.fbx	pushing swing
+FBX/80_22.fbx	FBX/daily/dress_hat.fbx	putting on a hat
+FBX/80_23.fbx	FBX/daily/dress_skirt.fbx	putting on a skirt
+FBX/80_24.fbx	FBX/daily/eat.fbx	eating
+FBX/80_25.fbx	FBX/daily/phone_answer_2.fbx	answering a phone
+FBX/80_26.fbx	FBX/daily/phone_dial_2.fbx	dialing phone
+FBX/80_27.fbx	FBX/objects/glass_set_down.fbx	setting glass of water
+FBX/80_28.fbx	FBX/daily/drink_smoke.fbx	drinking and smoking
+FBX/80_29.fbx	FBX/daily/drink_chug.fbx	chugging
+FBX/80_30.fbx	FBX/_review/calib/calib_range_of_motion_03.fbx	range of motion
+FBX/80_31.fbx	FBX/daily/cook_coffee.fbx	making coffee
+FBX/80_32.fbx	FBX/daily/cook_slice.fbx	slicing
+FBX/80_33.fbx	FBX/daily/eat_soup_2.fbx	eating soup
+FBX/80_34.fbx	FBX/work/rake_2.fbx	rake leaves
+FBX/80_35.fbx	FBX/daily/dress_headphones_2.fbx	putting on headphones
+FBX/80_36.fbx	FBX/daily/play_violin_2.fbx	violin
+FBX/80_37.fbx	FBX/daily/tv_watch.fbx	TV
+FBX/80_38.fbx	FBX/daily/drive_2.fbx	driving
+FBX/80_39.fbx	FBX/_review/unknown/unknown_80_39.fbx	Unknown
+FBX/80_40.fbx	FBX/daily/drink_bottle.fbx	drinking from bottle
+FBX/80_41.fbx	FBX/gesture/emote_cold_2.fbx	freezing
+FBX/80_42.fbx	FBX/gesture/emote_cold_3.fbx	freezing
+FBX/80_43.fbx	FBX/gesture/emote_happy.fbx	happy
+FBX/80_44.fbx	FBX/gesture/emote_laugh_8.fbx	laughing
+FBX/80_45.fbx	FBX/gesture/emote_cry_2.fbx	crying
+FBX/80_46.fbx	FBX/gesture/emote_cry_3.fbx	crying
+FBX/80_47.fbx	FBX/_review/unknown/unknown_80_47.fbx	Unknown
+FBX/80_48.fbx	FBX/gesture/emote_argue.fbx	arguing
+FBX/80_49.fbx	FBX/animal/animal_gorilla.fbx	gorilla
+FBX/80_50.fbx	FBX/work/wash_window_08.fbx	cleaning window
+FBX/80_51.fbx	FBX/animal/animal_chicken_14.fbx	chicken
+FBX/80_52.fbx	FBX/animal/animal_dog_7.fbx	dog
+FBX/80_53.fbx	FBX/animal/animal_elephant_7.fbx	elephant
+FBX/80_54.fbx	FBX/animal/animal_monkey_13.fbx	monkey
+FBX/80_55.fbx	FBX/animal/animal_mouse_7.fbx	mouse
+FBX/80_56.fbx	FBX/animal/animal_chipmunk_2.fbx	chip monk
+FBX/80_57.fbx	FBX/animal/animal_prairie_dog_11.fbx	prairie dog
+FBX/80_58.fbx	FBX/animal/animal_snake_7.fbx	snake
+FBX/80_59.fbx	FBX/animal/animal_panther.fbx	panther
+FBX/80_60.fbx	FBX/_review/unknown/unknown_80_60.fbx	Unknown
+FBX/80_61.fbx	FBX/work/sweep_6.fbx	sweeping
+FBX/80_62.fbx	FBX/animal/animal_bird_2.fbx	bird
+FBX/80_63.fbx	FBX/animal/animal_chicken_15.fbx	chicken
+FBX/80_64.fbx	FBX/animal/animal_cat_7.fbx	cat
+FBX/80_65.fbx	FBX/animal/animal_fish_3.fbx	fish
+FBX/80_66.fbx	FBX/_review/unknown/unknown_80_66.fbx	Unknown
+FBX/80_67.fbx	FBX/_review/unknown/unknown_80_67.fbx	Unknown
+FBX/80_68.fbx	FBX/_review/unknown/unknown_80_68.fbx	Unknown
+FBX/80_69.fbx	FBX/work/paint_2.fbx	painting
+FBX/80_70.fbx	FBX/daily/play_piano_2.fbx	piano
+FBX/80_71.fbx	FBX/work/chop_wood_2.fbx	chopping wood
+FBX/80_72.fbx	FBX/sports/swim/swim_3.fbx	swimming
+FBX/80_73.fbx	FBX/gesture/gesture_shake_hands_3.fbx	shaking hands
+FBX/81_01.fbx	FBX/locomotion/walk_style/walk_fix_hair_1.fbx	fix hair and walk forward
+FBX/81_02.fbx	FBX/locomotion/walk/walk_forward_06.fbx	walk forward
+FBX/81_03.fbx	FBX/locomotion/walk/walk_081.fbx	walk
+FBX/81_04.fbx	FBX/locomotion/walk/walk_brisk_2.fbx	walk at a brisk pace
+FBX/81_05.fbx	FBX/objects/push_heavy_1.fbx	push heavy object
+FBX/81_06.fbx	FBX/objects/push_heavy_box.fbx	push heavy box
+FBX/81_07.fbx	FBX/objects/pull_heavy.fbx	pull heavy object
+FBX/81_08.fbx	FBX/objects/drag_heavy_1.fbx	drag heavy object
+FBX/81_09.fbx	FBX/objects/drag_heavy_2.fbx	drag heavy object
+FBX/81_10.fbx	FBX/objects/push_high_1.fbx	push object that is high in air
+FBX/81_11.fbx	FBX/objects/push_high_2.fbx	push object that is high in air
+FBX/81_12.fbx	FBX/jump/jump_off_ledge_back_1.fbx	jump backwards off ledge
+FBX/81_13.fbx	FBX/jump/jump_off_ledge_back_2.fbx	jump backwards off ledge
+FBX/81_14.fbx	FBX/climb/climb_off_ledge_back_1.fbx	climb backwards off ledge
+FBX/81_15.fbx	FBX/climb/climb_off_ledge_back_2.fbx	climb backwards off ledge
+FBX/81_16.fbx	FBX/_review/unknown/unknown_81_16.fbx	Unknown
+FBX/81_17.fbx	FBX/locomotion/walk/walk_forward_07.fbx	walk forward
+FBX/81_18.fbx	FBX/locomotion/walk_style/walk_fix_hair_2.fbx	adjust hair walk forward
+FBX/82_01.fbx	FBX/idle/pose_static_1.fbx	Static pose
+FBX/82_02.fbx	FBX/jump/jump_off_ledge_1.fbx	Jump off ledge
+FBX/82_03.fbx	FBX/jump/jump_off_ledge_2.fbx	Jump off ledge
+FBX/82_04.fbx	FBX/jump/jump_off_ledge_3.fbx	Jump off ledge
+FBX/82_05.fbx	FBX/sit_lie/sit_ground_relax.fbx	sitting on ground relaxing
+FBX/82_06.fbx	FBX/objects/push_heavy_2.fbx	Pushing on heavy object
+FBX/82_07.fbx	FBX/objects/push_heavy_3.fbx	Pushing on heavy object
+FBX/82_08.fbx	FBX/locomotion/walk/walk_start_casual.fbx	stand still; casual walk forward
+FBX/82_09.fbx	FBX/locomotion/walk_style/walk_confident.fbx	confident walk forward
+FBX/82_10.fbx	FBX/locomotion/walk_style/walk_sad_1.fbx	sad walk forward
+FBX/82_11.fbx	FBX/locomotion/walk/walk_forward_08.fbx	normal walk forward
+FBX/82_12.fbx	FBX/locomotion/walk_style/walk_happy_1.fbx	happy or fast walk forward
+FBX/82_13.fbx	FBX/locomotion/walk/walk_forward_09.fbx	normal walk forward
+FBX/82_14.fbx	FBX/locomotion/walk/walk_slow_down.fbx	walk forward and slow down
+FBX/82_15.fbx	FBX/locomotion/walk_turn/walk_turn_sideways.fbx	walk forward and turn sideways
+FBX/82_16.fbx	FBX/objects/bang_high_1.fbx	bang on high object
+FBX/82_17.fbx	FBX/objects/bang_high_2.fbx	bang on high object
+FBX/82_18.fbx	FBX/idle/pose_static_2.fbx	static pose
+FBX/83_01.fbx	FBX/locomotion/step/step_side_right_large_1.fbx	large sidestep to right
+FBX/83_02.fbx	FBX/locomotion/step/step_side_right_up_ledge.fbx	sidestep to the right and up a ledge
+FBX/83_03.fbx	FBX/locomotion/step/step_up_ledge.fbx	large step to a short ledge
+FBX/83_04.fbx	FBX/locomotion/step/step_side_right_large_2.fbx	large sidestep to right
+FBX/83_05.fbx	FBX/locomotion/step/step_side_right_xlarge.fbx	very large sidestep to right
+FBX/83_06.fbx	FBX/locomotion/step/step_side_right_xlarge_down.fbx	very large sidestep to right and down
+FBX/83_07.fbx	FBX/locomotion/step/step_side_right_down_short.fbx	short sidestep to right and down
+FBX/83_08.fbx	FBX/locomotion/step/step_forward_down_medium_1.fbx	medium step forward and down
+FBX/83_09.fbx	FBX/locomotion/step/step_forward_down_short.fbx	short step forward and down
+FBX/83_10.fbx	FBX/locomotion/step/step_forward_down_medium_2.fbx	medium step forward and down
+FBX/83_11.fbx	FBX/idle/pose_static_3.fbx	static pose
+FBX/83_12.fbx	FBX/locomotion/step/step_side_right_down_medium.fbx	medium sidestep to right and down
+FBX/83_13.fbx	FBX/locomotion/step/step_side_right_large_3.fbx	large sidestep to right
+FBX/83_14.fbx	FBX/locomotion/step/step_side_left_down_short.fbx	short sidestep to left and down
+FBX/83_15.fbx	FBX/locomotion/step/step_forward_short.fbx	short step forward
+FBX/83_16.fbx	FBX/locomotion/step/step_side_left_down_medium.fbx	medium sidestep to left and down
+FBX/83_17.fbx	FBX/locomotion/step/step_left_down_medium.fbx	medium step to left and down
+FBX/83_18.fbx	FBX/locomotion/step/step_left_forward_short.fbx	short step to left and forward
+FBX/83_19.fbx	FBX/locomotion/step/step_side_left_medium.fbx	medium sidestep to left
+FBX/83_20.fbx	FBX/locomotion/step/step_forward_medium_1.fbx	medium step forward
+FBX/83_21.fbx	FBX/locomotion/step/step_left_forward_large.fbx	large step to left and forward
+FBX/83_22.fbx	FBX/fitness/stretch_2.fbx	stretching
+FBX/83_23.fbx	FBX/locomotion/step/step_side_left_up_short.fbx	short sidestep to left and up
+FBX/83_24.fbx	FBX/locomotion/step/step_left_up_medium.fbx	medium step to left and up
+FBX/83_25.fbx	FBX/locomotion/step/step_forward_up_short.fbx	short step forward and up
+FBX/83_26.fbx	FBX/locomotion/step/step_left_forward_up_medium.fbx	medium step to left, forward, and up
+FBX/83_27.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_1.fbx	walk forward stepping up stairs
+FBX/83_28.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_2.fbx	walk forward stepping up stairs
+FBX/83_29.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_3.fbx	walk forward stepping up stairs
+FBX/83_30.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_4.fbx	walk forward stepping up stairs
+FBX/83_31.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_5.fbx	walk forward stepping up stairs
+FBX/83_32.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_6.fbx	walk forward stepping up stairs
+FBX/83_33.fbx	FBX/locomotion/step/step_side_right_back.fbx	sidestep to right then back to left
+FBX/83_34.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_7.fbx	walk forward and up stairs
+FBX/83_35.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_8.fbx	walk forward and stepping up stairs
+FBX/83_36.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_09.fbx	walk forward turn 90 degrees left walk forward
+FBX/83_37.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_09.fbx	walk forward turn 90 degrees right walk forward
+FBX/83_38.fbx	FBX/locomotion/walk_turn/walk_turn_left_90_10.fbx	walk forward turn 90 degrees left walk forward
+FBX/83_39.fbx	FBX/locomotion/walk_turn/walk_turn_right_90_10.fbx	walk forward turn 90 degrees right walk forward
+FBX/83_40.fbx	FBX/jump/hop_forward_1.fbx	hop forward
+FBX/83_41.fbx	FBX/jump/hop_forward_2.fbx	hop forward
+FBX/83_42.fbx	FBX/jump/jump_long_2.fbx	long jump forward
+FBX/83_43.fbx	FBX/jump/jump_long_3.fbx	long jump forward
+FBX/83_44.fbx	FBX/locomotion/step/step_forward_medium_2.fbx	medium step forward
+FBX/83_45.fbx	FBX/jump/hop_forward_3.fbx	hop forward
+FBX/83_46.fbx	FBX/jump/hop_forward_medium_1.fbx	medium hop forward
+FBX/83_47.fbx	FBX/jump/jump_long_4.fbx	long jump forward
+FBX/83_48.fbx	FBX/jump/hop_forward_short.fbx	short hop forward
+FBX/83_49.fbx	FBX/jump/hop_forward_medium_2.fbx	medium hop forward
+FBX/83_50.fbx	FBX/jump/jump_long_5.fbx	long jump forward
+FBX/83_51.fbx	FBX/jump/hop_turn_left_90_1.fbx	hop turn 90 degrees left in air
+FBX/83_52.fbx	FBX/jump/hop_turn_left_90_2.fbx	hop turn 90 degrees left in air
+FBX/83_53.fbx	FBX/jump/hop_turn_left_90_3.fbx	hop turn 90 degrees left in air
+FBX/83_54.fbx	FBX/jump/hop_turn_left_180_1.fbx	hop turn 180 degrees left in air
+FBX/83_55.fbx	FBX/locomotion/step/step_side_right_medium_1.fbx	medium sidestep to right
+FBX/83_56.fbx	FBX/jump/hop_turn_left_180_2.fbx	hop turn left 180 degrees in air
+FBX/83_57.fbx	FBX/jump/hop_turn_left_180_3.fbx	hop turn left 180 degrees in air
+FBX/83_58.fbx	FBX/jump/hop_turn_left_270_1.fbx	hop turn left 270 degrees in air
+FBX/83_59.fbx	FBX/jump/hop_turn_left_270_2.fbx	hop turn left 270 degrees in air
+FBX/83_60.fbx	FBX/jump/hop_turn_left_270_3.fbx	hop turn left 270 degrees in air
+FBX/83_61.fbx	FBX/jump/hop_turn_left_360_1.fbx	hop turn 360 degrees left in air
+FBX/83_62.fbx	FBX/jump/hop_turn_left_360_2.fbx	hop turn left 360 degrees in air
+FBX/83_63.fbx	FBX/locomotion/step/step_side_right_forward_large.fbx	large sidestep to right and forward
+FBX/83_64.fbx	FBX/jump/hop_turn_right_360_1.fbx	hop and turn right 360 degrees in air
+FBX/83_65.fbx	FBX/jump/hop_turn_right_360_2.fbx	hop and turn right 360 degrees in air
+FBX/83_66.fbx	FBX/locomotion/step/step_side_right_short_1.fbx	short sidestep to right
+FBX/83_67.fbx	FBX/locomotion/step/step_side_right_short_2.fbx	short sidestep to the right
+FBX/83_68.fbx	FBX/locomotion/step/step_side_right_medium_2.fbx	medium sidestep to right
+FBX/84_01.fbx	FBX/_review/unknown/unknown_84_01.fbx	
+FBX/84_02.fbx	FBX/_review/unknown/unknown_84_02.fbx	
+FBX/84_03.fbx	FBX/_review/unknown/unknown_84_03.fbx	
+FBX/84_04.fbx	FBX/_review/unknown/unknown_84_04.fbx	
+FBX/84_05.fbx	FBX/_review/unknown/unknown_84_05.fbx	
+FBX/84_06.fbx	FBX/_review/unknown/unknown_84_06.fbx	
+FBX/84_07.fbx	FBX/_review/unknown/unknown_84_07.fbx	
+FBX/84_08.fbx	FBX/_review/unknown/unknown_84_08.fbx	
+FBX/84_09.fbx	FBX/_review/unknown/unknown_84_09.fbx	
+FBX/84_10.fbx	FBX/_review/unknown/unknown_84_10.fbx	
+FBX/84_11.fbx	FBX/_review/unknown/unknown_84_11.fbx	
+FBX/84_12.fbx	FBX/_review/unknown/unknown_84_12.fbx	
+FBX/84_13.fbx	FBX/_review/unknown/unknown_84_13.fbx	
+FBX/84_14.fbx	FBX/_review/unknown/unknown_84_14.fbx	
+FBX/84_15.fbx	FBX/_review/unknown/unknown_84_15.fbx	
+FBX/84_16.fbx	FBX/_review/unknown/unknown_84_16.fbx	
+FBX/84_17.fbx	FBX/_review/unknown/unknown_84_17.fbx	
+FBX/84_18.fbx	FBX/_review/unknown/unknown_84_18.fbx	
+FBX/84_19.fbx	FBX/_review/unknown/unknown_84_19.fbx	
+FBX/84_20.fbx	FBX/_review/unknown/unknown_84_20.fbx	
+FBX/85_01.fbx	FBX/jump/jump_twist_1.fbx	JumpTwist
+FBX/85_02.fbx	FBX/jump/jump_twist_2.fbx	JumpTwist
+FBX/85_03.fbx	FBX/acrobatics/breakdance_upright_1.fbx	UpRightSequence
+FBX/85_04.fbx	FBX/acrobatics/breakdance_footwork.fbx	FancyFootWork
+FBX/85_05.fbx	FBX/acrobatics/breakdance_handstand_kicks.fbx	HandStandKicks
+FBX/85_06.fbx	FBX/acrobatics/breakdance_kickflip.fbx	KickFlip
+FBX/85_07.fbx	FBX/acrobatics/breakdance_kickflip_stumble.fbx	KickFlipStumble
+FBX/85_08.fbx	FBX/acrobatics/breakdance_helicopter.fbx	Helicopter
+FBX/85_09.fbx	FBX/_review/calib/calib_motorcycle_pose_01.fbx	motorcycle pose
+FBX/85_10.fbx	FBX/acrobatics/breakdance_end.fbx	EndofBreakDance
+FBX/85_11.fbx	FBX/acrobatics/breakdance_upright_2.fbx	UpRightSequence
+FBX/85_12.fbx	FBX/acrobatics/breakdance_long.fbx	LongSequenceGood
+FBX/85_13.fbx	FBX/acrobatics/breakdance_bad_start.fbx	BadStartSequnce
+FBX/85_14.fbx	FBX/acrobatics/breakdance_flips.fbx	BreakSequencewithFlips
+FBX/85_15.fbx	FBX/jump/jump_twist_fall.fbx	90TwistsFall
+FBX/86_01.fbx	FBX/combat/fight_jump_kick_punch.fbx	jumps kicks and punches
+FBX/86_02.fbx	FBX/sequence/mix_walk_run_jump_punch.fbx	walk, squats, run, stretch, jumps, punches, and drinking
+FBX/86_03.fbx	FBX/sequence/mix_walk_run_jump_kick.fbx	walking, running, jumping, kicking, and stretching
+FBX/86_04.fbx	FBX/sequence/mix_walk_stretch_punch.fbx	walking, stretching, punching, chopping, and drinking
+FBX/86_05.fbx	FBX/sequence/mix_walk_jump_punch.fbx	walking, jumping, jumping jacks,  jumping on one foot, punching, chopping,
+FBX/86_06.fbx	FBX/sequence/mix_walk_run_kick_punch.fbx	walking, running, kicking, punching, knee kicking, and stretching
+FBX/86_07.fbx	FBX/sequence/mix_walk_stretch_jump.fbx	walking, swinging arms, stretching, jumping on one leg, and jumping
+FBX/86_08.fbx	FBX/sequence/mix_walk_squat_kick_punch.fbx	walking, squats, stretching, kicking, and punching
+FBX/86_09.fbx	FBX/sequence/mix_walk_sit_stand.fbx	walking, sitting, looking, stand up
+FBX/86_10.fbx	FBX/sequence/mix_walk_sit_stand_run.fbx	walk around, sit, stand up, and running
+FBX/86_11.fbx	FBX/locomotion/walk_turn/walk_stretch_turn.fbx	walking, stretching, walking and turning
+FBX/86_12.fbx	FBX/sequence/mix_walk_sweep_wipe.fbx	walking, dragging, sweeping, dustpan, wipe window, and wipe mirror
+FBX/86_13.fbx	FBX/climb/climb_ladder_walk.fbx	walking around, walk up ladder, step down ladder
+FBX/86_14.fbx	FBX/sports/basketball/bball_dribble_shoot_mix.fbx	bouncing basketball, shooting basketball, dribble basketball, two handed dribble
+FBX/86_15.fbx	FBX/sequence/mix_walk_sit_gesture.fbx	walking, sitting, hand motions
+FBX/87_01.fbx	FBX/acrobatics/acro_kick_jump_spin_1.fbx	Jump with kick and spin
+FBX/87_02.fbx	FBX/_review/calib/calib_tpose_1.fbx	T-Pose
+FBX/87_03.fbx	FBX/acrobatics/acro_backflip_1.fbx	Backflip
+FBX/87_04.fbx	FBX/acrobatics/acro_backflip_2.fbx	backflip
+FBX/87_05.fbx	FBX/acrobatics/acro_cartwheel_04.fbx	cartwheels
+FBX/88_01.fbx	FBX/acrobatics/acro_backflip_3.fbx	backflip
+FBX/88_02.fbx	FBX/acrobatics/acro_backflip_handstand.fbx	backflips, jump onto platform, handstands, vertical pushups
+FBX/88_03.fbx	FBX/_review/calib/calib_motorcycle_pose_02.fbx	motorcycle pose
+FBX/88_04.fbx	FBX/acrobatics/acro_mix.fbx	stretches, cartwheels, flips, spin kicks, spins, and fall
+FBX/88_05.fbx	FBX/acrobatics/acro_cartwheel_backflip.fbx	cartwheel into backflip
+FBX/88_06.fbx	FBX/acrobatics/acro_kick_jump_spin_2.fbx	jump and spin kick
+FBX/88_07.fbx	FBX/acrobatics/acro_cartwheel_05.fbx	cartwheel
+FBX/88_08.fbx	FBX/acrobatics/acro_back_handspring.fbx	crouch and flip backward on hands
+FBX/88_09.fbx	FBX/fitness/stretch_cartwheel.fbx	stretch and cartwheel
+FBX/88_10.fbx	FBX/fitness/stretch_spin.fbx	stretch and spin
+FBX/88_11.fbx	FBX/fitness/stretch_jump.fbx	stretches and jumps
+FBX/89_01.fbx	FBX/acrobatics/balance_object_head.fbx	balance object on forehead
+FBX/89_02.fbx	FBX/_review/calib/calib_motorcycle_pose_03.fbx	motorcycle pose
+FBX/89_03.fbx	FBX/acrobatics/acro_flip_one_hand.fbx	flip and stand on one hand
+FBX/89_04.fbx	FBX/acrobatics/acro_spin_flip_one_hand.fbx	spins, flips, stand on one hand
+FBX/89_05.fbx	FBX/acrobatics/acro_handstand_flips.fbx	spin upside down, handstand, flips
+FBX/89_06.fbx	FBX/acrobatics/balance_beam.fbx	balance beam
+FBX/90_01.fbx	FBX/acrobatics/acro_backflip_4.fbx	bkwd summersult
+FBX/90_02.fbx	FBX/acrobatics/acro_cartwheel_06.fbx	cartwheel
+FBX/90_03.fbx	FBX/acrobatics/acro_cartwheel_07.fbx	cartwheel
+FBX/90_04.fbx	FBX/acrobatics/acro_cartwheel_08.fbx	cartwheel
+FBX/90_05.fbx	FBX/acrobatics/acro_kick_jump_1.fbx	jump kick
+FBX/90_06.fbx	FBX/acrobatics/acro_kick_jump_2.fbx	jump kick
+FBX/90_07.fbx	FBX/acrobatics/acro_kick_jump_3.fbx	jump kick
+FBX/90_08.fbx	FBX/acrobatics/acro_side_flip.fbx	side flip
+FBX/90_09.fbx	FBX/acrobatics/acro_walkover.fbx	Flip forward onto hands and back again
+FBX/90_10.fbx	FBX/_review/unknown/unknown_90_10.fbx	90_10.amc
+FBX/90_11.fbx	FBX/acrobatics/acro_handspring.fbx	hand spring
+FBX/90_12.fbx	FBX/acrobatics/acro_backflip_twist_fall_1.fbx	bck flp twst fall
+FBX/90_13.fbx	FBX/acrobatics/acro_backflip_twist_fall_2.fbx	bck flp twst fall
+FBX/90_14.fbx	FBX/acrobatics/acro_front_handspring_1.fbx	front hand flip
+FBX/90_15.fbx	FBX/acrobatics/acro_front_handspring_2.fbx	front hand flip
+FBX/90_16.fbx	FBX/acrobatics/fall_face.fbx	fall on face
+FBX/90_17.fbx	FBX/acrobatics/fall_slip.fbx	BannanaPeelSlip
+FBX/90_18.fbx	FBX/acrobatics/fall_rug_pull.fbx	RugPullFall
+FBX/90_19.fbx	FBX/acrobatics/acro_backflip_monkey.fbx	monkey backflip
+FBX/90_20.fbx	FBX/acrobatics/acro_monkey_sequence_1.fbx	monkey sequence
+FBX/90_21.fbx	FBX/acrobatics/acro_monkey_sequence_2.fbx	monkey sequence
+FBX/90_22.fbx	FBX/acrobatics/ball_walk_straight_1.fbx	straight walk
+FBX/90_23.fbx	FBX/acrobatics/ball_walk_straight_2.fbx	straight walk
+FBX/90_24.fbx	FBX/acrobatics/ball_mount.fbx	ball mount
+FBX/90_25.fbx	FBX/acrobatics/ball_walk_forward_1.fbx	fwd ball walk
+FBX/90_26.fbx	FBX/acrobatics/ball_walk_forward_2.fbx	fwd ball walk
+FBX/90_27.fbx	FBX/acrobatics/ball_walk_back.fbx	bwk ball walk
+FBX/90_28.fbx	FBX/acrobatics/breakdance.fbx	breakdance
+FBX/90_29.fbx	FBX/acrobatics/breakdance_sequence.fbx	sequesnce
+FBX/90_30.fbx	FBX/dance/dance_russian_1.fbx	russian dance
+FBX/90_31.fbx	FBX/dance/dance_russian_2.fbx	russian dance
+FBX/90_32.fbx	FBX/dance/dance_moonwalk.fbx	moonwalk
+FBX/90_33.fbx	FBX/acrobatics/roll_wide_legs_arm_up.fbx	arm up wide leg roll
+FBX/90_34.fbx	FBX/acrobatics/roll_wide_legs_1.fbx	wide leg roll
+FBX/90_35.fbx	FBX/acrobatics/roll_wide_legs_2.fbx	wide leg roll
+FBX/90_36.fbx	FBX/acrobatics/roll_wide_legs_3.fbx	wide leg roll
+FBX/91_01.fbx	FBX/locomotion/walk_turn/walk_figure8_square_1.fbx	Walk digital figure eight
+FBX/91_02.fbx	FBX/locomotion/walk/walk_straight_1.fbx	WalkStraight
+FBX/91_03.fbx	FBX/locomotion/walk_turn/walk_figure8_1.fbx	Walk figure eight
+FBX/91_04.fbx	FBX/locomotion/walk/walk_082.fbx	Walking
+FBX/91_05.fbx	FBX/locomotion/walk_style/walk_mummy_1.fbx	Mummy Walk
+FBX/91_06.fbx	FBX/_review/calib/calib_motorcycle_pose_04.fbx	Motorcycle Pose
+FBX/91_07.fbx	FBX/locomotion/walk_style/walk_mummy_figure8_1.fbx	mummy8
+FBX/91_08.fbx	FBX/locomotion/walk_style/walk_mummy_figure8_square_1.fbx	mummyDigital8
+FBX/91_09.fbx	FBX/locomotion/walk_style/walk_drunk_1.fbx	DrunkWalk
+FBX/91_10.fbx	FBX/locomotion/walk/walk_slow_04.fbx	SlowWalk
+FBX/91_11.fbx	FBX/locomotion/walk_style/walk_lavish_1.fbx	LavishWalk
+FBX/91_12.fbx	FBX/locomotion/walk_style/walk_too_cool_1.fbx	TooCoolWalk
+FBX/91_13.fbx	FBX/locomotion/walk_style/walk_sad_2.fbx	SadWalk
+FBX/91_14.fbx	FBX/locomotion/walk_style/walk_depressed_1.fbx	DepressedWalk
+FBX/91_15.fbx	FBX/locomotion/walk_style/walk_clumsy_1.fbx	ClumsyWalk
+FBX/91_16.fbx	FBX/locomotion/walk_style/walk_limp_1.fbx	Limp
+FBX/91_17.fbx	FBX/locomotion/walk/walk_quick_1.fbx	QuickWalk
+FBX/91_18.fbx	FBX/locomotion/walk_style/walk_careful_look_around_1.fbx	CarefulWalk LookingAround
+FBX/91_19.fbx	FBX/locomotion/walk_style/march_01.fbx	March
+FBX/91_20.fbx	FBX/locomotion/walk_style/walk_shy_1.fbx	ShyWalk
+FBX/91_21.fbx	FBX/locomotion/walk_style/walk_achey_1.fbx	acheyWalk
+FBX/91_22.fbx	FBX/locomotion/walk/walk_casual_quick_1.fbx	CasualQuickWalk
+FBX/91_23.fbx	FBX/locomotion/walk_style/walk_cool_1.fbx	CoolWalk
+FBX/91_24.fbx	FBX/locomotion/walk_style/walk_hurt_leg_1.fbx	HurtLegWalk
+FBX/91_25.fbx	FBX/locomotion/walk_style/walk_drag_leg_1.fbx	DragBadLegWalk
+FBX/91_26.fbx	FBX/locomotion/walk_style/walk_hurt_stomach_1.fbx	HurtStomachWalk
+FBX/91_27.fbx	FBX/locomotion/walk/walk_slow_05.fbx	SlowWalk
+FBX/91_28.fbx	FBX/locomotion/walk_style/walk_swagger_1.fbx	GhettoWalk
+FBX/91_29.fbx	FBX/locomotion/walk/walk_083.fbx	NormalWalk
+FBX/91_30.fbx	FBX/locomotion/walk_style/walk_sexy_1.fbx	SexyWalk
+FBX/91_31.fbx	FBX/locomotion/walk/walk_084.fbx	NormalWalk
+FBX/91_32.fbx	FBX/locomotion/walk_style/walk_scared_1.fbx	ScaredWalk
+FBX/91_33.fbx	FBX/locomotion/walk_style/walk_macho_1.fbx	MachoWalk
+FBX/91_34.fbx	FBX/locomotion/walk/walk_085.fbx	NormalWalk
+FBX/91_35.fbx	FBX/locomotion/walk_style/walk_traffic_1.fbx	TrafficWalk
+FBX/91_36.fbx	FBX/locomotion/walk/walk_straight_2.fbx	WalkStraight
+FBX/91_37.fbx	FBX/jump/jump_forward_10.fbx	Forward
+FBX/91_38.fbx	FBX/jump/jump_forward_small_1.fbx	SmallForward
+FBX/91_39.fbx	FBX/jump/jump_forward_11.fbx	JumpForward
+FBX/91_40.fbx	FBX/jump/jump_forward_12.fbx	JumpForward
+FBX/91_41.fbx	FBX/jump/jump_forward_13.fbx	JumpForward
+FBX/91_42.fbx	FBX/jump/jump_forward_14.fbx	JumpForward
+FBX/91_43.fbx	FBX/jump/jump_forward_small_2.fbx	JumpSmallForward
+FBX/91_44.fbx	FBX/jump/jump_forward_small_3.fbx	JumpSmallForward
+FBX/91_45.fbx	FBX/jump/jump_forward_15.fbx	JumpForward
+FBX/91_46.fbx	FBX/jump/jump_turn_01.fbx	Jump Turn
+FBX/91_47.fbx	FBX/jump/jump_turn_02.fbx	Jump Turn
+FBX/91_48.fbx	FBX/jump/jump_turn_03.fbx	JumpTurn
+FBX/91_49.fbx	FBX/jump/jump_turn_04.fbx	Jump Turn
+FBX/91_50.fbx	FBX/jump/jump_turn_05.fbx	JumpTurn
+FBX/91_51.fbx	FBX/jump/jump_turn_far_1.fbx	FurtherJumpTurn
+FBX/91_52.fbx	FBX/jump/jump_turn_small_1.fbx	SmallJumpTurn
+FBX/91_53.fbx	FBX/jump/jump_turn_180_2.fbx	180 degree jump
+FBX/91_54.fbx	FBX/jump/jump_turn_180_3.fbx	180
+FBX/91_55.fbx	FBX/jump/jump_turn_180_4.fbx	180
+FBX/91_56.fbx	FBX/jump/jump_turn_90_1.fbx	90
+FBX/91_57.fbx	FBX/locomotion/walk/walk_forward_10.fbx	WalkForward
+FBX/91_58.fbx	FBX/jump/jump_turn_270_1.fbx	270
+FBX/91_59.fbx	FBX/jump/jump_turn_360_stumble_1.fbx	360 smallStumble
+FBX/91_60.fbx	FBX/jump/jump_turn_360_3.fbx	360
+FBX/91_61.fbx	FBX/jump/jump_turn_360_4.fbx	360
+FBX/91_62.fbx	FBX/locomotion/walk_turn/walk_figure8_2.fbx	walkFigure8
+FBX/93_01.fbx	FBX/_review/calib/calib_motorcycle_pose_05.fbx	Motorcycle Pose
+FBX/93_02.fbx	FBX/_review/calib/calib_range_of_motion_04.fbx	rangeOfMotion
+FBX/93_03.fbx	FBX/dance/dance_charleston_1.fbx	charleston_01
+FBX/93_04.fbx	FBX/dance/dance_charleston_side_female_1.fbx	charleston_side_by_side_female
+FBX/93_05.fbx	FBX/dance/dance_charleston_side_male_1.fbx	charleston_side_by_side_male
+FBX/93_06.fbx	FBX/dance/dance_lindy_hop_1.fbx	lindyHop2
+FBX/93_07.fbx	FBX/locomotion/walk/walk_casual_1.fbx	Casual Walk
+FBX/93_08.fbx	FBX/dance/dance_charleston_fancy_1.fbx	xtra fancY charleston
+FBX/94_01.fbx	FBX/dance/dance_indian_01.fbx	Unknown
+FBX/94_02.fbx	FBX/dance/dance_indian_02.fbx	Unknown
+FBX/94_03.fbx	FBX/dance/dance_indian_03.fbx	Unknown
+FBX/94_04.fbx	FBX/dance/dance_indian_04.fbx	Unknown
+FBX/94_05.fbx	FBX/dance/dance_indian_05.fbx	Unknown
+FBX/94_06.fbx	FBX/dance/dance_indian_06.fbx	Unknown
+FBX/94_07.fbx	FBX/dance/dance_indian_07.fbx	Unknown
+FBX/94_08.fbx	FBX/dance/dance_indian_08.fbx	Unknown
+FBX/94_09.fbx	FBX/dance/dance_indian_09.fbx	Unknown
+FBX/94_10.fbx	FBX/dance/dance_indian_10.fbx	Unknown
+FBX/94_11.fbx	FBX/dance/dance_indian_11.fbx	Unknown
+FBX/94_12.fbx	FBX/dance/dance_indian_12.fbx	Unknown
+FBX/94_13.fbx	FBX/dance/dance_indian_13.fbx	Unknown
+FBX/94_14.fbx	FBX/dance/dance_indian_14.fbx	Unknown
+FBX/94_15.fbx	FBX/dance/dance_indian_15.fbx	Unknown
+FBX/94_16.fbx	FBX/dance/dance_indian_16.fbx	Unknown
+FBX/102_01.fbx	FBX/sports/basketball/bball_run_turn_right_wide_2.fbx	RightWideTurn
+FBX/102_02.fbx	FBX/sports/basketball/bball_run_turn_left_wide_2.fbx	LeftWideTurn
+FBX/102_03.fbx	FBX/sports/basketball/bball_run_turn_left_supertight_2.fbx	SuperTightLeft
+FBX/102_04.fbx	FBX/sports/basketball/bball_run_turn_right_supertight_2.fbx	SuperTightRight
+FBX/102_05.fbx	FBX/sports/basketball/bball_run_straight_2.fbx	RunningStraight
+FBX/102_06.fbx	FBX/sports/basketball/bball_run_curve_right_wide_2.fbx	RunningWideRight
+FBX/102_07.fbx	FBX/sports/basketball/bball_run_curve_left_wide_2.fbx	RunningWideLeft
+FBX/102_08.fbx	FBX/sports/basketball/bball_run_curve_right_tight_2.fbx	RunningTighterRight
+FBX/102_09.fbx	FBX/_review/calib/calib_3.fbx	calibration
+FBX/102_10.fbx	FBX/sports/basketball/bball_run_no_ball_2.fbx	RunningNoBall
+FBX/102_11.fbx	FBX/sports/basketball/bball_offense_spin_left_3.fbx	OffensiveMoveSpinLeft
+FBX/102_12.fbx	FBX/sports/basketball/bball_offense_spin_left_4.fbx	OffensiveMoveSpinLeft
+FBX/102_13.fbx	FBX/sports/basketball/bball_offense_go_right_2.fbx	OffensiveMoveGoRight
+FBX/102_14.fbx	FBX/sports/basketball/bball_offense_go_left_2.fbx	OffensiveMoveGoLeft
+FBX/102_15.fbx	FBX/sports/basketball/bball_offense_spin_right_2.fbx	OffensiveMoveSpinRight
+FBX/102_16.fbx	FBX/sports/basketball/bball_walk_evasive_left_2.fbx	WalkEvasiveLeft
+FBX/102_17.fbx	FBX/sports/basketball/bball_walk_evasive_right_2.fbx	WalkEvasiveRight
+FBX/102_18.fbx	FBX/sports/basketball/bball_feint_left_go_right_2.fbx	FeintLeftMoveRight
+FBX/102_19.fbx	FBX/sports/basketball/bball_feint_right_go_left_2.fbx	FeintRightMoveLeft
+FBX/102_20.fbx	FBX/sports/basketball/bball_fake_shot_break_right_2.fbx	FakeShotBreakRight
+FBX/102_21.fbx	FBX/sports/basketball/bball_fake_shot_break_left_2.fbx	FakeShotBreakLeft
+FBX/102_22.fbx	FBX/sports/basketball/bball_defense_straight_2.fbx	DefensiveStraightNoStop
+FBX/102_23.fbx	FBX/sports/basketball/bball_defense_straight_stop_2.fbx	DefensiveStraightWithStop
+FBX/102_24.fbx	FBX/sports/basketball/bball_defense_right_stop_2.fbx	DefensiveRightStopToStop
+FBX/102_25.fbx	FBX/sports/basketball/bball_defense_left_stop_2.fbx	DefensiveLeftStopToStop
+FBX/102_26.fbx	FBX/sports/basketball/bball_defense_zigzag_2.fbx	DefensiveMoveZigZag
+FBX/102_27.fbx	FBX/sports/basketball/bball_defense_side_to_side_3.fbx	DefensiveMoveSideToSide
+FBX/102_28.fbx	FBX/sports/basketball/bball_defense_side_to_side_4.fbx	DefensiveMoveSideToSide
+FBX/102_29.fbx	FBX/sports/basketball/bball_pivot_2.fbx	Pivoting
+FBX/102_30.fbx	FBX/sports/basketball/bball_drive_straight_2.fbx	SraightDriveFromStop
+FBX/102_31.fbx	FBX/sports/basketball/bball_drive_right_2.fbx	RightDrive (left then right)
+FBX/102_32.fbx	FBX/sports/basketball/bball_drive_left_2.fbx	LeftDrive (right then left)
+FBX/102_33.fbx	FBX/sports/basketball/bball_run_turn_right_tight_2.fbx	RightTightTurn
+FBX/103_01.fbx	FBX/dance/dance_charleston_2.fbx	Unknown
+FBX/103_02.fbx	FBX/_review/calib/calib_range_of_motion_05.fbx	rangeOfMotion_01
+FBX/103_03.fbx	FBX/dance/dance_charleston_3.fbx	charleston_01
+FBX/103_04.fbx	FBX/dance/dance_charleston_side_female_2.fbx	charleston_side_by_side_female
+FBX/103_05.fbx	FBX/dance/dance_charleston_side_male_2.fbx	charleston_side_by_side_male
+FBX/103_06.fbx	FBX/dance/dance_lindy_hop_2.fbx	lindyHop2
+FBX/103_07.fbx	FBX/locomotion/walk/walk_casual_2.fbx	Casual Walk
+FBX/103_08.fbx	FBX/dance/dance_charleston_fancy_2.fbx	xtra fancY charleston
+FBX/104_01.fbx	FBX/locomotion/run/run_jog_through_1.fbx	JogThrough
+FBX/104_02.fbx	FBX/locomotion/walk/walk_neutral.fbx	neutral Male walk, exact footfalls
+FBX/104_03.fbx	FBX/locomotion/walk_style/walk_frankenstein.fbx	Frankenstein male walk, exact footfalls
+FBX/104_04.fbx	FBX/locomotion/run/run_jog_through_2.fbx	JogThrough
+FBX/104_05.fbx	FBX/_review/unknown/unknown_104_05.fbx	Unknown
+FBX/104_06.fbx	FBX/locomotion/run/run_jog_start_1.fbx	StartJog
+FBX/104_07.fbx	FBX/_review/unknown/unknown_104_07.fbx	Unknown
+FBX/104_08.fbx	FBX/locomotion/run/run_jog_start_2.fbx	StartJog
+FBX/104_09.fbx	FBX/locomotion/run/run_jog_stop_3.fbx	JogStop
+FBX/104_10.fbx	FBX/locomotion/run/run_jog_stop_4.fbx	JogStop
+FBX/104_11.fbx	FBX/locomotion/walk_style/walk_happy_go_lucky.fbx	HappyGoLuckWalk
+FBX/104_12.fbx	FBX/locomotion/walk_style/walk_excited.fbx	ExcitedWalk
+FBX/104_13.fbx	FBX/locomotion/walk_style/walk_stumble.fbx	StumbleWalk
+FBX/104_14.fbx	FBX/locomotion/walk_style/walk_start_happy.fbx	HappyStartWalk
+FBX/104_15.fbx	FBX/_review/unknown/unknown_104_15.fbx	Unknown
+FBX/104_16.fbx	FBX/locomotion/walk_style/walk_spastic.fbx	SpasticWalk
+FBX/104_17.fbx	FBX/locomotion/walk_style/walk_spastic_stop_1.fbx	SpasticStop
+FBX/104_18.fbx	FBX/locomotion/walk_style/walk_spastic_stop_2.fbx	SpasticStop
+FBX/104_19.fbx	FBX/locomotion/walk/walk_casual_3.fbx	CasualWalk
+FBX/104_20.fbx	FBX/_review/unknown/unknown_104_20.fbx	Unknown
+FBX/104_21.fbx	FBX/_review/unknown/unknown_104_21.fbx	Unknown
+FBX/104_22.fbx	FBX/locomotion/walk_turn/walk_figure8_3.fbx	RegularWalk8
+FBX/104_23.fbx	FBX/_review/unknown/unknown_104_23.fbx	Unknown
+FBX/104_24.fbx	FBX/_review/unknown/unknown_104_24.fbx	Unknown
+FBX/104_25.fbx	FBX/_review/unknown/unknown_104_25.fbx	Unknown
+FBX/104_26.fbx	FBX/_review/unknown/unknown_104_26.fbx	Unknown
+FBX/104_27.fbx	FBX/locomotion/walk_turn/walk_turns_90.fbx	RegularWalkRightAngleTurns
+FBX/104_28.fbx	FBX/locomotion/walk_style/walk_stern_1.fbx	SternWalk
+FBX/104_29.fbx	FBX/locomotion/walk_style/walk_stern_2.fbx	SternWalk
+FBX/104_30.fbx	FBX/locomotion/walk_style/walk_stern_figure8.fbx	SternWalk8
+FBX/104_31.fbx	FBX/_review/unknown/unknown_104_31.fbx	Unknown
+FBX/104_32.fbx	FBX/locomotion/walk_style/walk_stern_turns_90.fbx	SternWalkRightAngleTurns
+FBX/104_33.fbx	FBX/_review/unknown/unknown_104_33.fbx	Unknown
+FBX/104_34.fbx	FBX/_review/unknown/unknown_104_34.fbx	Unknown
+FBX/104_35.fbx	FBX/locomotion/walk/walk_slow_06.fbx	SlowWalk
+FBX/104_36.fbx	FBX/locomotion/walk/walk_slow_figure8.fbx	SlowWalk8
+FBX/104_37.fbx	FBX/locomotion/run/run_through_1.fbx	RunThrough
+FBX/104_38.fbx	FBX/_review/unknown/unknown_104_38.fbx	Unknown
+FBX/104_39.fbx	FBX/locomotion/walk/walk_slow_turns_90.fbx	SlowWalkRightAngleTurns
+FBX/104_40.fbx	FBX/_review/unknown/unknown_104_40.fbx	Unknown
+FBX/104_41.fbx	FBX/locomotion/walk_style/walk_zombie_1.fbx	ZombieWalk
+FBX/104_42.fbx	FBX/locomotion/walk_style/walk_zombie_figure8.fbx	ZombieWalk8
+FBX/104_43.fbx	FBX/locomotion/walk_style/walk_zombie_turns_90.fbx	ZombieWalkRightAngleTurns
+FBX/104_44.fbx	FBX/locomotion/walk_style/walk_attitude.fbx	AttitudeWalk
+FBX/104_45.fbx	FBX/locomotion/walk_style/walk_attitude_figure8.fbx	AttitudeWalk8
+FBX/104_46.fbx	FBX/locomotion/walk_style/walk_attitude_turns_90.fbx	AttitudeWalkRightAngleTurns
+FBX/104_47.fbx	FBX/_review/unknown/unknown_104_47.fbx	Unknown
+FBX/104_48.fbx	FBX/locomotion/run/run_through_2.fbx	RunThrough
+FBX/104_49.fbx	FBX/_review/unknown/unknown_104_49.fbx	Unknown
+FBX/104_50.fbx	FBX/_review/unknown/unknown_104_50.fbx	Unknown
+FBX/104_51.fbx	FBX/_review/unknown/unknown_104_51.fbx	Unknown
+FBX/104_52.fbx	FBX/_review/unknown/unknown_104_52.fbx	Unknown
+FBX/104_53.fbx	FBX/locomotion/run/run_start_1.fbx	StartRun
+FBX/104_54.fbx	FBX/locomotion/run/run_start_2.fbx	StartRun
+FBX/104_55.fbx	FBX/locomotion/run/run_start_3.fbx	StartRun
+FBX/104_56.fbx	FBX/locomotion/run/run_stop_1.fbx	RunStop
+FBX/104_57.fbx	FBX/locomotion/run/run_stop_2.fbx	RunStop
+FBX/105_01.fbx	FBX/locomotion/walk_turn/walk_figure8_square_2.fbx	WalkDigital8
+FBX/105_02.fbx	FBX/locomotion/walk/walk_straight_3.fbx	WalkStraight
+FBX/105_03.fbx	FBX/locomotion/walk_turn/walk_figure8_4.fbx	Walk8
+FBX/105_04.fbx	FBX/locomotion/walk_turn/walk_figure8_square_3.fbx	Digital8
+FBX/105_05.fbx	FBX/locomotion/walk_style/walk_mummy_2.fbx	mummyWalk
+FBX/105_06.fbx	FBX/_review/calib/calib_motorcycle_pose_06.fbx	MotorCyclePose
+FBX/105_07.fbx	FBX/locomotion/walk_style/walk_mummy_figure8_2.fbx	mummy8
+FBX/105_08.fbx	FBX/locomotion/walk_style/walk_mummy_figure8_square_2.fbx	mummyDigital8
+FBX/105_09.fbx	FBX/locomotion/walk_style/walk_drunk_2.fbx	DrunkWalk
+FBX/105_10.fbx	FBX/locomotion/walk/walk_slow_07.fbx	SlowWalk
+FBX/105_11.fbx	FBX/locomotion/walk_style/walk_lavish_2.fbx	LavishWalk
+FBX/105_12.fbx	FBX/locomotion/walk_style/walk_too_cool_2.fbx	TooCoolWalk
+FBX/105_13.fbx	FBX/locomotion/walk_style/walk_sad_3.fbx	SadWalk
+FBX/105_14.fbx	FBX/locomotion/walk_style/walk_depressed_2.fbx	DepressedWalk
+FBX/105_15.fbx	FBX/locomotion/walk_style/walk_clumsy_2.fbx	ClumsyWalk
+FBX/105_16.fbx	FBX/locomotion/walk_style/walk_limp_2.fbx	Limp
+FBX/105_17.fbx	FBX/locomotion/walk/walk_quick_2.fbx	QuickWalk
+FBX/105_18.fbx	FBX/locomotion/walk_style/walk_careful_look_around_2.fbx	CarefulWalk LookingAround
+FBX/105_19.fbx	FBX/locomotion/walk_style/march_02.fbx	March
+FBX/105_20.fbx	FBX/locomotion/walk_style/walk_shy_2.fbx	ShyWalk
+FBX/105_21.fbx	FBX/locomotion/walk_style/walk_achey_2.fbx	acheyWalk
+FBX/105_22.fbx	FBX/locomotion/walk/walk_casual_quick_2.fbx	CasualQuickWalk
+FBX/105_23.fbx	FBX/locomotion/walk_style/walk_cool_2.fbx	CoolWalk
+FBX/105_24.fbx	FBX/locomotion/walk_style/walk_hurt_leg_2.fbx	HurtLegWalk
+FBX/105_25.fbx	FBX/locomotion/walk_style/walk_drag_leg_2.fbx	DragBadLegWalk
+FBX/105_26.fbx	FBX/locomotion/walk_style/walk_hurt_stomach_2.fbx	HurtStomachWalk
+FBX/105_27.fbx	FBX/locomotion/walk/walk_slow_08.fbx	SlowWalk
+FBX/105_28.fbx	FBX/locomotion/walk_style/walk_swagger_2.fbx	GhettoWalk
+FBX/105_29.fbx	FBX/locomotion/walk/walk_086.fbx	NormalWalk
+FBX/105_30.fbx	FBX/locomotion/walk_style/walk_sexy_2.fbx	SexyWalk
+FBX/105_31.fbx	FBX/locomotion/walk/walk_087.fbx	NormalWalk
+FBX/105_32.fbx	FBX/locomotion/walk_style/walk_scared_2.fbx	ScaredWalk
+FBX/105_33.fbx	FBX/locomotion/walk_style/walk_macho_2.fbx	MachoWalk
+FBX/105_34.fbx	FBX/locomotion/walk/walk_088.fbx	NormalWalk
+FBX/105_35.fbx	FBX/locomotion/walk_style/walk_traffic_2.fbx	TrafficWalk
+FBX/105_36.fbx	FBX/locomotion/walk/walk_straight_4.fbx	WalkStraight
+FBX/105_37.fbx	FBX/jump/jump_forward_16.fbx	Forward
+FBX/105_38.fbx	FBX/jump/jump_forward_small_4.fbx	SmallForward
+FBX/105_39.fbx	FBX/jump/jump_forward_17.fbx	JumpForward
+FBX/105_40.fbx	FBX/jump/jump_forward_18.fbx	JumpForward
+FBX/105_41.fbx	FBX/jump/jump_forward_19.fbx	JumpForward
+FBX/105_42.fbx	FBX/jump/jump_forward_20.fbx	JumpForward
+FBX/105_43.fbx	FBX/jump/jump_forward_small_5.fbx	JumpSmallForward
+FBX/105_44.fbx	FBX/jump/jump_forward_small_6.fbx	JumpSmallForward
+FBX/105_45.fbx	FBX/jump/jump_forward_21.fbx	JumpForward
+FBX/105_46.fbx	FBX/jump/jump_turn_06.fbx	Jump Turn
+FBX/105_47.fbx	FBX/jump/jump_turn_07.fbx	Jump Turn
+FBX/105_48.fbx	FBX/jump/jump_turn_08.fbx	JumpTurn
+FBX/105_49.fbx	FBX/jump/jump_turn_09.fbx	Jump Turn
+FBX/105_50.fbx	FBX/jump/jump_turn_10.fbx	JumpTurn
+FBX/105_51.fbx	FBX/jump/jump_turn_far_2.fbx	FurtherJumpTurn
+FBX/105_52.fbx	FBX/jump/jump_turn_small_2.fbx	SmallJumpTurn
+FBX/105_53.fbx	FBX/jump/jump_turn_180_5.fbx	180
+FBX/105_54.fbx	FBX/jump/jump_turn_180_6.fbx	180
+FBX/105_55.fbx	FBX/jump/jump_turn_180_7.fbx	180
+FBX/105_56.fbx	FBX/jump/jump_turn_90_2.fbx	90
+FBX/105_57.fbx	FBX/locomotion/walk/walk_forward_11.fbx	WalkForward
+FBX/105_58.fbx	FBX/jump/jump_turn_270_2.fbx	270
+FBX/105_59.fbx	FBX/jump/jump_turn_360_stumble_2.fbx	360 smallStumble
+FBX/105_60.fbx	FBX/jump/jump_turn_360_5.fbx	360
+FBX/105_61.fbx	FBX/jump/jump_turn_360_6.fbx	360
+FBX/105_62.fbx	FBX/locomotion/walk_turn/walk_figure8_5.fbx	walkFigure8
+FBX/106_01.fbx	FBX/_review/unknown/unknown_106_01.fbx	clean
+FBX/106_02.fbx	FBX/_review/unknown/unknown_106_02.fbx	clean
+FBX/106_03.fbx	FBX/_review/unknown/unknown_106_03.fbx	clean
+FBX/106_04.fbx	FBX/_review/unknown/unknown_106_04.fbx	clean
+FBX/106_05.fbx	FBX/_review/unknown/unknown_106_05.fbx	clean
+FBX/106_06.fbx	FBX/_review/unknown/unknown_106_06.fbx	clean
+FBX/106_07.fbx	FBX/_review/unknown/unknown_106_07.fbx	clean
+FBX/106_08.fbx	FBX/_review/unknown/unknown_106_08.fbx	clean
+FBX/106_09.fbx	FBX/_review/unknown/unknown_106_09.fbx	clean
+FBX/106_10.fbx	FBX/_review/unknown/unknown_106_10.fbx	clean
+FBX/106_11.fbx	FBX/_review/unknown/unknown_106_11.fbx	clean
+FBX/106_12.fbx	FBX/_review/unknown/unknown_106_12.fbx	clean
+FBX/106_13.fbx	FBX/_review/unknown/unknown_106_13.fbx	clean
+FBX/106_14.fbx	FBX/_review/unknown/unknown_106_14.fbx	clean
+FBX/106_15.fbx	FBX/_review/unknown/unknown_106_15.fbx	106_15.amc
+FBX/106_16.fbx	FBX/_review/unknown/unknown_106_16.fbx	clean
+FBX/106_17.fbx	FBX/_review/unknown/unknown_106_17.fbx	clean
+FBX/106_18.fbx	FBX/_review/unknown/unknown_106_18.fbx	clean
+FBX/106_19.fbx	FBX/_review/unknown/unknown_106_19.fbx	clean
+FBX/106_20.fbx	FBX/_review/unknown/unknown_106_20.fbx	clean
+FBX/106_21.fbx	FBX/_review/unknown/unknown_106_21.fbx	bad AMC
+FBX/106_22.fbx	FBX/_review/unknown/unknown_106_22.fbx	clean
+FBX/106_23.fbx	FBX/_review/unknown/unknown_106_23.fbx	clean
+FBX/106_24.fbx	FBX/_review/unknown/unknown_106_24.fbx	clean
+FBX/106_25.fbx	FBX/_review/unknown/unknown_106_25.fbx	clean
+FBX/106_26.fbx	FBX/_review/unknown/unknown_106_26.fbx	clean
+FBX/106_27.fbx	FBX/_review/unknown/unknown_106_27.fbx	clean
+FBX/106_28.fbx	FBX/_review/unknown/unknown_106_28.fbx	clean
+FBX/106_29.fbx	FBX/_review/unknown/unknown_106_29.fbx	clean
+FBX/106_30.fbx	FBX/_review/unknown/unknown_106_30.fbx	clean
+FBX/106_31.fbx	FBX/_review/unknown/unknown_106_31.fbx	clean
+FBX/106_32.fbx	FBX/_review/unknown/unknown_106_32.fbx	clean
+FBX/106_33.fbx	FBX/_review/unknown/unknown_106_33.fbx	clean
+FBX/106_34.fbx	FBX/_review/unknown/unknown_106_34.fbx	clean
+FBX/107_01.fbx	FBX/locomotion/walk_terrain/walk_obstacles_05.fbx	Unknown
+FBX/107_02.fbx	FBX/locomotion/walk_terrain/walk_obstacles_06.fbx	Unknown
+FBX/107_03.fbx	FBX/locomotion/walk_terrain/walk_obstacles_07.fbx	Unknown
+FBX/107_04.fbx	FBX/locomotion/walk_terrain/walk_obstacles_08.fbx	Unknown
+FBX/107_05.fbx	FBX/locomotion/walk_terrain/walk_obstacles_09.fbx	Unknown
+FBX/107_06.fbx	FBX/locomotion/walk_terrain/walk_obstacles_10.fbx	Unknown
+FBX/107_07.fbx	FBX/locomotion/walk_terrain/walk_obstacles_11.fbx	Unknown
+FBX/107_08.fbx	FBX/locomotion/walk_terrain/walk_obstacles_12.fbx	Unknown
+FBX/107_09.fbx	FBX/locomotion/walk_terrain/walk_obstacles_13.fbx	Unknown
+FBX/107_10.fbx	FBX/locomotion/walk_terrain/walk_obstacles_14.fbx	Unknown
+FBX/107_11.fbx	FBX/locomotion/walk_terrain/walk_obstacles_15.fbx	Unknown
+FBX/107_12.fbx	FBX/locomotion/walk_terrain/walk_obstacles_16.fbx	Unknown
+FBX/107_13.fbx	FBX/locomotion/walk_terrain/walk_obstacles_17.fbx	Unknown
+FBX/107_14.fbx	FBX/locomotion/walk_terrain/walk_obstacles_18.fbx	Unknown
+FBX/108_01.fbx	FBX/locomotion/walk_terrain/walk_obstacles_19.fbx	Unknown
+FBX/108_02.fbx	FBX/locomotion/walk_terrain/walk_obstacles_20.fbx	Unknown
+FBX/108_03.fbx	FBX/locomotion/walk_terrain/walk_obstacles_21.fbx	Unknown
+FBX/108_04.fbx	FBX/locomotion/walk_terrain/walk_obstacles_22.fbx	Unknown
+FBX/108_05.fbx	FBX/locomotion/walk_terrain/walk_obstacles_23.fbx	Unknown
+FBX/108_06.fbx	FBX/locomotion/walk_terrain/walk_obstacles_24.fbx	Unknown
+FBX/108_07.fbx	FBX/locomotion/walk_terrain/walk_obstacles_25.fbx	Unknown
+FBX/108_08.fbx	FBX/locomotion/walk_terrain/walk_obstacles_26.fbx	Unknown
+FBX/108_09.fbx	FBX/locomotion/walk_terrain/walk_obstacles_27.fbx	Unknown
+FBX/108_10.fbx	FBX/locomotion/walk_terrain/walk_obstacles_28.fbx	Unknown
+FBX/108_11.fbx	FBX/locomotion/walk_terrain/walk_obstacles_29.fbx	Unknown
+FBX/108_12.fbx	FBX/locomotion/walk_terrain/walk_obstacles_30.fbx	Unknown
+FBX/108_13.fbx	FBX/locomotion/walk_terrain/walk_obstacles_31.fbx	Unknown
+FBX/108_14.fbx	FBX/locomotion/walk_terrain/walk_obstacles_32.fbx	Unknown
+FBX/108_15.fbx	FBX/locomotion/walk_terrain/walk_obstacles_33.fbx	Unknown
+FBX/108_16.fbx	FBX/locomotion/walk_terrain/walk_obstacles_34.fbx	Unknown
+FBX/108_17.fbx	FBX/locomotion/walk_terrain/walk_obstacles_35.fbx	Unknown
+FBX/108_18.fbx	FBX/locomotion/walk_terrain/walk_obstacles_36.fbx	Unknown
+FBX/108_19.fbx	FBX/locomotion/walk_terrain/walk_obstacles_37.fbx	Unknown
+FBX/108_20.fbx	FBX/locomotion/walk_terrain/walk_obstacles_38.fbx	Unknown
+FBX/108_21.fbx	FBX/locomotion/walk_terrain/walk_obstacles_39.fbx	Unknown
+FBX/108_22.fbx	FBX/locomotion/walk_terrain/walk_obstacles_40.fbx	Unknown
+FBX/108_23.fbx	FBX/locomotion/walk_terrain/walk_obstacles_41.fbx	Unknown
+FBX/108_24.fbx	FBX/locomotion/walk_terrain/walk_obstacles_42.fbx	Unknown
+FBX/108_25.fbx	FBX/locomotion/walk_terrain/walk_obstacles_43.fbx	Unknown
+FBX/108_26.fbx	FBX/locomotion/walk_terrain/walk_obstacles_44.fbx	Unknown
+FBX/108_27.fbx	FBX/locomotion/walk_terrain/walk_obstacles_45.fbx	Unknown
+FBX/108_28.fbx	FBX/locomotion/walk_terrain/walk_obstacles_46.fbx	Unknown
+FBX/111_01.fbx	FBX/locomotion/walk_back_side/walk_back_2.fbx	Walk backwards
+FBX/111_02.fbx	FBX/gesture/gesture_bow_1.fbx	Bow
+FBX/111_03.fbx	FBX/sit_lie/crawl.fbx	Crawling
+FBX/111_04.fbx	FBX/gesture/gesture_curtsey_1.fbx	Curtsey
+FBX/111_05.fbx	FBX/dance/dance_1.fbx	Dance
+FBX/111_06.fbx	FBX/sit_lie/stand_up_floor_1.fbx	Get up from floor
+FBX/111_07.fbx	FBX/sit_lie/stand_up_floor_2.fbx	Get up from floor
+FBX/111_08.fbx	FBX/sit_lie/stand_up_floor_3.fbx	Get up from floor
+FBX/111_09.fbx	FBX/sit_lie/stand_up_chair_1.fbx	Get up from chair
+FBX/111_10.fbx	FBX/sit_lie/stand_up_chair_2.fbx	get up from chair
+FBX/111_11.fbx	FBX/sit_lie/stand_up_chair_3.fbx	get up from chair
+FBX/111_12.fbx	FBX/sit_lie/lie_down.fbx	Lay down
+FBX/111_13.fbx	FBX/locomotion/walk_style/march_03.fbx	March
+FBX/111_14.fbx	FBX/locomotion/walk_style/walk_mope_1.fbx	Mope
+FBX/111_15.fbx	FBX/_review/calib/calib_motorcycle_pose_07.fbx	Motorcycle
+FBX/111_16.fbx	FBX/idle/peekaboo_1.fbx	Peekaboo
+FBX/111_17.fbx	FBX/objects/pick_up_2.fbx	Pick up
+FBX/111_18.fbx	FBX/objects/pick_up_3.fbx	Pick up
+FBX/111_19.fbx	FBX/combat/fight_punch_kick_1.fbx	Punch Kick
+FBX/111_20.fbx	FBX/gesture/rhyme_ring_around_rosie_1.fbx	Ring around the rosie
+FBX/111_21.fbx	FBX/sit_lie/lie_roll_over.fbx	Roll over
+FBX/111_22.fbx	FBX/_review/calib/calib_range_of_motion_06.fbx	Range of motion
+FBX/111_23.fbx	FBX/locomotion/run/run_13.fbx	Run
+FBX/111_24.fbx	FBX/locomotion/run/run_14.fbx	Run
+FBX/111_25.fbx	FBX/gesture/gesture_shrug_1.fbx	Shrug
+FBX/111_26.fbx	FBX/locomotion/walk_back_side/walk_sideways_1.fbx	Walk sideways
+FBX/111_27.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_9.fbx	Walking up stairs
+FBX/111_28.fbx	FBX/idle/idle_2.fbx	Standing still
+FBX/111_29.fbx	FBX/locomotion/step/step_over_1.fbx	Stepping over
+FBX/111_30.fbx	FBX/locomotion/step/step_over_2.fbx	Stepping over
+FBX/111_31.fbx	FBX/locomotion/step/step_up_down.fbx	Stepping up / stepping down
+FBX/111_32.fbx	FBX/fitness/stretch_yawn_1.fbx	Stretch and yawn
+FBX/111_33.fbx	FBX/sports/ball/throw_1.fbx	Throwing
+FBX/111_34.fbx	FBX/locomotion/walk/walk_089.fbx	Walk
+FBX/111_35.fbx	FBX/locomotion/walk/walk_090.fbx	Walk
+FBX/111_36.fbx	FBX/locomotion/walk_terrain/walk_carry_1.fbx	Walk and carry
+FBX/111_37.fbx	FBX/gesture/gesture_wave_1.fbx	Wave
+FBX/111_38.fbx	FBX/fitness/yoga_1.fbx	Yoga
+FBX/111_39.fbx	FBX/fitness/yoga_2.fbx	Yoga
+FBX/111_40.fbx	FBX/fitness/yoga_3.fbx	Yoga
+FBX/111_41.fbx	FBX/fitness/yoga_4.fbx	Yoga
+FBX/113_01.fbx	FBX/locomotion/walk_back_side/walk_back_3.fbx	Walk backwards
+FBX/113_02.fbx	FBX/gesture/gesture_bow_2.fbx	Bow
+FBX/113_03.fbx	FBX/gesture/gesture_curtsey_2.fbx	Curtsey
+FBX/113_04.fbx	FBX/dance/dance_2.fbx	Dance
+FBX/113_05.fbx	FBX/locomotion/walk_turn/walk_figure8_square_4.fbx	Walk digital 8
+FBX/113_06.fbx	FBX/locomotion/walk_turn/walk_figure8_6.fbx	Walk figure 8
+FBX/113_07.fbx	FBX/locomotion/run/run_15.fbx	Run
+FBX/113_08.fbx	FBX/sit_lie/lie_down_stand_up_1.fbx	Lay down and get up
+FBX/113_09.fbx	FBX/locomotion/walk_style/march_04.fbx	March
+FBX/113_10.fbx	FBX/locomotion/walk_style/walk_mope_2.fbx	Walk, mope around
+FBX/113_11.fbx	FBX/_review/calib/calib_motorcycle_pose_08.fbx	Motorcycle
+FBX/113_12.fbx	FBX/idle/peekaboo_2.fbx	Peekaboo
+FBX/113_13.fbx	FBX/combat/fight_punch_kick_2.fbx	Punch and kick
+FBX/113_14.fbx	FBX/gesture/rhyme_ring_around_rosie_2.fbx	Ring around the rosie
+FBX/113_15.fbx	FBX/sit_lie/sit_chair_stand.fbx	Sit in chair and get up
+FBX/113_16.fbx	FBX/gesture/gesture_shrug_2.fbx	Shrug
+FBX/113_17.fbx	FBX/locomotion/walk_back_side/walk_sideways_2.fbx	Walk sideway
+FBX/113_18.fbx	FBX/locomotion/walk_back_side/walk_sideways_3.fbx	Walk sideways
+FBX/113_19.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_down_1.fbx	Walking up and down stairs
+FBX/113_20.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_down_2.fbx	Walk up and down stairs
+FBX/113_21.fbx	FBX/idle/idle_3.fbx	Standing Still
+FBX/113_22.fbx	FBX/locomotion/step/step_over_3.fbx	Step over
+FBX/113_23.fbx	FBX/fitness/stretch_yawn_2.fbx	Stretch and yawn
+FBX/113_24.fbx	FBX/sports/ball/throw_2.fbx	Throw
+FBX/113_25.fbx	FBX/locomotion/walk/walk_091.fbx	Walk
+FBX/113_26.fbx	FBX/locomotion/walk_terrain/walk_carry_2.fbx	Walk and carry
+FBX/113_27.fbx	FBX/gesture/gesture_wave_2.fbx	Wave
+FBX/113_28.fbx	FBX/fitness/yoga_5.fbx	Yoga
+FBX/113_29.fbx	FBX/fitness/yoga_6.fbx	Yoga
+FBX/114_01.fbx	FBX/_review/calib/calib_motorcycle_pose_09.fbx	Motorcycle
+FBX/114_02.fbx	FBX/sit_lie/stand_up_from_lying.fbx	Getting up from laying down
+FBX/114_03.fbx	FBX/_review/calib/calib_range_of_motion_07.fbx	Range of motion
+FBX/114_04.fbx	FBX/sit_lie/stand_up_chair_4.fbx	Getting up from chair
+FBX/114_05.fbx	FBX/sit_lie/sit_chair.fbx	Sitting in chair
+FBX/114_06.fbx	FBX/sit_lie/stand_up_chair_5.fbx	Getting up from chair
+FBX/114_07.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_down_3.fbx	Walking up and down stairs
+FBX/114_08.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_down_4.fbx	Walking up and down stairs
+FBX/114_09.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_down_5.fbx	Walking up and down stairs
+FBX/114_10.fbx	FBX/fitness/stretch_3.fbx	Stretching
+FBX/114_11.fbx	FBX/sit_lie/lie_down_stand_up_2.fbx	Laying down and getting up
+FBX/114_12.fbx	FBX/fitness/stretch_4.fbx	Stretching
+FBX/114_13.fbx	FBX/locomotion/walk/walk_092.fbx	Walk
+FBX/114_14.fbx	FBX/locomotion/walk/walk_093.fbx	Walk
+FBX/114_15.fbx	FBX/locomotion/walk/walk_094.fbx	Walk
+FBX/114_16.fbx	FBX/sit_lie/sit_stretch.fbx	Sit down and stretch
+FBX/115_01.fbx	FBX/objects/pick_up_box_bend_waist_1.fbx	Pick up box, bend from waist
+FBX/115_02.fbx	FBX/objects/pick_up_box_bend_waist_2.fbx	Pick box up, bend from waist
+FBX/115_03.fbx	FBX/objects/pick_up_box_bend_waist_3.fbx	Pick box up, bend from waist
+FBX/115_04.fbx	FBX/objects/pick_up_box_bend_waist_4.fbx	Pick box up, bend from waist
+FBX/115_05.fbx	FBX/objects/pick_up_box_bend_waist_5.fbx	Pick box up, bend from waist
+FBX/115_06.fbx	FBX/objects/pick_up_box_bend_knees_1.fbx	Picking box up, bending knees
+FBX/115_07.fbx	FBX/objects/pick_up_box_bend_knees_2.fbx	Picking box up, bending knees
+FBX/115_08.fbx	FBX/objects/pick_up_box_bend_knees_3.fbx	Picking box up, bending knees
+FBX/115_09.fbx	FBX/objects/pick_up_box_bend_knees_4.fbx	Picking box up, bending knees
+FBX/115_10.fbx	FBX/objects/pick_up_box_bend_waist_6.fbx	Pick box up, bend from waist
+FBX/117_01.fbx	FBX/_review/unknown/unknown_117_01.fbx	
+FBX/117_02.fbx	FBX/_review/unknown/unknown_117_02.fbx	
+FBX/117_03.fbx	FBX/_review/unknown/unknown_117_03.fbx	
+FBX/117_04.fbx	FBX/_review/unknown/unknown_117_04.fbx	
+FBX/117_05.fbx	FBX/_review/unknown/unknown_117_05.fbx	
+FBX/117_06.fbx	FBX/_review/unknown/unknown_117_06.fbx	
+FBX/117_07.fbx	FBX/_review/unknown/unknown_117_07.fbx	
+FBX/117_08.fbx	FBX/_review/unknown/unknown_117_08.fbx	
+FBX/117_09.fbx	FBX/_review/unknown/unknown_117_09.fbx	
+FBX/117_10.fbx	FBX/_review/unknown/unknown_117_10.fbx	
+FBX/117_11.fbx	FBX/_review/unknown/unknown_117_11.fbx	
+FBX/117_12.fbx	FBX/_review/unknown/unknown_117_12.fbx	
+FBX/117_13.fbx	FBX/_review/unknown/unknown_117_13.fbx	
+FBX/117_14.fbx	FBX/_review/unknown/unknown_117_14.fbx	
+FBX/117_15.fbx	FBX/_review/unknown/unknown_117_15.fbx	
+FBX/118_01.fbx	FBX/jump/jump_07.fbx	Jump
+FBX/118_02.fbx	FBX/jump/jump_08.fbx	Jump
+FBX/118_03.fbx	FBX/jump/jump_09.fbx	Jump
+FBX/118_04.fbx	FBX/jump/jump_10.fbx	Jump
+FBX/118_05.fbx	FBX/jump/jump_11.fbx	Jump
+FBX/118_06.fbx	FBX/jump/jump_12.fbx	Jump
+FBX/118_07.fbx	FBX/jump/jump_13.fbx	Jump
+FBX/118_08.fbx	FBX/jump/jump_14.fbx	Jump
+FBX/118_09.fbx	FBX/jump/jump_15.fbx	Jump
+FBX/118_10.fbx	FBX/jump/jump_16.fbx	Jump
+FBX/118_11.fbx	FBX/jump/jump_17.fbx	Jump
+FBX/118_12.fbx	FBX/jump/jump_18.fbx	Jump
+FBX/118_13.fbx	FBX/jump/jump_19.fbx	Jump
+FBX/118_14.fbx	FBX/jump/jump_20.fbx	Jump
+FBX/118_15.fbx	FBX/jump/jump_21.fbx	Jump
+FBX/118_16.fbx	FBX/jump/jump_22.fbx	Jump
+FBX/118_17.fbx	FBX/jump/jump_23.fbx	Jump
+FBX/118_18.fbx	FBX/jump/jump_24.fbx	Jump
+FBX/118_19.fbx	FBX/jump/jump_25.fbx	Jump
+FBX/118_20.fbx	FBX/jump/jump_26.fbx	Jump
+FBX/118_21.fbx	FBX/jump/jump_27.fbx	Jump
+FBX/118_22.fbx	FBX/jump/jump_28.fbx	Jump
+FBX/118_23.fbx	FBX/jump/jump_29.fbx	Jump
+FBX/118_24.fbx	FBX/jump/jump_30.fbx	Jump
+FBX/118_25.fbx	FBX/jump/jump_31.fbx	Jump
+FBX/118_26.fbx	FBX/jump/jump_32.fbx	Jump
+FBX/118_27.fbx	FBX/jump/jump_33.fbx	Jump
+FBX/118_28.fbx	FBX/jump/jump_34.fbx	Jump
+FBX/118_29.fbx	FBX/jump/jump_35.fbx	Jump
+FBX/118_30.fbx	FBX/jump/jump_36.fbx	Jump
+FBX/118_31.fbx	FBX/_review/calib/calib_motorcycle_pose_10.fbx	Motorcycle
+FBX/118_32.fbx	FBX/_review/calib/calib_range_of_motion_08.fbx	Range of motion
+FBX/120_01.fbx	FBX/locomotion/turn/turn_alien.fbx	Alien Turn
+FBX/120_02.fbx	FBX/locomotion/walk_style/walk_gorilla.fbx	Gorilla
+FBX/120_03.fbx	FBX/styled/cartoon/cast_spell_cartoon.fbx	Mickey cast spell
+FBX/120_04.fbx	FBX/styled/cartoon/conduct_cartoon.fbx	Mickey Conducting
+FBX/120_05.fbx	FBX/styled/cartoon/dance_cartoon_1.fbx	Mickey Dance
+FBX/120_06.fbx	FBX/styled/cartoon/dance_cartoon_2.fbx	Mickey Dance
+FBX/120_07.fbx	FBX/styled/cartoon/dance_cartoon_3.fbx	Mickey Dance
+FBX/120_08.fbx	FBX/styled/cartoon/sneak_cartoon_1.fbx	Mickey sneaky walk
+FBX/120_09.fbx	FBX/styled/cartoon/sneak_cartoon_2.fbx	Mickey sneaking walk
+FBX/120_10.fbx	FBX/styled/cartoon/sneak_cartoon_3.fbx	Mickey sneaking walk
+FBX/120_11.fbx	FBX/styled/cartoon/sneak_cartoon_4.fbx	Mickey sneaking walk
+FBX/120_12.fbx	FBX/styled/cartoon/sneak_cartoon_5.fbx	Mickey sneaking walk
+FBX/120_13.fbx	FBX/styled/cartoon/sneak_cartoon_6.fbx	Mickey sneaking walk
+FBX/120_14.fbx	FBX/styled/cartoon/sneak_cartoon_7.fbx	Mickey sneaking walk
+FBX/120_15.fbx	FBX/styled/cartoon/emote_surprised_cartoon_1.fbx	Mickey Surprised
+FBX/120_16.fbx	FBX/styled/cartoon/emote_surprised_cartoon_2.fbx	Mickey Surprised
+FBX/120_17.fbx	FBX/styled/cartoon/walk_cartoon_1.fbx	Mickey Walk
+FBX/120_18.fbx	FBX/styled/cartoon/walk_cartoon_2.fbx	Mickey Walk
+FBX/120_19.fbx	FBX/locomotion/walk/walk_slow_09.fbx	Walk slow
+FBX/120_20.fbx	FBX/locomotion/walk/walk_095.fbx	Walk
+FBX/120_21.fbx	FBX/locomotion/walk_style/walk_robot.fbx	Robot
+FBX/120_22.fbx	FBX/locomotion/walk_style/walk_zombie_2.fbx	Zombie
+FBX/121_01.fbx	FBX/_review/unknown/unknown_121_01.fbx	
+FBX/121_02.fbx	FBX/_review/unknown/unknown_121_02.fbx	
+FBX/121_03.fbx	FBX/_review/unknown/unknown_121_03.fbx	
+FBX/121_04.fbx	FBX/_review/unknown/unknown_121_04.fbx	
+FBX/121_05.fbx	FBX/_review/unknown/unknown_121_05.fbx	
+FBX/121_06.fbx	FBX/_review/unknown/unknown_121_06.fbx	
+FBX/121_07.fbx	FBX/_review/unknown/unknown_121_07.fbx	
+FBX/121_08.fbx	FBX/_review/unknown/unknown_121_08.fbx	
+FBX/121_09.fbx	FBX/_review/unknown/unknown_121_09.fbx	
+FBX/121_10.fbx	FBX/_review/unknown/unknown_121_10.fbx	
+FBX/121_11.fbx	FBX/_review/unknown/unknown_121_11.fbx	
+FBX/121_12.fbx	FBX/_review/unknown/unknown_121_12.fbx	
+FBX/121_13.fbx	FBX/_review/unknown/unknown_121_13.fbx	
+FBX/121_14.fbx	FBX/_review/unknown/unknown_121_14.fbx	
+FBX/121_15.fbx	FBX/_review/unknown/unknown_121_15.fbx	
+FBX/121_16.fbx	FBX/_review/unknown/unknown_121_16.fbx	
+FBX/121_17.fbx	FBX/_review/unknown/unknown_121_17.fbx	
+FBX/121_18.fbx	FBX/_review/unknown/unknown_121_18.fbx	
+FBX/121_19.fbx	FBX/_review/unknown/unknown_121_19.fbx	
+FBX/121_20.fbx	FBX/_review/unknown/unknown_121_20.fbx	
+FBX/121_21.fbx	FBX/_review/unknown/unknown_121_21.fbx	
+FBX/121_22.fbx	FBX/_review/unknown/unknown_121_22.fbx	
+FBX/121_23.fbx	FBX/_review/unknown/unknown_121_23.fbx	
+FBX/121_24.fbx	FBX/_review/unknown/unknown_121_24.fbx	
+FBX/121_25.fbx	FBX/_review/unknown/unknown_121_25.fbx	
+FBX/121_26.fbx	FBX/_review/unknown/unknown_121_26.fbx	
+FBX/121_27.fbx	FBX/_review/unknown/unknown_121_27.fbx	
+FBX/121_28.fbx	FBX/_review/unknown/unknown_121_28.fbx	
+FBX/121_29.fbx	FBX/_review/unknown/unknown_121_29.fbx	
+FBX/121_30.fbx	FBX/_review/unknown/unknown_121_30.fbx	
+FBX/121_31.fbx	FBX/_review/unknown/unknown_121_31.fbx	
+FBX/121_32.fbx	FBX/_review/unknown/unknown_121_32.fbx	
+FBX/121_33.fbx	FBX/_review/unknown/unknown_121_33.fbx	
+FBX/121_34.fbx	FBX/_review/unknown/unknown_121_34.fbx	
+FBX/121_35.fbx	FBX/_review/unknown/unknown_121_35.fbx	
+FBX/121_36.fbx	FBX/_review/unknown/unknown_121_36.fbx	
+FBX/122_01.fbx	FBX/locomotion/step/step_varied_01.fbx	clean
+FBX/122_02.fbx	FBX/locomotion/step/step_varied_02.fbx	clean
+FBX/122_03.fbx	FBX/locomotion/step/step_varied_03.fbx	clean
+FBX/122_04.fbx	FBX/locomotion/step/step_varied_04.fbx	clean
+FBX/122_05.fbx	FBX/locomotion/step/step_varied_05.fbx	clean
+FBX/122_06.fbx	FBX/locomotion/step/step_varied_06.fbx	clean
+FBX/122_07.fbx	FBX/locomotion/step/step_varied_07.fbx	clean
+FBX/122_08.fbx	FBX/locomotion/step/step_varied_08.fbx	clean
+FBX/122_09.fbx	FBX/locomotion/step/step_varied_09.fbx	clean
+FBX/122_10.fbx	FBX/locomotion/step/step_varied_10.fbx	clean
+FBX/122_11.fbx	FBX/locomotion/step/step_varied_11.fbx	Unknown
+FBX/122_12.fbx	FBX/locomotion/step/step_varied_12.fbx	clean
+FBX/122_13.fbx	FBX/locomotion/step/step_varied_13.fbx	clean
+FBX/122_14.fbx	FBX/locomotion/step/step_varied_14.fbx	clean
+FBX/122_15.fbx	FBX/locomotion/step/step_varied_15.fbx	clean
+FBX/122_16.fbx	FBX/locomotion/step/step_varied_16.fbx	clean
+FBX/122_17.fbx	FBX/locomotion/step/step_varied_17.fbx	clean
+FBX/122_18.fbx	FBX/locomotion/step/step_varied_18.fbx	clean
+FBX/122_19.fbx	FBX/locomotion/step/step_varied_19.fbx	clean
+FBX/122_20.fbx	FBX/locomotion/step/step_varied_20.fbx	clean
+FBX/122_21.fbx	FBX/locomotion/step/step_varied_21.fbx	clean
+FBX/122_22.fbx	FBX/locomotion/step/step_varied_22.fbx	clean
+FBX/122_23.fbx	FBX/locomotion/step/step_varied_23.fbx	clean
+FBX/122_24.fbx	FBX/locomotion/step/step_varied_24.fbx	clean
+FBX/122_25.fbx	FBX/locomotion/step/step_varied_25.fbx	clean
+FBX/122_26.fbx	FBX/locomotion/step/step_varied_26.fbx	clean
+FBX/122_27.fbx	FBX/locomotion/step/step_varied_27.fbx	clean
+FBX/122_28.fbx	FBX/locomotion/step/step_varied_28.fbx	clean
+FBX/122_29.fbx	FBX/locomotion/step/step_varied_29.fbx	clean
+FBX/122_30.fbx	FBX/locomotion/step/step_varied_30.fbx	clean
+FBX/122_31.fbx	FBX/locomotion/step/step_varied_31.fbx	clean
+FBX/122_32.fbx	FBX/locomotion/step/step_varied_32.fbx	clean
+FBX/122_33.fbx	FBX/locomotion/step/step_varied_33.fbx	clean
+FBX/122_34.fbx	FBX/locomotion/step/step_varied_34.fbx	clean
+FBX/122_35.fbx	FBX/locomotion/step/step_varied_35.fbx	clean
+FBX/122_36.fbx	FBX/locomotion/step/step_varied_36.fbx	clean
+FBX/122_37.fbx	FBX/locomotion/step/step_varied_37.fbx	clean
+FBX/122_38.fbx	FBX/locomotion/step/step_varied_38.fbx	clean
+FBX/122_39.fbx	FBX/locomotion/step/step_varied_39.fbx	clean
+FBX/122_40.fbx	FBX/locomotion/step/step_varied_40.fbx	clean
+FBX/122_41.fbx	FBX/locomotion/step/step_varied_41.fbx	clean
+FBX/122_42.fbx	FBX/locomotion/step/step_varied_42.fbx	clean
+FBX/122_43.fbx	FBX/locomotion/step/step_varied_43.fbx	clean
+FBX/122_44.fbx	FBX/locomotion/step/step_varied_44.fbx	clean
+FBX/122_45.fbx	FBX/locomotion/step/step_varied_45.fbx	clean
+FBX/122_46.fbx	FBX/locomotion/step/step_varied_46.fbx	clean
+FBX/122_47.fbx	FBX/locomotion/step/step_varied_47.fbx	clean
+FBX/122_48.fbx	FBX/locomotion/step/step_varied_48.fbx	clean
+FBX/122_49.fbx	FBX/locomotion/step/step_varied_49.fbx	clean
+FBX/122_50.fbx	FBX/locomotion/step/step_varied_50.fbx	clean
+FBX/122_51.fbx	FBX/locomotion/step/step_varied_51.fbx	clean
+FBX/122_52.fbx	FBX/locomotion/step/step_varied_52.fbx	clean
+FBX/122_53.fbx	FBX/locomotion/step/step_varied_53.fbx	clean
+FBX/122_54.fbx	FBX/locomotion/step/step_varied_54.fbx	clean
+FBX/122_55.fbx	FBX/locomotion/step/step_varied_55.fbx	clean
+FBX/122_56.fbx	FBX/locomotion/step/step_varied_56.fbx	clean
+FBX/122_57.fbx	FBX/locomotion/step/step_varied_57.fbx	clean
+FBX/122_58.fbx	FBX/locomotion/step/step_varied_58.fbx	cleaned
+FBX/122_59.fbx	FBX/locomotion/step/step_varied_59.fbx	clean
+FBX/122_60.fbx	FBX/locomotion/step/step_varied_60.fbx	clean
+FBX/122_61.fbx	FBX/locomotion/step/step_varied_61.fbx	clean
+FBX/122_62.fbx	FBX/locomotion/step/step_varied_62.fbx	clean
+FBX/122_63.fbx	FBX/locomotion/step/step_varied_63.fbx	clean
+FBX/122_64.fbx	FBX/locomotion/step/step_varied_64.fbx	clean
+FBX/122_65.fbx	FBX/locomotion/step/step_varied_65.fbx	clean
+FBX/122_66.fbx	FBX/locomotion/step/step_varied_66.fbx	clean
+FBX/122_67.fbx	FBX/locomotion/step/step_varied_67.fbx	clean
+FBX/122_68.fbx	FBX/locomotion/step/step_varied_68.fbx	clean
+FBX/123_01.fbx	FBX/objects/carry_suitcase_15lb_1.fbx	15.5 lbs
+FBX/123_02.fbx	FBX/objects/carry_suitcase_15lb_2.fbx	15.5 lbs
+FBX/123_03.fbx	FBX/objects/carry_suitcase_19lb_08.fbx	19.5lb
+FBX/123_04.fbx	FBX/objects/carry_suitcase_19lb_09.fbx	19.5 lbs
+FBX/123_05.fbx	FBX/objects/carry_suitcase_19lb_10.fbx	19.5 lbs
+FBX/123_06.fbx	FBX/objects/carry_suitcase_19lb_11.fbx	19.5 lbs
+FBX/123_07.fbx	FBX/objects/carry_suitcase_12lb_5.fbx	12.5lb
+FBX/123_08.fbx	FBX/objects/carry_suitcase_12lb_6.fbx	12.5 lbs
+FBX/123_09.fbx	FBX/objects/carry_suitcase_12lb_7.fbx	12.5 lbs
+FBX/123_10.fbx	FBX/objects/carry_suitcase_12lb_8.fbx	12.5lb
+FBX/123_11.fbx	FBX/objects/carry_suitcase_15lb_3.fbx	15.5 lbs
+FBX/123_12.fbx	FBX/objects/carry_suitcase_15lb_4.fbx	15.5 lbs
+FBX/123_13.fbx	FBX/objects/carry_suitcase_15lb_5.fbx	15.5 lbs
+FBX/124_01.fbx	FBX/sports/ball/baseball_pitch_1.fbx	Baseball Pitch
+FBX/124_02.fbx	FBX/sports/ball/baseball_pitch_2.fbx	Baseball Pitch
+FBX/124_03.fbx	FBX/sports/basketball/bball_shoot.fbx	Basketball Shoot
+FBX/124_04.fbx	FBX/sports/basketball/bball_free_throw.fbx	Basketball Free Throw
+FBX/124_05.fbx	FBX/sports/basketball/bball_jump_shot.fbx	Basketball Jump Shot
+FBX/124_06.fbx	FBX/sports/basketball/bball_layup.fbx	Basketball Lay Up
+FBX/124_07.fbx	FBX/sports/ball/baseball_swing.fbx	Baseball Swing
+FBX/124_08.fbx	FBX/sports/ball/baseball_bunt.fbx	Baseball Bunt
+FBX/124_09.fbx	FBX/sports/ball/throw_frisbee_2.fbx	Frisbee
+FBX/124_10.fbx	FBX/_review/calib/calib_motorcycle_pose_11.fbx	Motorcycle
+FBX/124_11.fbx	FBX/jump/jump_two_feet.fbx	2 Foot Jump
+FBX/124_12.fbx	FBX/sports/ball/throw_underhand.fbx	Underhand Toss
+FBX/124_13.fbx	FBX/sports/ball/softball_pitch.fbx	Underhand Fast Pitch
+FBX/125_01.fbx	FBX/sports/swim/swim_breaststroke_1.fbx	Breast Stroke
+FBX/125_02.fbx	FBX/sports/swim/swim_breaststroke_2.fbx	Breast Stroke
+FBX/125_03.fbx	FBX/sports/swim/swim_breaststroke_3.fbx	Break Stroke
+FBX/125_04.fbx	FBX/sports/swim/swim_breaststroke_4.fbx	Breast Stroke
+FBX/125_05.fbx	FBX/sports/swim/swim_butterfly_1.fbx	Butterfly
+FBX/125_06.fbx	FBX/sports/swim/swim_freestyle_1.fbx	Free Style
+FBX/125_07.fbx	FBX/_review/calib/calib_motorcycle_pose_12.fbx	Motorcycle
+FBX/126_01.fbx	FBX/sports/swim/swim_backstroke_1.fbx	Back Stroke
+FBX/126_02.fbx	FBX/sports/swim/swim_backstroke_2.fbx	Back Stroke
+FBX/126_03.fbx	FBX/sports/swim/swim_breaststroke_5.fbx	Breast Stroke
+FBX/126_04.fbx	FBX/sports/swim/swim_breaststroke_6.fbx	Breast Stroke
+FBX/126_05.fbx	FBX/sports/swim/swim_breaststroke_7.fbx	Breast Stroke
+FBX/126_06.fbx	FBX/sports/swim/swim_butterfly_2.fbx	Fly Stroke
+FBX/126_07.fbx	FBX/sports/swim/swim_butterfly_3.fbx	Fly Stroke
+FBX/126_08.fbx	FBX/sports/swim/swim_butterfly_4.fbx	Fly Stroke
+FBX/126_09.fbx	FBX/sports/swim/swim_butterfly_5.fbx	Fly Stroke
+FBX/126_10.fbx	FBX/sports/swim/swim_freestyle_2.fbx	Free Style
+FBX/126_11.fbx	FBX/sports/swim/swim_freestyle_3.fbx	Free Style
+FBX/126_12.fbx	FBX/sports/swim/swim_freestyle_4.fbx	Free Style
+FBX/126_13.fbx	FBX/_review/calib/calib_motorcycle_pose_13.fbx	Motorcycle
+FBX/126_14.fbx	FBX/_review/calib/calib_range_of_motion_09.fbx	Range of Motion
+FBX/127_01.fbx	FBX/_review/calib/calib_motorcycle_pose_14.fbx	Motorcycle
+FBX/127_02.fbx	FBX/_review/calib/calib_range_of_motion_10.fbx	Range of Motion
+FBX/127_03.fbx	FBX/locomotion/run/run_16.fbx	Run
+FBX/127_04.fbx	FBX/locomotion/walk/walk_to_run.fbx	Walk to Run
+FBX/127_05.fbx	FBX/locomotion/run/run_stop_quick.fbx	Run to Quick Stop
+FBX/127_06.fbx	FBX/locomotion/run/run_17.fbx	Run
+FBX/127_07.fbx	FBX/locomotion/run/run_18.fbx	Run
+FBX/127_08.fbx	FBX/locomotion/run/run_19.fbx	Run
+FBX/127_09.fbx	FBX/locomotion/run/run_right_1.fbx	Run Right
+FBX/127_10.fbx	FBX/locomotion/run/run_right_2.fbx	Run Right
+FBX/127_11.fbx	FBX/locomotion/run/run_left_1.fbx	Run Left
+FBX/127_12.fbx	FBX/locomotion/run/run_left_2.fbx	Run Left
+FBX/127_13.fbx	FBX/locomotion/run/run_sidestep_left.fbx	Run Side Step Left
+FBX/127_14.fbx	FBX/locomotion/run/run_sidestep_right.fbx	Run Side Step Right
+FBX/127_15.fbx	FBX/locomotion/run/run_turn_left.fbx	Run Turn Left
+FBX/127_16.fbx	FBX/locomotion/run/run_turn_right.fbx	Run Turn Right
+FBX/127_17.fbx	FBX/locomotion/run/run_stop_run_1.fbx	Run Stop Run
+FBX/127_18.fbx	FBX/locomotion/run/run_stop_run_2.fbx	Run Stop Run
+FBX/127_19.fbx	FBX/locomotion/run/run_stop_quick_run_1.fbx	Run Quick Stop Run
+FBX/127_20.fbx	FBX/locomotion/run/run_stop_quick_run_2.fbx	Run Quick Stop Run
+FBX/127_21.fbx	FBX/locomotion/run/run_jump_stop_run_1.fbx	Run Jump Stop Run
+FBX/127_22.fbx	FBX/locomotion/run/run_jump_stop_run_2.fbx	Run Jump Stop Run
+FBX/127_23.fbx	FBX/locomotion/run/run_dive_roll_run_1.fbx	Run Dive Over Roll Run
+FBX/127_24.fbx	FBX/locomotion/run/run_dive_roll_run_2.fbx	Run Dive Over Roll Run
+FBX/127_25.fbx	FBX/locomotion/run/run_jump_over_1.fbx	Run Jump Over
+FBX/127_26.fbx	FBX/locomotion/run/run_jump_over_2.fbx	Run Jump Over
+FBX/127_27.fbx	FBX/locomotion/run/run_jump_over_3.fbx	Run Jump Over
+FBX/127_28.fbx	FBX/locomotion/run/run_jump_over_4.fbx	Run Jump Over
+FBX/127_29.fbx	FBX/locomotion/run/run_duck_under_1.fbx	Run Duck Underneath
+FBX/127_30.fbx	FBX/locomotion/run/run_duck_under_2.fbx	Run Duck Underneath
+FBX/127_31.fbx	FBX/locomotion/run/run_duck_under_3.fbx	Run Duck Underneath
+FBX/127_32.fbx	FBX/locomotion/run/run_duck_under_4.fbx	Run Duck Underneath
+FBX/127_33.fbx	FBX/locomotion/run/run_over_1.fbx	Run Over
+FBX/127_34.fbx	FBX/locomotion/run/run_over_2.fbx	Run Over
+FBX/127_35.fbx	FBX/locomotion/run/run_over_3.fbx	Run Over
+FBX/127_36.fbx	FBX/locomotion/run/run_over_4.fbx	Run Over
+FBX/127_37.fbx	FBX/locomotion/run/run_duck_under_5.fbx	Run Duck Underneath
+FBX/127_38.fbx	FBX/locomotion/run/run_duck_under_6.fbx	Run Duck Underneath
+FBX/128_01.fbx	FBX/_review/calib/calib_motorcycle_pose_15.fbx	Motorcycle
+FBX/128_02.fbx	FBX/locomotion/run/run_left_3.fbx	Run Left
+FBX/128_03.fbx	FBX/locomotion/run/run_right_3.fbx	Run Right
+FBX/128_04.fbx	FBX/locomotion/run/run_duck_under_7.fbx	Run Duck Underneath
+FBX/128_05.fbx	FBX/locomotion/run/run_stop_run_3.fbx	Run Stop Run
+FBX/128_06.fbx	FBX/locomotion/run/run_stop_run_4.fbx	Run Stop Run
+FBX/128_07.fbx	FBX/locomotion/run/run_stop_run_5.fbx	Run Stop Run
+FBX/128_08.fbx	FBX/locomotion/run/run_stop_run_6.fbx	Run Stop Run
+FBX/128_09.fbx	FBX/locomotion/run/run_roll_under.fbx	Run Roll Underneath
+FBX/128_10.fbx	FBX/locomotion/run/run_dive_roll_run_3.fbx	Run Dive Over Roll Run
+FBX/128_11.fbx	FBX/locomotion/run/run_dive_roll_run_4.fbx	Run Dive Over Roll Run
+FBX/131_01.fbx	FBX/styled/mj/walk_start_stop_mj_1.fbx	Start Walk Stop
+FBX/131_02.fbx	FBX/styled/mj/walk_start_stop_mj_2.fbx	Start Walk Stop
+FBX/131_03.fbx	FBX/styled/mj/hop_start_stop_mj_1.fbx	Start Hop Stop
+FBX/131_04.fbx	FBX/styled/mj/hop_start_stop_mj_2.fbx	Start Hop Stop
+FBX/131_05.fbx	FBX/styled/mj/duck_under_start_stop_mj_1.fbx	Start Duck Underneath Stop
+FBX/131_06.fbx	FBX/styled/mj/duck_under_start_stop_mj_2.fbx	Start Duck Underneath Stop
+FBX/131_07.fbx	FBX/styled/mj/jump_stop_mj_1.fbx	Jump Stop
+FBX/131_08.fbx	FBX/styled/mj/jump_stop_mj_2.fbx	Jump Stop
+FBX/131_09.fbx	FBX/styled/mj/walk_start_left_mj_1.fbx	Start Walk Left
+FBX/131_10.fbx	FBX/styled/mj/walk_start_left_mj_2.fbx	Start Walk Left
+FBX/131_11.fbx	FBX/styled/mj/walk_start_left_mj_3.fbx	Start Walk Left
+FBX/131_12.fbx	FBX/styled/mj/walk_start_right_mj_1.fbx	Start Walk Right
+FBX/131_13.fbx	FBX/styled/mj/walk_start_right_mj_2.fbx	Start Walk Right
+FBX/131_14.fbx	FBX/styled/mj/walk_start_right_mj_3.fbx	Start Walk Right
+FBX/132_01.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_01.fbx	Walk With Arms Out,  balancing
+FBX/132_02.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_02.fbx	Walk With Arms Out,  balancing
+FBX/132_03.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_03.fbx	Walk With Arms Out,  balancing
+FBX/132_04.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_04.fbx	Walk With Arms Out,  balancing
+FBX/132_05.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_05.fbx	Walk With Arms Out,  balancing
+FBX/132_06.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_06.fbx	Walk With Arms Out,  balancing
+FBX/132_07.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_07.fbx	Walk With Arms Out,  balancing
+FBX/132_08.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_08.fbx	Walk With Arms Out,  balancing
+FBX/132_09.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_09.fbx	Walk With Arms Out,  balancing
+FBX/132_10.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_10.fbx	Walk With Arms Out,  balancing
+FBX/132_11.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_11.fbx	Walk With Arms Out,  balancing
+FBX/132_12.fbx	FBX/locomotion/walk_terrain/walk_balance_arms_out_12.fbx	Walk With Arms Out,  balancing
+FBX/132_13.fbx	FBX/locomotion/walk_back_side/walk_back_4.fbx	Walk Backwards
+FBX/132_14.fbx	FBX/locomotion/walk_style/walk_duck_footed.fbx	Walk Duck Footed
+FBX/132_15.fbx	FBX/locomotion/walk_style/walk_knees_bent.fbx	Walk With Knees Bent
+FBX/132_16.fbx	FBX/locomotion/walk_style/walk_crossover.fbx	Walk Crossover
+FBX/132_17.fbx	FBX/locomotion/walk/walk_fast_1.fbx	Walk Fast
+FBX/132_18.fbx	FBX/locomotion/walk/walk_fast_2.fbx	Walk Fast
+FBX/132_19.fbx	FBX/locomotion/walk/walk_fast_3.fbx	Walk Fast
+FBX/132_20.fbx	FBX/locomotion/walk/walk_fast_4.fbx	Walk Fast
+FBX/132_21.fbx	FBX/locomotion/walk/walk_fast_5.fbx	Walk Fast
+FBX/132_22.fbx	FBX/locomotion/walk/walk_fast_6.fbx	Walk Fast
+FBX/132_23.fbx	FBX/jump/hop_left_foot_1.fbx	Hop on left foot
+FBX/132_24.fbx	FBX/jump/hop_left_foot_2.fbx	Hop on left foot
+FBX/132_25.fbx	FBX/jump/hop_left_foot_3.fbx	Hop on left foot
+FBX/132_26.fbx	FBX/jump/hop_left_foot_4.fbx	Hop on left foot
+FBX/132_27.fbx	FBX/jump/hop_left_foot_5.fbx	Hop on left foot
+FBX/132_28.fbx	FBX/jump/hop_left_foot_6.fbx	Hop on left foot
+FBX/132_29.fbx	FBX/locomotion/walk_style/walk_bouncy_1.fbx	Bouncy Walk
+FBX/132_30.fbx	FBX/locomotion/walk_style/walk_bouncy_2.fbx	Bouncy Walk
+FBX/132_31.fbx	FBX/locomotion/walk_style/walk_bouncy_3.fbx	Bouncy Walk
+FBX/132_32.fbx	FBX/locomotion/walk_style/walk_bouncy_4.fbx	Bouncy Walk
+FBX/132_33.fbx	FBX/locomotion/walk_style/walk_bouncy_5.fbx	Bouncy Walk
+FBX/132_34.fbx	FBX/locomotion/walk_style/walk_bouncy_6.fbx	Bouncy Walk
+FBX/132_35.fbx	FBX/locomotion/walk_style/walk_lean_right_1.fbx	Walk Leaning To The Right
+FBX/132_36.fbx	FBX/locomotion/walk_style/walk_lean_right_2.fbx	Walk Leaning To The Right
+FBX/132_37.fbx	FBX/locomotion/walk_style/march_05.fbx	Marching
+FBX/132_38.fbx	FBX/_review/calib/calib_motorcycle_pose_16.fbx	Motorcycle
+FBX/132_39.fbx	FBX/locomotion/walk_style/walk_pigeon_toed.fbx	Pigeon Toed Walking
+FBX/132_40.fbx	FBX/locomotion/walk_style/walk_stiff_arms_1.fbx	Walk With Stiff Arms
+FBX/132_41.fbx	FBX/locomotion/walk_style/walk_stiff_arms_2.fbx	Walk With Stiff Arms
+FBX/132_42.fbx	FBX/locomotion/walk_style/walk_swing_shoulders_1.fbx	Walk Swinging Shoulders
+FBX/132_43.fbx	FBX/locomotion/walk_style/walk_swing_shoulders_2.fbx	Walk Swinging Shoulders
+FBX/132_44.fbx	FBX/locomotion/walk_style/walk_swing_shoulders_3.fbx	Walk Swinging Shoulders
+FBX/132_45.fbx	FBX/locomotion/walk/walk_slow_10.fbx	Walk Slow
+FBX/132_46.fbx	FBX/locomotion/walk/walk_slow_11.fbx	Walk Slow
+FBX/132_47.fbx	FBX/locomotion/walk/walk_slow_12.fbx	Walk Slow
+FBX/132_48.fbx	FBX/locomotion/walk/walk_slow_13.fbx	Walk Slow
+FBX/132_49.fbx	FBX/locomotion/walk/walk_slow_14.fbx	Walk Slow
+FBX/132_50.fbx	FBX/locomotion/walk/walk_slow_15.fbx	Walk Slow
+FBX/132_51.fbx	FBX/_review/calib/calib_tpose_2.fbx	Tpose
+FBX/132_52.fbx	FBX/_review/calib/calib_range_of_motion_11.fbx	Range of Motion
+FBX/132_53.fbx	FBX/locomotion/walk_style/walk_legs_apart.fbx	Walk With Legs Apart
+FBX/132_54.fbx	FBX/locomotion/walk_style/walk_wild_arms.fbx	Walk With Wild Arms
+FBX/132_55.fbx	FBX/locomotion/walk_style/walk_wild_legs_1.fbx	Walk With Wild Legs
+FBX/132_56.fbx	FBX/locomotion/walk_style/walk_wild_legs_2.fbx	Walk With Wild Legs
+FBX/133_01.fbx	FBX/locomotion/walk_style/walk_crawl_1.fbx	Walk Crawl
+FBX/133_02.fbx	FBX/locomotion/walk_style/walk_crawl_2.fbx	Walk Crawl
+FBX/133_03.fbx	FBX/locomotion/walk_style/walk_jump_1.fbx	Walk Jump
+FBX/133_04.fbx	FBX/locomotion/walk_style/walk_jump_2.fbx	Walk Jump
+FBX/133_05.fbx	FBX/locomotion/walk_style/walk_jump_3.fbx	Walk Jump
+FBX/133_06.fbx	FBX/locomotion/walk_style/walk_jump_4.fbx	Walk Jump
+FBX/133_07.fbx	FBX/locomotion/walk_style/walk_jump_5.fbx	Walk Jump
+FBX/133_08.fbx	FBX/locomotion/walk_style/walk_stretch_1.fbx	Stretch Walk
+FBX/133_09.fbx	FBX/locomotion/walk_style/walk_stretch_2.fbx	Stretch Walk
+FBX/133_10.fbx	FBX/locomotion/walk_style/walk_stretch_3.fbx	Stretch Walk
+FBX/133_11.fbx	FBX/locomotion/walk/walk_stop_walk_1.fbx	Walk Stop Walk
+FBX/133_12.fbx	FBX/locomotion/walk/walk_stop_walk_2.fbx	Walk Stop Walk
+FBX/133_13.fbx	FBX/locomotion/walk/walk_stop_walk_3.fbx	Walk Stop Walk
+FBX/133_14.fbx	FBX/locomotion/walk_turn/walk_left_1.fbx	Walk Left
+FBX/133_15.fbx	FBX/locomotion/walk_turn/walk_left_2.fbx	Walk Left
+FBX/133_16.fbx	FBX/locomotion/walk_turn/walk_left_3.fbx	Walk Left
+FBX/133_17.fbx	FBX/locomotion/walk_turn/walk_right_1.fbx	Walk Right
+FBX/133_18.fbx	FBX/locomotion/walk_turn/walk_right_2.fbx	Walk Right
+FBX/133_19.fbx	FBX/locomotion/walk_turn/walk_right_3.fbx	Walk Right
+FBX/133_20.fbx	FBX/locomotion/walk_turn/walk_right_4.fbx	Walk Right
+FBX/133_21.fbx	FBX/locomotion/walk/walk_096.fbx	Walk
+FBX/133_22.fbx	FBX/locomotion/walk/walk_097.fbx	Walk
+FBX/133_23.fbx	FBX/locomotion/walk/walk_098.fbx	Walk
+FBX/133_24.fbx	FBX/locomotion/walk_turn/walk_zigzag.fbx	Walk ZigZag
+FBX/133_25.fbx	FBX/_review/calib/calib_motorcycle_pose_17.fbx	Motorcycle
+FBX/133_26.fbx	FBX/_review/calib/calib_range_of_motion_12.fbx	Range of Motion
+FBX/134_01.fbx	FBX/sports/skate/skate_duck.fbx	Duck Under
+FBX/134_02.fbx	FBX/sports/skate/skate_forward.fbx	Go Forward
+FBX/134_03.fbx	FBX/sports/skate/skate_turn_lean_right.fbx	Lean Turn Right
+FBX/134_04.fbx	FBX/_review/calib/calib_motorcycle_pose_18.fbx	Motorcycle
+FBX/134_05.fbx	FBX/sports/skate/skate_jump.fbx	Pump Jump
+FBX/134_06.fbx	FBX/sports/skate/skate_turn_push_left_1.fbx	Push Turn Left
+FBX/134_07.fbx	FBX/sports/skate/skate_turn_push_left_2.fbx	Push Turn Left
+FBX/134_08.fbx	FBX/sports/skate/skate_turn_push_right_1.fbx	Push Turn Right
+FBX/134_09.fbx	FBX/sports/skate/skate_turn_push_right_2.fbx	Push Turn Right
+FBX/134_10.fbx	FBX/sports/skate/skate_start_1.fbx	Start
+FBX/134_11.fbx	FBX/sports/skate/skate_start_2.fbx	Start
+FBX/134_12.fbx	FBX/sports/skate/skate_stop_go_1.fbx	Stop and Go
+FBX/134_13.fbx	FBX/sports/skate/skate_stop_go_2.fbx	Stop and Go
+FBX/134_14.fbx	FBX/sports/skate/skate_stop_go_3.fbx	Stop ang Go
+FBX/134_15.fbx	FBX/sports/skate/skate_turn_lean_left.fbx	Lean Turn Left
+FBX/135_01.fbx	FBX/combat/karate_kata_bassai.fbx	Bassai
+FBX/135_02.fbx	FBX/combat/karate_kata_empi_1.fbx	Empi
+FBX/135_03.fbx	FBX/combat/karate_kata_empi_2.fbx	Empi
+FBX/135_04.fbx	FBX/combat/fight_kick_front_1.fbx	Front Kick
+FBX/135_05.fbx	FBX/combat/karate_block_low.fbx	Gedanbarai
+FBX/135_06.fbx	FBX/combat/karate_kata_heian_shodan.fbx	Heiansyodan
+FBX/135_07.fbx	FBX/combat/karate_kick_round.fbx	Mawashigeri
+FBX/135_08.fbx	FBX/_review/calib/calib_motorcycle_pose_19.fbx	Motorcycle
+FBX/135_09.fbx	FBX/combat/karate_punch_lunge.fbx	Oiduki
+FBX/135_10.fbx	FBX/combat/karate_block_knife_hand.fbx	Syutouuke
+FBX/135_11.fbx	FBX/combat/karate_kick_side.fbx	Yokogeri
+FBX/136_01.fbx	FBX/locomotion/walk_style/walk_bent_1.fbx	Walk Bent Forward
+FBX/136_02.fbx	FBX/locomotion/walk_style/walk_bent_2.fbx	Walk Bent Forward
+FBX/136_03.fbx	FBX/locomotion/walk_back_side/walk_back_bent_1.fbx	Walk Backwards Bent Forward
+FBX/136_04.fbx	FBX/locomotion/walk_back_side/walk_back_bent_2.fbx	Walk Backwards Bent Forward
+FBX/136_05.fbx	FBX/locomotion/walk_style/walk_toes_bent_1.fbx	Walk on Toes Bent Forward
+FBX/136_06.fbx	FBX/locomotion/walk_style/walk_toes_bent_2.fbx	Walk on Toes Bent Forward
+FBX/136_07.fbx	FBX/locomotion/walk_back_side/walk_back_toes_bent_1.fbx	Walk Backward on Toes Bent Forward
+FBX/136_08.fbx	FBX/locomotion/walk_back_side/walk_back_toes_bent_2.fbx	Walk Backward on Toes Bent Forward
+FBX/136_09.fbx	FBX/locomotion/walk_style/walk_crouch_1.fbx	Walk Crouched
+FBX/136_10.fbx	FBX/locomotion/walk_style/walk_crouch_2.fbx	Walk Crouched
+FBX/136_11.fbx	FBX/locomotion/walk_back_side/walk_back_crouch_1.fbx	Walk Backwards Crouched
+FBX/136_12.fbx	FBX/locomotion/walk_back_side/walk_back_crouch_2.fbx	Walk Backwards Crouched
+FBX/136_13.fbx	FBX/locomotion/walk_style/walk_toes_crouch_1.fbx	Walk on Toes Crouched
+FBX/136_14.fbx	FBX/locomotion/walk_style/walk_toes_crouch_2.fbx	Walk on Toes Crouched
+FBX/136_15.fbx	FBX/locomotion/walk_back_side/walk_back_toes_crouch_1.fbx	Walk Backwards on Toes Crouched
+FBX/136_16.fbx	FBX/locomotion/walk_back_side/walk_back_toes_crouch_2.fbx	Walk Backwards on Toes Crouched
+FBX/136_17.fbx	FBX/locomotion/walk_style/walk_flamingo_1.fbx	Flamingo, lift legs high
+FBX/136_18.fbx	FBX/locomotion/walk_style/walk_flamingo_2.fbx	Flamingo, lift legs high
+FBX/136_19.fbx	FBX/_review/calib/calib_motorcycle_pose_20.fbx	Motorcycle
+FBX/136_20.fbx	FBX/locomotion/walk/walk_099.fbx	Normal Walk
+FBX/136_21.fbx	FBX/locomotion/walk/walk_100.fbx	Normal Walk
+FBX/136_22.fbx	FBX/locomotion/walk/walk_101.fbx	Normal Walk
+FBX/136_23.fbx	FBX/locomotion/walk/walk_102.fbx	Normal Walk
+FBX/136_24.fbx	FBX/locomotion/walk/walk_103.fbx	Normal Walk
+FBX/136_25.fbx	FBX/locomotion/walk_back_side/walk_back_5.fbx	Normal Walk Backwards
+FBX/136_26.fbx	FBX/locomotion/walk_back_side/walk_back_6.fbx	Normal Walk Backwards
+FBX/136_27.fbx	FBX/locomotion/walk_style/walk_toes_1.fbx	Walk on Toes
+FBX/136_28.fbx	FBX/locomotion/walk_style/walk_toes_2.fbx	Walk on Toes
+FBX/136_29.fbx	FBX/locomotion/walk_back_side/walk_back_toes_1.fbx	Walk Backwards on Toes
+FBX/136_30.fbx	FBX/locomotion/walk_back_side/walk_back_toes_2.fbx	Walk Backwards on Toes
+FBX/136_31.fbx	FBX/locomotion/walk_style/walk_quail_1.fbx	Quail, quick little steps
+FBX/136_32.fbx	FBX/locomotion/walk_style/walk_quail_2.fbx	Quail, quick little steps
+FBX/136_33.fbx	FBX/_review/calib/calib_range_of_motion_13.fbx	Range of Motion
+FBX/137_01.fbx	FBX/styled/cat/drink_mug_cat.fbx	Cat Coffee Mug
+FBX/137_02.fbx	FBX/styled/cat/pick_up_cat.fbx	Cat Pick Up
+FBX/137_03.fbx	FBX/styled/cat/idle_cat.fbx	Cat Wait
+FBX/137_04.fbx	FBX/styled/cat/walk_cat.fbx	Cat Walk
+FBX/137_05.fbx	FBX/styled/chicken/drink_mug_chicken.fbx	Chicken Coffee Mug
+FBX/137_06.fbx	FBX/styled/chicken/pick_up_chicken.fbx	Chicken Pick Up
+FBX/137_07.fbx	FBX/styled/chicken/idle_chicken.fbx	Chicken Wait
+FBX/137_08.fbx	FBX/styled/chicken/walk_chicken.fbx	Chicken Walk
+FBX/137_09.fbx	FBX/styled/dinosaur/drink_mug_dinosaur.fbx	Dinosaur Coffee Mug
+FBX/137_10.fbx	FBX/styled/dinosaur/pick_up_dinosaur.fbx	Dinosaur Pick Up
+FBX/137_11.fbx	FBX/styled/dinosaur/idle_dinosaur.fbx	Dinosaur Wait
+FBX/137_12.fbx	FBX/styled/dinosaur/walk_dinosaur.fbx	Dinosaur Walk
+FBX/137_13.fbx	FBX/styled/drunk/drink_mug_drunk.fbx	Drunk Coffee Mug
+FBX/137_14.fbx	FBX/styled/drunk/pick_up_drunk.fbx	Drunk Pick Up
+FBX/137_15.fbx	FBX/styled/drunk/idle_drunk.fbx	Drunk Wait
+FBX/137_16.fbx	FBX/styled/drunk/walk_drunk_3.fbx	Drunk Walk
+FBX/137_17.fbx	FBX/styled/gangly_teen/drink_mug_gangly_teen.fbx	Gangly Teen Coffee Mug
+FBX/137_18.fbx	FBX/styled/gangly_teen/pick_up_gangly_teen.fbx	Gangly Teen Pick Up
+FBX/137_19.fbx	FBX/styled/gangly_teen/idle_gangly_teen.fbx	Gangly Teen Wait
+FBX/137_20.fbx	FBX/styled/gangly_teen/walk_gangly_teen.fbx	Gangly Teen Walk
+FBX/137_21.fbx	FBX/styled/graceful_lady/drink_mug_graceful_lady.fbx	Graceful Lady Coffee Mug
+FBX/137_22.fbx	FBX/styled/graceful_lady/pick_up_graceful_lady.fbx	Graceful Lady Pick Up
+FBX/137_23.fbx	FBX/styled/graceful_lady/idle_graceful_lady.fbx	Graceful Lady Wait
+FBX/137_24.fbx	FBX/styled/graceful_lady/walk_graceful_lady.fbx	Graceful Lady Walk
+FBX/137_25.fbx	FBX/_review/calib/calib_motorcycle_pose_21.fbx	Motorcycle
+FBX/137_26.fbx	FBX/styled/normal/drink_mug_normal.fbx	Normal Coffee Mug
+FBX/137_27.fbx	FBX/styled/normal/pick_up_normal.fbx	Normal Pick Up
+FBX/137_28.fbx	FBX/styled/normal/idle_normal.fbx	Normal Wait
+FBX/137_29.fbx	FBX/styled/normal/walk_normal.fbx	Normal Walk
+FBX/137_30.fbx	FBX/styled/old_man/drink_mug_old_man.fbx	Old Man Coffee Mug
+FBX/137_31.fbx	FBX/styled/old_man/pick_up_old_man.fbx	Old Man Pick Up
+FBX/137_32.fbx	FBX/styled/old_man/idle_old_man.fbx	Old Man Wait
+FBX/137_33.fbx	FBX/styled/old_man/walk_old_man.fbx	Old Man Walk
+FBX/137_34.fbx	FBX/_review/calib/calib_range_of_motion_14.fbx	Range of Motion
+FBX/137_35.fbx	FBX/styled/sexy_lady/drink_mug_sexy_lady.fbx	Sexy Lady Coffee Mug
+FBX/137_36.fbx	FBX/styled/sexy_lady/pick_up_sexy_lady.fbx	Sexy Lady Pick Up
+FBX/137_37.fbx	FBX/styled/sexy_lady/idle_sexy_lady.fbx	Sexy Lady Wait
+FBX/137_38.fbx	FBX/styled/sexy_lady/walk_sexy_lady.fbx	Sexy Lady Walk
+FBX/137_39.fbx	FBX/styled/strong_man/drink_mug_strong_man.fbx	Strong Man Coffee Mug
+FBX/137_40.fbx	FBX/styled/strong_man/pick_up_strong_man.fbx	Strong Man Pick Up
+FBX/137_41.fbx	FBX/styled/strong_man/idle_strong_man.fbx	Strong Man Wait
+FBX/137_42.fbx	FBX/styled/strong_man/walk_strong_man.fbx	Strong Man Walk
+FBX/138_01.fbx	FBX/locomotion/walk_style/march_06.fbx	Marching
+FBX/138_02.fbx	FBX/locomotion/walk_style/march_07.fbx	Marching
+FBX/138_03.fbx	FBX/locomotion/walk_style/march_08.fbx	Marching
+FBX/138_04.fbx	FBX/locomotion/walk_style/march_09.fbx	Marching
+FBX/138_05.fbx	FBX/locomotion/walk_style/march_10.fbx	Marching
+FBX/138_06.fbx	FBX/locomotion/walk_style/march_11.fbx	Marching
+FBX/138_07.fbx	FBX/locomotion/walk_style/march_12.fbx	Marching
+FBX/138_08.fbx	FBX/locomotion/walk_style/march_13.fbx	Marching
+FBX/138_09.fbx	FBX/locomotion/walk_style/march_14.fbx	Marching
+FBX/138_10.fbx	FBX/locomotion/walk_style/march_15.fbx	Marching
+FBX/138_11.fbx	FBX/gesture/talk_story_01.fbx	Story
+FBX/138_12.fbx	FBX/gesture/talk_story_02.fbx	Story
+FBX/138_13.fbx	FBX/gesture/talk_story_03.fbx	Story
+FBX/138_14.fbx	FBX/gesture/talk_story_04.fbx	Story
+FBX/138_15.fbx	FBX/gesture/talk_story_05.fbx	Story
+FBX/138_16.fbx	FBX/gesture/talk_story_06.fbx	Story
+FBX/138_17.fbx	FBX/gesture/talk_story_07.fbx	Story
+FBX/138_18.fbx	FBX/gesture/talk_story_08.fbx	Story
+FBX/138_19.fbx	FBX/gesture/talk_story_09.fbx	Story
+FBX/138_20.fbx	FBX/gesture/talk_story_10.fbx	Story
+FBX/138_21.fbx	FBX/gesture/talk_story_11.fbx	Story
+FBX/138_22.fbx	FBX/gesture/talk_story_12.fbx	Story
+FBX/138_23.fbx	FBX/gesture/talk_story_13.fbx	Story
+FBX/138_24.fbx	FBX/gesture/talk_story_14.fbx	Story
+FBX/138_25.fbx	FBX/gesture/talk_story_15.fbx	Story
+FBX/138_26.fbx	FBX/gesture/talk_story_16.fbx	Story
+FBX/138_27.fbx	FBX/gesture/talk_story_17.fbx	Story
+FBX/138_28.fbx	FBX/gesture/talk_story_18.fbx	Story
+FBX/138_29.fbx	FBX/gesture/talk_story_19.fbx	Story
+FBX/138_30.fbx	FBX/gesture/talk_story_20.fbx	Story
+FBX/138_31.fbx	FBX/gesture/talk_story_21.fbx	Story
+FBX/138_32.fbx	FBX/gesture/talk_story_22.fbx	Story
+FBX/138_33.fbx	FBX/gesture/talk_story_23.fbx	Story
+FBX/138_34.fbx	FBX/gesture/talk_story_24.fbx	Story
+FBX/138_35.fbx	FBX/gesture/talk_story_25.fbx	Story
+FBX/138_36.fbx	FBX/gesture/talk_story_26.fbx	Story
+FBX/138_37.fbx	FBX/gesture/talk_story_27.fbx	Story
+FBX/138_38.fbx	FBX/gesture/talk_story_28.fbx	Story
+FBX/138_39.fbx	FBX/gesture/talk_story_29.fbx	Story
+FBX/138_40.fbx	FBX/gesture/talk_story_30.fbx	Story
+FBX/138_41.fbx	FBX/gesture/talk_story_31.fbx	Story
+FBX/138_42.fbx	FBX/gesture/talk_story_32.fbx	Story
+FBX/138_43.fbx	FBX/gesture/talk_story_33.fbx	Story
+FBX/138_44.fbx	FBX/gesture/talk_story_34.fbx	Story
+FBX/138_45.fbx	FBX/gesture/talk_story_35.fbx	Story
+FBX/138_46.fbx	FBX/gesture/talk_story_36.fbx	Story
+FBX/138_47.fbx	FBX/gesture/talk_story_37.fbx	Story
+FBX/138_48.fbx	FBX/gesture/talk_story_38.fbx	Story
+FBX/138_49.fbx	FBX/gesture/talk_story_39.fbx	Story
+FBX/138_50.fbx	FBX/gesture/talk_story_40.fbx	Story
+FBX/138_51.fbx	FBX/gesture/talk_story_41.fbx	Story
+FBX/138_52.fbx	FBX/gesture/talk_story_42.fbx	Story
+FBX/138_53.fbx	FBX/gesture/talk_story_43.fbx	Story
+FBX/138_54.fbx	FBX/gesture/talk_story_44.fbx	Story
+FBX/138_55.fbx	FBX/gesture/talk_story_45.fbx	Story
+FBX/139_01.fbx	FBX/idle/look_around_3.fbx	Looking Around
+FBX/139_02.fbx	FBX/idle/idle_shift_weight.fbx	Shifting Weight
+FBX/139_03.fbx	FBX/idle/look_around_4.fbx	Looking Around
+FBX/139_04.fbx	FBX/idle/look_around_5.fbx	Looking Around
+FBX/139_05.fbx	FBX/combat/gun_draw.fbx	Pulling a Gun
+FBX/139_06.fbx	FBX/idle/search_ground_poke_2.fbx	Poking Around On The Ground
+FBX/139_07.fbx	FBX/idle/search_ground_poke_3.fbx	Poking Around On The Ground
+FBX/139_08.fbx	FBX/idle/search_ground_poke_4.fbx	Poking Around On The Ground
+FBX/139_09.fbx	FBX/combat/duck.fbx	Ducking
+FBX/139_10.fbx	FBX/locomotion/run/run_20.fbx	Run
+FBX/139_11.fbx	FBX/locomotion/run/run_to_sneak.fbx	Run To Sneak
+FBX/139_12.fbx	FBX/locomotion/run/run_circle_2.fbx	Run in Circles
+FBX/139_13.fbx	FBX/locomotion/run/run_circle_3.fbx	Run in Circles
+FBX/139_14.fbx	FBX/locomotion/sneak/sneak_sideways_1.fbx	Sneak Sideways
+FBX/139_15.fbx	FBX/locomotion/sneak/sneak_sideways_2.fbx	Sneak Sideways
+FBX/139_16.fbx	FBX/sit_lie/stand_up_ground_1.fbx	Get Up From Ground
+FBX/139_17.fbx	FBX/sit_lie/stand_up_ground_2.fbx	Get Up From Ground
+FBX/139_18.fbx	FBX/sit_lie/stand_up_from_back_1.fbx	Get Up From Ground Laying on Back
+FBX/139_19.fbx	FBX/locomotion/walk_style/walk_wounded_leg_1.fbx	Walk Wounded Leg
+FBX/139_20.fbx	FBX/locomotion/walk_style/walk_wounded_leg_2.fbx	Walk Wounded Leg
+FBX/139_21.fbx	FBX/_review/calib/calib_range_of_motion_15.fbx	Range Of Motion
+FBX/139_22.fbx	FBX/locomotion/walk_style/walk_wounded_leg_3.fbx	Walk Wounded Leg
+FBX/139_23.fbx	FBX/locomotion/walk_style/walk_wounded_leg_4.fbx	Walk Wounded Leg
+FBX/139_24.fbx	FBX/locomotion/walk_style/walk_wounded_leg_5.fbx	Walk Wounded Leg
+FBX/139_25.fbx	FBX/gesture/gesture_give_directions.fbx	Giving Directions
+FBX/139_26.fbx	FBX/idle/look_around_6.fbx	Looking Around
+FBX/139_27.fbx	FBX/idle/look_around_7.fbx	Looking Around
+FBX/139_28.fbx	FBX/locomotion/walk/walk_104.fbx	Walking
+FBX/139_29.fbx	FBX/locomotion/sneak/sneak_1.fbx	Sneaking
+FBX/139_30.fbx	FBX/locomotion/walk/walk_105.fbx	Walking
+FBX/139_31.fbx	FBX/locomotion/sneak/sneak_2.fbx	Sneaking
+FBX/139_32.fbx	FBX/locomotion/sneak/sneak_3.fbx	Sneaking
+FBX/139_33.fbx	FBX/locomotion/sneak/sneak_4.fbx	Sneaking
+FBX/139_34.fbx	FBX/locomotion/sneak/sneak_5.fbx	Sneaking
+FBX/140_01.fbx	FBX/sit_lie/stand_up_from_front_1.fbx	Get Up Face Down
+FBX/140_02.fbx	FBX/sit_lie/stand_up_from_front_2.fbx	Get Up Face Down
+FBX/140_03.fbx	FBX/sit_lie/stand_up_from_side_1.fbx	Get Up Laying on Side
+FBX/140_04.fbx	FBX/sit_lie/stand_up_from_side_2.fbx	Get Up Laying on Side
+FBX/140_05.fbx	FBX/_review/calib/calib_motorcycle_pose_22.fbx	Motorcycle
+FBX/140_06.fbx	FBX/idle/idle_4.fbx	Idle
+FBX/140_07.fbx	FBX/idle/idle_5.fbx	Idle
+FBX/140_08.fbx	FBX/sit_lie/stand_up_from_back_2.fbx	Get Up From Ground Laying on Back
+FBX/140_09.fbx	FBX/sit_lie/stand_up_from_back_3.fbx	Get Up From Ground Laying on Back
+FBX/141_01.fbx	FBX/locomotion/run/run_21.fbx	Run
+FBX/141_02.fbx	FBX/locomotion/run/run_22.fbx	Run
+FBX/141_03.fbx	FBX/locomotion/run/run_23.fbx	Run
+FBX/141_04.fbx	FBX/jump/jump_distance_1.fbx	Jump Distances
+FBX/141_05.fbx	FBX/jump/jump_sideways_1.fbx	Jump Sideways
+FBX/141_06.fbx	FBX/jump/jump_twist_3.fbx	Jump Twist
+FBX/141_07.fbx	FBX/locomotion/walk_terrain/walk_up_over.fbx	Walk Up and Over
+FBX/141_08.fbx	FBX/locomotion/step/step_on_walk_down.fbx	Steop On Walk Down
+FBX/141_09.fbx	FBX/locomotion/step/step_over_4.fbx	Step Over
+FBX/141_10.fbx	FBX/sports/ball/catch_toss.fbx	Toss and Catch
+FBX/141_11.fbx	FBX/sports/ball/catch_throw_1.fbx	Throw and Catch
+FBX/141_12.fbx	FBX/dance/dance_twist.fbx	Dance, Twist
+FBX/141_13.fbx	FBX/fitness/stretch_yawn_3.fbx	Stretch and Yawn
+FBX/141_14.fbx	FBX/combat/fight_punch_kick_3.fbx	Punch and Kick
+FBX/141_15.fbx	FBX/_review/calib/calib_range_of_motion_16.fbx	Range of Motion
+FBX/141_16.fbx	FBX/gesture/gesture_wave_3.fbx	Wave Hello
+FBX/141_17.fbx	FBX/sit_lie/sit_stool.fbx	Sit on Stool
+FBX/141_18.fbx	FBX/idle/peekaboo_3.fbx	Peek a Boo
+FBX/141_19.fbx	FBX/locomotion/walk/walk_106.fbx	Walk
+FBX/141_20.fbx	FBX/idle/idle_wait.fbx	Waiting
+FBX/141_21.fbx	FBX/gesture/gesture_shrug_3.fbx	Shrug
+FBX/141_22.fbx	FBX/gesture/gesture_high_five.fbx	High Five
+FBX/141_23.fbx	FBX/gesture/gesture_shake_hands_4.fbx	Shake Hands
+FBX/141_24.fbx	FBX/gesture/gesture_high_five_low.fbx	Around the world High Five Low
+FBX/141_25.fbx	FBX/locomotion/walk/walk_107.fbx	Walk
+FBX/141_26.fbx	FBX/gesture/gesture_curtsey_3.fbx	Curtsey
+FBX/141_27.fbx	FBX/locomotion/walk_style/walk_mope_3.fbx	Mope
+FBX/141_28.fbx	FBX/gesture/gesture_slap_hands.fbx	Slap Hands, Throw it Back
+FBX/141_29.fbx	FBX/locomotion/walk/walk_wander_5.fbx	Random Walk
+FBX/141_30.fbx	FBX/locomotion/walk/walk_wander_6.fbx	Random Walk
+FBX/141_31.fbx	FBX/locomotion/walk_back_side/walk_back_7.fbx	Walk Backwards
+FBX/141_32.fbx	FBX/locomotion/walk_back_side/walk_sideways_cross_legs.fbx	Walk Sideways, Cross Legs
+FBX/141_33.fbx	FBX/locomotion/walk_back_side/walk_sideways_shuffle.fbx	Walk Sideways, Foot to Foot
+FBX/141_34.fbx	FBX/locomotion/run/run_24.fbx	Run
+FBX/142_01.fbx	FBX/locomotion/walk_style/walk_childish.fbx	Childish
+FBX/142_02.fbx	FBX/locomotion/walk_style/walk_clumsy_3.fbx	Clumsy
+FBX/142_03.fbx	FBX/locomotion/walk_style/walk_clumsy_4.fbx	Clumsy
+FBX/142_04.fbx	FBX/locomotion/walk_style/walk_cool_3.fbx	Cool
+FBX/142_05.fbx	FBX/locomotion/walk_style/walk_depressed_3.fbx	Depressed
+FBX/142_06.fbx	FBX/locomotion/walk_style/walk_elated.fbx	Elated
+FBX/142_07.fbx	FBX/locomotion/walk_style/walk_elderly.fbx	Elderlyman
+FBX/142_08.fbx	FBX/locomotion/walk_style/walk_happy_2.fbx	Happy
+FBX/142_09.fbx	FBX/locomotion/walk_style/walk_joy.fbx	Joy
+FBX/142_10.fbx	FBX/locomotion/walk_style/walk_lavish_3.fbx	Lavish
+FBX/142_11.fbx	FBX/locomotion/walk_style/walk_march.fbx	Marching
+FBX/142_12.fbx	FBX/locomotion/walk_style/walk_hurt_knee_left.fbx	Painfulleftknee
+FBX/142_13.fbx	FBX/locomotion/walk_style/walk_relaxed.fbx	Relaxed
+FBX/142_14.fbx	FBX/locomotion/walk_style/walk_rushed.fbx	Rushed
+FBX/142_15.fbx	FBX/locomotion/walk_style/walk_sad_4.fbx	Sad
+FBX/142_16.fbx	FBX/locomotion/walk_style/walk_scared_3.fbx	Scared
+FBX/142_17.fbx	FBX/locomotion/walk_style/walk_scared_4.fbx	Scared
+FBX/142_18.fbx	FBX/locomotion/walk_style/walk_sexy_3.fbx	Sexy
+FBX/142_19.fbx	FBX/locomotion/walk_style/walk_shy_3.fbx	Shy
+FBX/142_20.fbx	FBX/jump/jump_heel_click_1.fbx	Singing in the rain jump
+FBX/142_21.fbx	FBX/jump/jump_heel_click_2.fbx	Singing in the rain jump
+FBX/142_22.fbx	FBX/locomotion/walk_style/walk_sneaky.fbx	Sneaky
+FBX/143_01.fbx	FBX/locomotion/run/run_25.fbx	Run
+FBX/143_02.fbx	FBX/locomotion/run/run_stop_3.fbx	Run to Stop
+FBX/143_03.fbx	FBX/locomotion/run/run_start_4.fbx	Start to Run
+FBX/143_04.fbx	FBX/locomotion/run/run_figure8.fbx	Run Figure 8
+FBX/143_05.fbx	FBX/jump/jump_distance_2.fbx	Jumping Distances
+FBX/143_06.fbx	FBX/jump/jump_height.fbx	Jumping Heights
+FBX/143_07.fbx	FBX/jump/jump_sideways_2.fbx	Jumping Sideways
+FBX/143_08.fbx	FBX/jump/jump_twist_4.fbx	Jumping Twists
+FBX/143_09.fbx	FBX/jump/jump_twist_5.fbx	Jumping Twists
+FBX/143_10.fbx	FBX/objects/pick_up_toolbox_walk_1.fbx	Walk And Pick up Tool Box
+FBX/143_11.fbx	FBX/objects/pick_up_box_walk.fbx	Walk And Pick up Box
+FBX/143_12.fbx	FBX/objects/pick_up_toolbox_walk_2.fbx	Walk And Pick up Toolbox
+FBX/143_13.fbx	FBX/objects/pick_up_basket_walk.fbx	Walk and Pick up Laundry Basket
+FBX/143_14.fbx	FBX/locomotion/walk_terrain/walk_step_over_1.fbx	Walk And Step Over
+FBX/143_15.fbx	FBX/locomotion/walk_terrain/walk_step_over_2.fbx	Walk And Step Over
+FBX/143_16.fbx	FBX/locomotion/walk_terrain/walk_step_over_3.fbx	Walk And Step Over
+FBX/143_17.fbx	FBX/locomotion/walk_terrain/walk_stairs_up_over.fbx	Walk Up Stairs And Over
+FBX/143_18.fbx	FBX/sit_lie/sit_stand.fbx	Sit Down And Get Up
+FBX/143_19.fbx	FBX/sit_lie/sit_stool_stand_4.fbx	Sit On Stool And Get Up
+FBX/143_20.fbx	FBX/sports/ball/catch_throw_2.fbx	Catch And Throw
+FBX/143_21.fbx	FBX/_review/calib/calib_range_of_motion_17.fbx	Range Of Motion
+FBX/143_22.fbx	FBX/sports/ball/football_catch_throw.fbx	Catch And Throw Football
+FBX/143_23.fbx	FBX/combat/fight_punch_2.fbx	Punching
+FBX/143_24.fbx	FBX/combat/fight_kick_5.fbx	Kicking
+FBX/143_25.fbx	FBX/gesture/gesture_wave_4.fbx	Waving
+FBX/143_26.fbx	FBX/work/wash_window_09.fbx	Washing Window
+FBX/143_27.fbx	FBX/work/wash_window_10.fbx	Washing Window
+FBX/143_28.fbx	FBX/work/sweep_push_broom_2.fbx	Sweeping, Push Broom
+FBX/143_29.fbx	FBX/locomotion/walk/walk_pace.fbx	Pacing
+FBX/143_30.fbx	FBX/fitness/stretch_yawn_4.fbx	Stretch And Yawn
+FBX/143_31.fbx	FBX/jump/hopscotch_3.fbx	Hopscotch
+FBX/143_32.fbx	FBX/locomotion/walk/walk_108.fbx	Walk
+FBX/143_33.fbx	FBX/idle/peekaboo_4.fbx	Peek A Boo
+FBX/143_34.fbx	FBX/dance/dance_chicken.fbx	Chicken Dance
+FBX/143_35.fbx	FBX/dance/dance_macarena.fbx	Macarena Dance
+FBX/143_36.fbx	FBX/gesture/play_airplane.fbx	Airplane
+FBX/143_37.fbx	FBX/climb/climb_ladder_up_down.fbx	Climb Up And Down Ladder
+FBX/143_38.fbx	FBX/locomotion/walk_turn/walk_figure8_square_5.fbx	Walk Digital 8
+FBX/143_39.fbx	FBX/locomotion/walk_back_side/walk_back_8.fbx	Walk Backwards
+FBX/143_40.fbx	FBX/locomotion/walk_back_side/walk_sideways_4.fbx	Walk Sideways
+FBX/143_41.fbx	FBX/locomotion/sneak/sneak_6.fbx	Sneak
+FBX/143_42.fbx	FBX/locomotion/run/run_26.fbx	Run
+FBX/144_01.fbx	FBX/acrobatics/acro_cartwheel_09.fbx	Cartwheels
+FBX/144_02.fbx	FBX/acrobatics/acro_cartwheel_10.fbx	Cartwheels001
+FBX/144_03.fbx	FBX/locomotion/walk_turn/walk_figure8_7.fbx	Figure8s
+FBX/144_04.fbx	FBX/locomotion/walk_turn/walk_figure8_8.fbx	Figure8s001
+FBX/144_05.fbx	FBX/combat/fight_kick_front_2.fbx	Front_Kicking
+FBX/144_06.fbx	FBX/combat/fight_kick_front_3.fbx	Front_Kicking001
+FBX/144_07.fbx	FBX/combat/fight_block_left_1.fbx	Left_Blocks
+FBX/144_08.fbx	FBX/combat/fight_block_left_2.fbx	Left_Blocks001
+FBX/144_09.fbx	FBX/combat/fight_kick_front_left_1.fbx	Left_Front_Kicking
+FBX/144_10.fbx	FBX/combat/fight_kick_front_left_2.fbx	Left_Front_Kicking001
+FBX/144_11.fbx	FBX/fitness/exercise_lunge_left_1.fbx	Left_Lunges
+FBX/144_12.fbx	FBX/fitness/exercise_lunge_left_2.fbx	Left_Lunges001
+FBX/144_13.fbx	FBX/combat/fight_punch_combo_left_1.fbx	Left_Punch_Sequence001
+FBX/144_14.fbx	FBX/combat/fight_punch_combo_left_2.fbx	Left_Punch_Sequence002
+FBX/144_15.fbx	FBX/fitness/exercise_spin_reach_left_1.fbx	Left_Spin_reach001
+FBX/144_16.fbx	FBX/fitness/exercise_spin_reach_left_2.fbx	Left_Spin_reach002
+FBX/144_17.fbx	FBX/fitness/exercise_lunge_1.fbx	Lunges
+FBX/144_18.fbx	FBX/fitness/exercise_lunge_2.fbx	Lunges001
+FBX/144_19.fbx	FBX/_review/calib/calib_motorcycle_pose_23.fbx	motorcycle pose
+FBX/144_20.fbx	FBX/combat/fight_punch_combo_1.fbx	Punch_Sequence
+FBX/144_21.fbx	FBX/combat/fight_punch_combo_2.fbx	Punch_Sequence001
+FBX/144_22.fbx	FBX/fitness/exercise_reach_left_1.fbx	Reach_Left001
+FBX/144_23.fbx	FBX/fitness/exercise_reach_left_2.fbx	Reach_Left002
+FBX/144_24.fbx	FBX/fitness/exercise_reach_right_1.fbx	Reach_Right
+FBX/144_25.fbx	FBX/fitness/exercise_reach_right_2.fbx	Reach_Right001
+FBX/144_26.fbx	FBX/combat/fight_block_right_1.fbx	Right_Blocks
+FBX/144_27.fbx	FBX/combat/fight_block_right_2.fbx	Right_Blocks001
+FBX/144_28.fbx	FBX/fitness/exercise_spin_reach_right_1.fbx	Right_Spin_reach
+FBX/144_29.fbx	FBX/fitness/exercise_spin_reach_right_2.fbx	Right_Spin_reach001
+FBX/144_30.fbx	FBX/fitness/yoga_sun_salutation_1.fbx	Sun Salutation
+FBX/144_31.fbx	FBX/fitness/yoga_sun_salutation_2.fbx	Sun Salutation001
+FBX/144_32.fbx	FBX/fitness/yoga_sun_salutation_3.fbx	Sun Salutation002
+FBX/144_33.fbx	FBX/locomotion/walk/walk_109.fbx	Walking
+FBX/144_34.fbx	FBX/locomotion/walk/walk_110.fbx	Walking001

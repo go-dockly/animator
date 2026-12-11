@@ -23,6 +23,10 @@ package anim
 //              shoulder to hand, up to 180 degrees either way, the hand staying
 //              exactly where it was: 0 or 100 flips the elbows (Mixamo's "flip
 //              elbow"), anything between moves them partway.
+//   lock_feet  each plant of a foot (slower than PLANT_SPEED for PLANT_SECONDS or
+//              longer) held on one spot, where it stood on average, easing in and
+//              out over PLANT_EASE: slides in the recording itself are taken out.
+//              Implies keep_feet.
 //   keep_feet  the feet stay on their recorded paths whatever else is tuned
 //              (intensity, arms), so they don't lift or slide. Height always does.
 //   trim       first and last frame kept (last -1 = the end); root motion starts at
@@ -32,6 +36,10 @@ package anim
 // Mixamo's other sliders (Height, Extension, Wave Over, ...) are made per animation by
 // its own motion synthesis (how high the seat is, how far the punch reaches); a
 // recorded clip has nothing to drive them.
+//
+// Pins (clip_tuned's `pins`) come last: a hand or foot moved by an offset, or held on
+// one point, over a range of frames, easing in and out over PIN_EASE seconds; the arm
+// or leg follows by two-bone IK. The sandbox makes them by dragging a hand or foot.
 //
 // clip_tuned works in clip space (Y-up, facing +Z) on the world-space poses, so the
 // result is an ordinary clip: it retargets, saves (clip_save) and plays like any other.
@@ -47,17 +55,21 @@ Tune :: struct {
 	height:     f32,
 	elbow:      f32,
 	keep_feet:  bool,
+	lock_feet:  bool,
 	trim:       [2]int,
 	mirror:     bool,
 }
 
 TUNE_DEFAULT :: Tune{overdrive = 50, arm_space = 50, arm_height = 50, intensity = 50, height = 50, elbow = 50, trim = {0, -1}}
 HEIGHT_MAX_METRES :: 0.3
+PLANT_SPEED   :: 0.15 // m/s: a foot slower than this is planted...
+PLANT_SECONDS :: 0.2  // ...when it stays that slow this long
+PLANT_EASE    :: 0.17 // seconds to ease into and out of a lock
 ARM_SPACE_MAX_DEGREES :: 30
 
 tune_is_default :: proc(t: Tune) -> bool {
 	return t.overdrive == 50 && t.arm_space == 50 && t.arm_height == 50 && t.intensity == 50 &&
-		t.height == 50 && t.elbow == 50 && !t.keep_feet && t.trim[0] <= 0 && t.trim[1] < 0 && !t.mirror
+		t.height == 50 && t.elbow == 50 && !t.keep_feet && !t.lock_feet && t.trim[0] <= 0 && t.trim[1] < 0 && !t.mirror
 }
 
 // Playback speed factor for an overdrive value.
@@ -99,8 +111,21 @@ mirror_pose :: proc(p: Pose) -> Pose {
 	return Pose{t = {-p.t.x, p.t.y, p.t.z}, r = quaternion(w = p.r.w, x = p.r.x, y = -p.r.y, z = -p.r.z)}
 }
 
+PIN_EASE :: 0.25 // seconds a pin takes to ease in before its range and out after
+
+// A hand or foot moved over frames first..last (of the tuned, trimmed clip).
+Pin :: struct {
+	limb:        Limb,
+	first, last: int,
+	key:         int,    // the frame it was set at
+	offset:      [3]f32, // clip metres
+	// Held on one point (where the limb was at `key`, plus offset) instead of moved
+	// along with its motion: a hand on a table, a foot on a step.
+	fixed:       bool,
+}
+
 // A tuned copy of the clip. Free it with clip_destroy.
-clip_tuned :: proc(clip: Clip, t: Tune, allocator := context.allocator) -> (out: Clip) {
+clip_tuned :: proc(clip: Clip, t: Tune, pins: []Pin = nil, allocator := context.allocator) -> (out: Clip) {
 	nb := len(clip.bones)
 	first, last := tune_range(t, clip.frame_count)
 	nf := last - first + 1
@@ -136,7 +161,7 @@ clip_tuned :: proc(clip: Clip, t: Tune, allocator := context.allocator) -> (out:
 
 	// The feet's recorded paths, for leg IK at the end.
 	h := tune_height_metres(t)
-	pin_feet := t.keep_feet || h != 0
+	pin_feet := t.keep_feet || t.lock_feet || h != 0
 	recorded: []Pose
 	if pin_feet {
 		recorded = make([]Pose, len(out.frames), context.temp_allocator)
@@ -151,7 +176,11 @@ clip_tuned :: proc(clip: Clip, t: Tune, allocator := context.allocator) -> (out:
 		arms_swing(&out, math.to_radians(out_deg), math.to_radians(up_deg))
 	}
 	if e := tune_elbow_degrees(t); e != 0 do swivel_elbows(&out, math.to_radians(e))
-	if pin_feet do feet_to(&out, recorded)
+	if pin_feet {
+		shifts := plant_locks(out, recorded) if t.lock_feet else nil
+		feet_to(&out, recorded, shifts)
+	}
+	for p in pins do apply_pin(&out, p)
 
 	// Names stay the source clip's strings: clone them so the copy owns its own.
 	for &b in out.bones do b.name = clone_string(b.name, allocator)
@@ -315,9 +344,9 @@ quat_pow :: proc(q: quaternion128, k: f32) -> quaternion128 {
 
 // Leg IK: each foot (and its toes) back to where it is in `recorded`, every frame.
 @(private)
-feet_to :: proc(clip: ^Clip, recorded: []Pose) {
+feet_to :: proc(clip: ^Clip, recorded: []Pose, shifts: [][2][3]f32 = nil) {
 	nb := len(clip.bones)
-	for side in ([]string{"Left", "Right"}) {
+	for side, si in ([]string{"Left", "Right"}) {
 		up := find_clip_bone(clip^, side == "Left" ? "LeftUpLeg" : "RightUpLeg")
 		mid := find_clip_bone(clip^, side == "Left" ? "LeftLeg" : "RightLeg")
 		end := find_clip_bone(clip^, side == "Left" ? "LeftFoot" : "RightFoot")
@@ -326,11 +355,12 @@ feet_to :: proc(clip: ^Clip, recorded: []Pose) {
 		for f in 0 ..< clip.frame_count {
 			frame := clip.frames[f * nb:(f + 1) * nb]
 			was := recorded[f * nb:(f + 1) * nb]
-			ik_two_bone(frame, up, mid, end, under, was[end].t)
-			// The foot and toes exactly as recorded (where IK reached; out of reach,
-			// the foot hangs off the straight leg instead).
-			if linalg.length(frame[end].t - was[end].t) < 1e-3 {
-				for i in 0 ..< nb do if under[i] == 3 do frame[i] = was[i]
+			shift := shifts[f][si] if shifts != nil else {}
+			ik_two_bone(frame, up, mid, end, under, was[end].t + shift)
+			// The foot and toes exactly as recorded, moved by the lock (where IK
+			// reached; out of reach, the foot hangs off the straight leg instead).
+			if linalg.length(frame[end].t - (was[end].t + shift)) < 1e-3 {
+				for i in 0 ..< nb do if under[i] == 3 do frame[i] = Pose{t = was[i].t + shift, r = was[i].r}
 			}
 		}
 	}
@@ -361,5 +391,81 @@ swivel_elbows :: proc(clip: ^Clip, angle: f32) {
 				p.r = linalg.normalize(q * p.r)
 			}
 		}
+	}
+}
+
+// For lock_feet: per frame and foot (left, right), how far to move it so each plant
+// stays on one spot. A foot's place is its toe (or the foot bone) plus root motion;
+// a plant is a run of frames slower than PLANT_SPEED lasting PLANT_SECONDS. Within
+// one the foot goes to the plant's average place; around it the move eases in from
+// and out to nothing over PLANT_EASE, from its value at the plant's ends.
+@(private)
+plant_locks :: proc(clip: Clip, recorded: []Pose) -> [][2][3]f32 {
+	nb, nf := len(clip.bones), clip.frame_count
+	shifts := make([][2][3]f32, nf, context.temp_allocator)
+	min_frames := max(int(PLANT_SECONDS * clip.fps + 0.5), 2)
+	ease := max(int(PLANT_EASE * clip.fps + 0.5), 1)
+	for side, si in ([]string{"Left", "Right"}) {
+		foot := find_clip_bone(clip, side == "Left" ? "LeftToeBase" : "RightToeBase")
+		if foot < 0 do foot = find_clip_bone(clip, side == "Left" ? "LeftFoot" : "RightFoot")
+		if foot < 0 do continue
+		place := make([][3]f32, nf, context.temp_allocator)
+		for f in 0 ..< nf do place[f] = recorded[f * nb + foot].t + clip.root_motion[f]
+		weight := make([]f32, nf, context.temp_allocator)
+		start := -1
+		for f in 0 ..= nf {
+			still := f > 0 && f < nf && linalg.length(place[f] - place[f - 1]) * clip.fps < PLANT_SPEED
+			if still {
+				if start < 0 do start = f - 1
+				continue
+			}
+			if start >= 0 && f - start >= min_frames {
+				first, last := start, f - 1
+				mean: [3]f32
+				for k in first ..= last do mean += place[k]
+				mean /= f32(last - first + 1)
+				for k in max(first - ease, 0) ..= min(last + ease, nf - 1) {
+					w: f32 = 1
+					if k < first do w = 1 - f32(first - k) / f32(ease + 1)
+					if k > last do w = 1 - f32(k - last) / f32(ease + 1)
+					w = w * w * (3 - 2 * w)
+					if w <= weight[k] do continue
+					weight[k] = w
+					shifts[k][si] = (mean - place[clamp(k, first, last)]) * w
+				}
+			}
+			start = -1
+		}
+	}
+	return shifts
+}
+
+// The clip bones of a limb for IK: upper, middle, end.
+limb_clip_bones :: proc(clip: Clip, limb: Limb) -> (upper, middle, end: int, ok: bool) {
+	names := LIMB_CHAINS[limb]
+	upper, middle, end = find_clip_bone(clip, names[0]), find_clip_bone(clip, names[1]), find_clip_bone(clip, names[2])
+	return upper, middle, end, upper >= 0 && middle >= 0 && end >= 0
+}
+
+@(private)
+apply_pin :: proc(clip: ^Clip, p: Pin) {
+	up, mid, end, ok := limb_clip_bones(clip^, p.limb)
+	nb, nf := len(clip.bones), clip.frame_count
+	if !ok || nf == 0 do return
+	under := ik_limb_map(clip^, up, mid, end)
+	first, last := clamp(min(p.first, p.last), 0, nf - 1), clamp(max(p.first, p.last), 0, nf - 1)
+	key := clamp(p.key, first, last)
+	ease := max(int(PIN_EASE * clip.fps + 0.5), 1)
+	// A fixed pin's point, in clip space with root motion.
+	point := clip.frames[key * nb + end].t + clip.root_motion[key] + p.offset
+	for f in max(first - ease, 0) ..= min(last + ease, nf - 1) {
+		w: f32 = 1
+		if f < first do w = 1 - f32(first - f) / f32(ease + 1)
+		if f > last do w = 1 - f32(f - last) / f32(ease + 1)
+		w = w * w * (3 - 2 * w)
+		frame := clip.frames[f * nb:(f + 1) * nb]
+		now := frame[end].t
+		goal := point - clip.root_motion[f] if p.fixed else now + p.offset
+		ik_two_bone(frame, up, mid, end, under, now + (goal - now) * w)
 	}
 }

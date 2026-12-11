@@ -87,10 +87,21 @@ wave raised), **intensity** (every bone's movement around its average pose, scal
 recorded paths by leg IK: a deeper crouch, a lower sit), **elbows** (each elbow
 swivelled around the shoulder-to-hand line, the hand staying put: 0 or 100 flips
 them, like Mixamo's Flip Elbow), **keep feet** (the feet stay on their recorded paths
-whatever else is tuned, so intensity doesn't lift or slide them), **trim** (one slider with two
+whatever else is tuned, so intensity doesn't lift or slide them), **lock feet** (each
+plant of a foot held on one spot, where it stood on average: also takes out slides
+that were in the recording), **trim** (one slider with two
 handles for the first and last frame; root motion restarts at zero) and **mirror** (left and right swapped). Each
 change shows at once. Mixamo's per-animation sliders (Height, Extension, Wave Over) come from its own
 motion synthesis and have nothing to drive them in a recorded clip.
+
+**Pins.** In clip and file mode each hand (yellow) and foot (blue) has a handle:
+drag one to move that limb at the current frame (playback pauses). That makes a
+pin, listed under Tune: over its frame range the limb is moved by the drag, easing
+in and out over a quarter second, and the arm or leg bends to follow by two-bone IK.
+**fixed** holds it on one point in space instead (a hand on a table, a foot on a
+step), even while the body travels. Dragging the handle again at the pin's frame
+changes it; the button with the limb's name jumps to that frame, **x** deletes it,
+**reset** clears every pin with the sliders.
 
 A tuning lasts until something else is selected. **save .anim** writes the tuned
 clip to `assets/anims/<name>.anim` (an existing file only on a second save), which
@@ -266,10 +277,35 @@ the platform at the top), and a hand still from the first frame is the starting
 stance, not a grip. On `player.glb` that is 9 holds, moved by up to 13 cm
 (`enter`'s first foothold), all within reach.
 
+**Locking the feet.** With **lock feet while they stand** (on by default, in the
+Run section) every foot contact of a chain run is held on one spot by leg IK,
+easing in and out like the rung holds, so feet don't drift within a clip or across
+the blend between two clips. chaincheck reports it per chain ("feet: N plants
+locked by IK"); on `player.glb` the slides it takes out are about a centimetre.
+
 **In a game**, `anim.animator_hold(&animator, .Left_Hand, rung_world_point, weight)`
 does the same with the game's own ladders, ledges or steps: the limb bends to put
 the hand or foot on the point when the character is drawn; ease `weight` from 0 to
 1 and back, and 0 releases it.
+
+**Uneven ground.** Clips are recorded on a flat floor. Set `animator.ground` to a
+function returning the ground's height at a world x, z (and `ground_user` for its
+data) and the character fits the ground when drawn (`anim.limb_ground`), by how much
+it is lying (from its hips' height over the floor):
+
+- standing or crouching: each foot is raised or lowered by how far the ground under
+  it is from the floor at the character's position and tilted to the slope, and the
+  body comes down by the lower foot's difference so that foot can reach; the body
+  stays upright
+- lying or sitting: the whole body is tilted onto a plane fitted to the ground
+  under its hips, head, hands and feet, then each hand and foot on the floor is
+  raised or lowered by how far the ground under it is from that plane (a step edge)
+
+Arms and legs follow by IK, and the changes ease over time, so a foot crossing a
+step edge mid-stride doesn't pop. Keep `position.y` on the ground under the
+character. In the sandbox, View's **ground** (or `G`) puts any clip or chain on a
+sideways slope or on steps; playing eases as a game would, paused or scrubbing shows
+the exact fit.
 
 ## Layout
 

@@ -13,9 +13,11 @@ package anim
 //   contacts  hands and feet holding still (on a rung, on the ground)
 //   ladder    for chains with a "ladder" hint: rungs fitted to the climbing loop's
 //             footholds; every contact is then measured against it
-//   holds     per step and limb, how far the hand or foot must move to sit exactly on
-//             its rung (ladder chains): run_pose moves it there by IK (limbs.odin),
-//             easing in and out over SNAP_RAMP steps around each hold
+//   limbs     each hand's and foot's world position, per step
+//   holds     per step and limb, how far the hand or foot must move (run_holds):
+//             onto its rung (snap, ladder chains) and / or to stay on one spot for
+//             the whole contact (lock, feet), easing in and out over SNAP_RAMP steps
+//             around each contact. run_pose moves it there by IK (limbs.odin).
 
 import "core:math"
 import "core:math/linalg"
@@ -105,7 +107,8 @@ Run :: struct {
 	segments: [dynamic]Run_Segment,
 	contacts: [dynamic]Run_Contact,
 	ladder:   Run_Ladder,
-	holds:    [dynamic][Limb][3]f32, // per step: world metres to move each hand / foot (ladder chains)
+	limbs:    [dynamic][Limb][3]f32, // per step: each hand / foot, world metres
+	holds:    [dynamic][Limb][3]f32, // per step: world metres to move each hand / foot (run_holds)
 	cut:      bool, // hit RUN_MAX_STEPS
 }
 
@@ -139,6 +142,7 @@ run_destroy :: proc(r: ^Run) {
 	delete(r.segments)
 	delete(r.contacts)
 	delete(r.holds)
+	delete(r.limbs)
 	r^ = {}
 }
 
@@ -215,7 +219,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	run_segments(r, rig)
 	run_contacts(r, rig, bones)
 	run_fit_ladder(r, set, rig)
-	run_holds(r)
+	run_holds(r, snap = true, lock = true)
 }
 
 // Is this contact a rung hold to snap: on the fitted ladder's plane, not the floor,
@@ -228,36 +232,77 @@ snaps :: proc(r: ^Run, k: Run_Contact) -> bool {
 	return k.rung_dy != 0 || k.plane_dz != 0
 }
 
-// Per step, the correction of each limb: a hold's full offset onto its rung while it
-// holds, easing to zero over SNAP_RAMP steps before and after.
-@(private)
-run_holds :: proc(r: ^Run) {
+// Per step, the correction of each limb, from its contacts:
+//   snap  a rung hold (snaps) goes onto its rung and the ladder's plane
+//   lock  a foot stays on one spot for the whole contact: where it stood on average
+//         (or its rung point, when snapping), instead of drifting with the clip and
+//         the blends between clips
+// Without lock a snapped hold keeps its own small drift, moved as a whole. Either
+// correction eases in over SNAP_RAMP steps before the contact and out after it, from
+// what it is at the contact's first and last step.
+run_holds :: proc(r: ^Run, snap, lock: bool) {
 	resize(&r.holds, len(r.steps))
 	for &h in r.holds do h = {}
-	if !r.ladder.ok do return
 	best := make([][Limb]f32, len(r.steps), context.temp_allocator) // weight of the hold in use
 	for k in r.contacts {
-		if !snaps(r, k) do continue
-		off := [3]f32{0, -k.rung_dy, -k.plane_dz}
+		snapped := snap && snaps(r, k)
+		locked := lock && is_foot(k.limb)
+		if !snapped && !locked do continue
+		target := k.pos
+		if snapped do target += {0, -k.rung_dy, -k.plane_dz}
+		// The move at step i: to the target if locked, else the whole contact by the snap.
+		move :: proc(r: ^Run, k: Run_Contact, target: [3]f32, locked: bool, i: int) -> [3]f32 {
+			if !locked do return target - k.pos
+			return target - r.limbs[i][k.limb]
+		}
 		lo, hi := max(k.first - SNAP_RAMP, 0), min(k.last + SNAP_RAMP, len(r.steps) - 1)
 		for i in lo ..= hi {
 			w: f32 = 1
+			at := clamp(i, k.first, k.last)
 			if i < k.first do w = 1 - f32(k.first - i) / f32(SNAP_RAMP + 1)
 			if i > k.last do w = 1 - f32(i - k.last) / f32(SNAP_RAMP + 1)
 			w = w * w * (3 - 2 * w) // smoothstep, like the crossfades
 			if w > best[i][k.limb] {
 				best[i][k.limb] = w
-				r.holds[i][k.limb] = off * w
+				r.holds[i][k.limb] = move(r, k, target, locked, at) * w
 			}
 		}
 	}
 }
 
-// Pose the model at a step of the run, with every hold moved onto its rung when
-// `snap` is set. Returns, per limb, how far it stays from where it should be
+// How locking the feet went over a run: plants held still, the furthest a foot had
+// slid within one (what the lock takes out), and plants IK couldn't hold.
+Lock_Report :: struct {
+	plants:       int,
+	largest:      f32, // metres
+	out_of_reach: int,
+	worst_miss:   f32,
+}
+
+run_lock_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Lock_Report) {
+	for k in r.contacts {
+		if !is_foot(k.limb) do continue
+		rep.plants += 1
+		miss: f32 = 0
+		for i in k.first ..= k.last {
+			rep.largest = max(rep.largest, linalg.length(r.limbs[i][k.limb] - k.pos))
+			miss = max(miss, run_pose_ik(r, i, rig, ik)[k.limb])
+		}
+		if miss > HOLD_OK {
+			rep.out_of_reach += 1
+			rep.worst_miss = max(rep.worst_miss, miss)
+		}
+	}
+	return
+}
+
+// Pose the model at a step of the run, with the holds (run_holds) applied by IK when
+// `use_holds` is set. Returns, per limb, how far it stays from where it should be
 // (world metres; 0 when reached).
-run_pose :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK, snap: bool) -> (missed: [Limb]f32) {
-	if !snap || step >= len(r.holds) {
+run_pose :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK, use_holds: bool) -> (missed: [Limb]f32) {
+	held := false
+	if use_holds && step < len(r.holds) do for off in r.holds[step] do if off != {} do held = true
+	if !held {
 		chain_apply(&r.steps[step].player, rig.model, rig.rts)
 		return
 	}
@@ -346,6 +391,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 
 @(private = "file")
 run_contacts :: proc(r: ^Run, rig: ^Rig, bones: [Limb]int) {
+	resize(&r.limbs, len(r.steps))
 	for limb in Limb {
 		if bones[limb] < 0 do continue
 		prev: [3]f32
@@ -362,6 +408,7 @@ run_contacts :: proc(r: ^Run, rig: ^Rig, bones: [Limb]int) {
 		for i in 0 ..< len(r.steps) {
 			s := &r.steps[i]
 			w := rig_to_world(rig, s.root + pose_bone(&s.player, rig.rts, bones[limb]))
+			r.limbs[i][limb] = w
 			still := i > 0 && linalg.length(w - prev) / RUN_DT < CONTACT_SPEED
 			if still {
 				if start < 0 {

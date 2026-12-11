@@ -99,6 +99,17 @@ main :: proc() {
 		}
 		if r.cut do append(&problems, "did not finish within a minute")
 
+		// Feet locked on their plants by IK, as the sandbox plays them.
+		lr := anim.run_lock_report(&r, &rig, &ik)
+		if lr.plants > 0 {
+			fmt.printf("  feet: %d plants locked by IK, slides up to %.1f cm taken out", lr.plants, lr.largest * 100)
+			if lr.out_of_reach > 0 {
+				fmt.printf("; %d out of reach (%.1f cm short)", lr.out_of_reach, lr.worst_miss * 100)
+				if strict do append(&problems, fmt.tprintf("%d foot plants out of reach", lr.out_of_reach))
+			}
+			fmt.println()
+		}
+
 		if r.ladder.ok {
 			on, off, floor := 0, 0, 0
 			worst: anim.Run_Contact
