@@ -7,8 +7,9 @@
 # meshes), so it runs on a virtual display.
 #
 # ufbx (FBX reading, used by tools/fbx2anim and by the sandbox to play FBX files
-# directly) is prebuilt for macOS only, so it is built here from assets/deps first.
-# The clips in assets/anims are converted from assets/fbx before the chains run.
+# directly) is prebuilt for macOS only, so it is built here from ufbx/c first.
+# The clips in assets/anims are converted from assets/game_ready before the chains run.
+# The Go tools (tools/cmurename, tools/mixamograb) are vetted and built too.
 
 name: tests
 
@@ -21,7 +22,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: laytan/setup-odin@v2
         with:
@@ -35,7 +36,7 @@ jobs:
         run: odin version
 
       - name: ufbx library
-        run: clang -c assets/deps/ufbx.c -o ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a ufbx.o && rm ufbx.o
+        run: clang -c ufbx/c/ufbx.c -o ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a ufbx.o && rm ufbx.o
 
       - name: vet
         run: |
@@ -45,6 +46,16 @@ jobs:
           odin check tools/chaincheck -vet -strict-style
           odin check fbxclip -no-entry-point -vet -strict-style
           odin check tools/fbx2anim -vet -strict-style
+          odin check tools/libgraph -vet -strict-style
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: go tools
+        run: |
+          go vet ./tools/...
+          go build ./tools/...
 
       - name: anim tests
         run: |
@@ -55,7 +66,7 @@ jobs:
         run: odin build . -out:sandbox
 
       - name: convert clips
-        run: odin run tools/fbx2anim -- assets/fbx assets/anims
+        run: odin run tools/fbx2anim -- assets/game_ready assets/anims
 
       - name: chains
         run: xvfb-run -a odin run tools/chaincheck

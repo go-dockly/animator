@@ -4,12 +4,12 @@ import "core:os"
 import "core:strings"
 import "core:testing"
 
-// A temporary source folder holding copies of the CMU sample.
+// A temporary source folder holding copies of one game_ready clip.
 @(private = "file")
 make_source :: proc(t: ^testing.T, dir: string, names: []string) -> bool {
 	os.remove_all(dir)
 	if os.make_directory_all(strings.concatenate({dir, "/FBX"}, context.temp_allocator)) != nil do return false
-	data, err := os.read_entire_file("assets/samples/CMU/FBX/01_01.fbx", context.temp_allocator)
+	data, err := os.read_entire_file("assets/game_ready/climb_ladder.fbx", context.temp_allocator)
 	if !testing.expect(t, err == nil, "sample missing") do return false
 	for n in names {
 		if os.write_entire_file(strings.concatenate({dir, "/FBX/", n, ".fbx"}, context.temp_allocator), data) != nil do return false

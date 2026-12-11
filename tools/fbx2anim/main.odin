@@ -1,6 +1,6 @@
 // fbx2anim converts Mixamo / Meshy FBX animation clips into `.anim` files.
 //
-//     odin run tools/fbx2anim -- assets/fbx assets/anims
+//     odin run tools/fbx2anim -- assets/game_ready assets/anims
 //
 // Every .fbx in the input folder becomes <name>.anim in the output folder; a file
 // with several takes becomes one <name>_<take>.anim per take. Reading the FBX is

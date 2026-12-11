@@ -2,4 +2,7 @@
 *.obj
 .DS_Store
 /sandbox
-/assets/anim
+/ufbx/ufbx.a
+/ufbx/ufbx.lib
+/assets/anims
+/libgraph/

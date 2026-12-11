@@ -1,7 +1,7 @@
 // Sandbox: every clip in assets/anims/, every chain in chains.json and every FBX file
-// in assets/fbx/, on assets/glb/player.glb.
+// in assets/game_ready/, on assets/glb/player.glb.
 //
-//   odin run tools/fbx2anim -- assets/fbx assets/anims    (once, and whenever assets/fbx/ changes)
+//   odin run tools/fbx2anim -- assets/game_ready assets/anims    (once, and whenever assets/game_ready/ changes)
 //   odin run .
 //   odin run . -- -source=$HOME/Downloads/cmu                 (browse any folder of FBX files)
 //
@@ -206,7 +206,7 @@ main :: proc() {
 	s.clips = clips[:]
 	s.rig = anim.Rig{model = s.model, to_world = 1, scale = 1.0 / MODEL_UNITS_PER_METRE}
 	if len(clips) == 0 {
-		fmt.eprintfln("no clips in %s/ (to convert: odin run tools/fbx2anim -- assets/fbx %s)", ANIM_DIR, ANIM_DIR)
+		fmt.eprintfln("no clips in %s/ (to convert: odin run tools/fbx2anim -- assets/game_ready %s)", ANIM_DIR, ANIM_DIR)
 		if len(s.files) == 0 {
 			fmt.eprintfln("and no FBX files in %s/", s.src_dir)
 			return

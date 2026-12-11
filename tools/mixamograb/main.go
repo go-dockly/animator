@@ -1,4 +1,4 @@
-// tools/mixamo-download/main.go
+// tools/mixamograb/main.go
 //
 // Bulk-download Mixamo animations via the internal API.
 // Defaults match the common “clean” settings used by the browser gist:
@@ -8,7 +8,7 @@
 // Usage:
 //
 //	export MIXAMO_TOKEN=...          # or -token=
-//	go run ./tools/mixamo-download -character=<uuid> -out=assets/fbx
+//	go run ./tools/mixamograb -character=<uuid> -out=assets/mixamo_todo
 //
 // How to get the token + character id:
 //  1. Log into https://www.mixamo.com
@@ -86,7 +86,7 @@ type monitorResp struct {
 var (
 	token     = flag.String("token", envOr("MIXAMO_TOKEN", ""), "Bearer token (or MIXAMO_TOKEN env)")
 	character = flag.String("character", envOr("MIXAMO_CHARACTER", ""), "Character UUID (or MIXAMO_CHARACTER env)")
-	outDir    = flag.String("out", "assets/fbx", "Output directory for .fbx files")
+	outDir    = flag.String("out", "assets/mixamo_todo", "Output directory for .fbx files")
 	skin      = flag.Bool("skin", false, "Include skin (default false = without skin)")
 	fps       = flag.Int("fps", 30, "Frames per second (24/30/60)")
 	reducekf  = flag.String("reducekf", "0", "Keyframe reduction: 0=none, 1=uniform, 2=non-uniform")

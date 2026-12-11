@@ -10,13 +10,13 @@ only needs a humanoid skeleton with Mixamo bone names (`Hips`, `Spine`,
 `LeftUpLeg`, ...; any `mixamorig:` style prefix is ignored).
 
 ```sh
-assets/fbx/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.retarget, at load)-->  any character .glb
+assets/game_ready/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(anim.retarget, at load)-->  any character .glb
 ```
 
 ## Run
 
 ```sh
-odin run tools/fbx2anim -- assets/fbx assets/anims   # convert every clip in assets/fbx/ (re-run when you add clips)
+odin run tools/fbx2anim -- assets/game_ready assets/anims   # convert every clip in assets/game_ready/ (re-run when you add clips)
 odin run .                                           # sandbox: all clips on assets/glb/player.glb
 odin run . -- -source=$HOME/Downloads/cmu                # sandbox: browse any folder of FBX files
 ```
@@ -26,7 +26,7 @@ The sandbox has three microui panels (the adapter comes from
 
 - **Library** (left): the chains, then every clip grouped by name prefix
   (`climb`, `death`, `walk`, ...), then every FBX file in the source folder
-  (`assets/fbx/`, or `-source=DIR`) by subfolder, with a filter.
+  (`assets/game_ready/`, or `-source=DIR`) by subfolder, with a filter.
 - **Inspector** (right): the selected clip's or file's facts, or the selected chain's
   states, run settings, seams and ladder holds; playback and view settings.
 - **Timeline** (bottom): play / pause, step a frame, jump to the next seam, and
@@ -336,17 +336,22 @@ the exact fit.
 | `anim/*_test.odin` | tests (`odin test anim`) |
 | `assets/chains.json` | ladder, fall and run-stop chains |
 | `tools/chaincheck/` | plays every chain, reports seams and holds, fails on pops |
+| `tools/libgraph/` | which clips can follow which across whole libraries: stances, the connected core, dead ends, clips to fix |
 | `main.odin` | sandbox: loading, playback, scene drawing |
 | `panels.odin` | sandbox panels: library, inspector, timeline |
 | `sources.odin` | sandbox Files: listing a folder of FBX files, loading the selected one, rename / trash / undo |
 | `tune.odin` | sandbox Tune: tuning the selection, saving it as .anim |
 | `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
-| `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib` |
-| `assets/deps/` | ufbx C source, to rebuild the library |
+| `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib`; `ufbx/c/` is the C source, to rebuild it |
+| `assets/game_ready/` | the clips the game uses, converted into `assets/anims/` (generated, not committed) |
+| `assets/CMU/`, `assets/rokoko/` | mocap datasets, sorted by category (see `assets/README.md`) |
+| `assets/mixamo_todo/` | inbox for new downloads, to look through before moving into `game_ready` |
+| `tools/cmurename/` | sorts the numbered CMU files into named category folders (Go; `plan.tsv` is the mapping) |
+| `tools/mixamograb/` | bulk Mixamo download (Go) |
 
 ## Adding characters and clips
 
-- **Clips:** drop FBX files into `assets/fbx/` and re-run the converter. From Mixamo,
+- **Clips:** drop FBX files into `assets/game_ready/` and re-run the converter. From Mixamo,
   "Without Skin" downloads are enough (only the skeleton is used). A file with
   several takes becomes one `<name>_<take>.anim` per take; an empty take beside a
   real one (some Mixamo files carry a still "Take 001") is skipped. Clips from other
@@ -363,11 +368,11 @@ The sandbox and the converter link ufbx. CI builds the Linux library the same wa
 
 ```sh
 # macOS (prebuilt in ufbx/)
-clang -c assets/deps/ufbx.c -o assets/deps/ufbx.o -O3 && clang -dynamiclib -o ufbx/ufbx.dylib assets/deps/ufbx.o && rm assets/deps/ufbx.o
+clang -c ufbx/c/ufbx.c -o ufbx/c/ufbx.o -O3 && clang -dynamiclib -o ufbx/ufbx.dylib ufbx/c/ufbx.o && rm ufbx/c/ufbx.o
 # Linux
-clang -c assets/deps/ufbx.c -o assets/deps/ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a assets/deps/ufbx.o && rm assets/deps/ufbx.o
+clang -c ufbx/c/ufbx.c -o ufbx/c/ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a ufbx/c/ufbx.o && rm ufbx/c/ufbx.o
 # Windows
-clang -c assets/deps/ufbx.c -o assets/deps/ufbx.obj -target x86_64-pc-windows-msvc -O3 && lib /OUT:ufbx/ufbx.lib assets/deps/ufbx.obj
+clang -c ufbx/c/ufbx.c -o ufbx/c/ufbx.obj -target x86_64-pc-windows-msvc -O3 && lib /OUT:ufbx/ufbx.lib ufbx/c/ufbx.obj
 ```
 
 The previous README linked this tutorial series on state machines and animation in raylib:

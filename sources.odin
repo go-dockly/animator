@@ -1,6 +1,6 @@
 package main
 
-// Files: FBX clips straight from a folder (assets/fbx/ by default, or -source=DIR, such
+// Files: FBX clips straight from a folder (assets/game_ready/ by default, or -source=DIR, such
 // as a downloaded dataset), without converting them first. The folder is listed
 // recursively when the sandbox starts; a file is only read when it is selected. A file
 // with several takes gets one row per take once it has been opened.
@@ -14,7 +14,7 @@ import rl "vendor:raylib"
 import "anim"
 import "fbxclip"
 
-DEFAULT_SOURCE_DIR :: "assets/fbx"
+DEFAULT_SOURCE_DIR :: "assets/game_ready"
 
 Source_File :: struct {
 	path:  string, // as opened

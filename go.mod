@@ -1,3 +1,3 @@
-module github.com/go-dockly/cmu
+module github.com/go-dockly/animator
 
 go 1.22

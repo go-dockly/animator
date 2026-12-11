@@ -1,59 +1,58 @@
-The gist is pure browser DOM automation (clicks, modals, localStorage). A faithful 1:1 port to Go isn’t practical without a full headless browser.  
+# mixamograb
 
-The practical equivalent — and what fits this repo — is a **Go CLI that uses Mixamo’s internal API** with the same export preferences the gist targets:
+Bulk-downloads Mixamo animations through Mixamo's internal web API, with the export
+settings the animator expects:
 
-- **Without Skin** (`skin: "false"`)
+- **Without Skin** (`skin: "false"`): skeleton only
 - **30 FPS**
 - **No keyframe reduction** (`reducekf: "0"`)
-- Prefer **In Place** when the motion supports it
+- **In Place** where the motion supports it
 
-The repo already has Go under `tools/cmurename` and a `go.mod`, so this slots in cleanly as `tools/mixamo-download`.
-
-### How to use it
+## Usage
 
 ```bash
 # from the animator repo root
-export MIXAMO_TOKEN='eyJ...'          # from browser Network → Authorization
-export MIXAMO_CHARACTER='ef7eb018-...' # your character UUID
+export MIXAMO_TOKEN='eyJ...'          # from the browser: Network tab -> Authorization header
+export MIXAMO_CHARACTER='ef7eb018-...' # your character's UUID
 
-go run ./tools/mixamo-download \
-  -out=assets/fbx \
-  -fps=30 \
-  -skin=false \
-  -reducekf=0 \
-  -inplace \
-  -skip-packs
+go run ./tools/mixamograb -dry-run     # list what would be downloaded
+go run ./tools/mixamograb              # download into assets/mixamo_todo
 ```
-
-Useful flags:
 
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `-token` / `MIXAMO_TOKEN` | — | Bearer token |
 | `-character` / `MIXAMO_CHARACTER` | — | Character UUID |
-| `-out` | `assets/fbx` | Where FBX files land |
-| `-skin` | `false` | Without skin (matches gist) |
+| `-out` | `assets/mixamo_todo` | Where FBX files land |
+| `-skin` | `false` | Without skin |
 | `-fps` | `30` | 24 / 30 / 60 |
 | `-reducekf` | `0` | none / uniform / non-uniform |
-| `-inplace` | `true` | Prefer in-place |
+| `-inplace` | `true` | Prefer in place |
 | `-query` | `""` | Search filter |
 | `-start` / `-end` | 1 / all | Page range |
-| `-dry-run` | false | Just list |
+| `-dry-run` | false | Only list |
+| `-limit` | `96` | Items per page (Mixamo's maximum is about 96) |
+| `-retries` | `2` | Retries per animation after a failure |
 | `-skip-packs` | true | Skip MotionPacks |
 
-Existing files are skipped, so you can re-run safely (resume).  
+Files that already exist are skipped, so an interrupted run can simply be restarted.
 
-After download:
+## After downloading
+
+`assets/mixamo_todo` is the inbox. Look through the clips in the sandbox
+(`odin run . -- -source=assets/mixamo_todo`), name and move the keepers into
+`assets/game_ready`, then convert:
 
 ```bash
-odin run tools/fbx2anim -- assets/fbx assets/anims
+odin run tools/fbx2anim -- assets/game_ready assets/anims
 ```
 
-### Notes / limitations
+## Limits
 
-- Token expires; grab a fresh one from the browser when you get 401.
-- Character ID must match the skeleton you want the animations baked onto (the same one you use in the Mixamo UI).
-- MotionPacks are skipped by default (the classic scripts did the same; packs need different handling).
-- This is unofficial reverse-engineering of Mixamo’s API — it can break if Adobe changes endpoints.
-
-Want me to also add a tiny `tools/mixamo-download/README.md` and wire a `go.mod` replace or a Makefile target?
+- The token expires; take a fresh one from the browser when you get a 401.
+- The character must be the one whose skeleton you want the animations baked onto
+  (the one selected in the Mixamo UI).
+- MotionPacks are skipped by default; they need different handling.
+- This uses Mixamo's unofficial internal API, which Adobe can change without notice.
+  Check Adobe's terms for Mixamo before relying on it, and before redistributing
+  downloaded files.
