@@ -1,206 +1,206 @@
-current	proposed	group	start>end	seconds	loops	start_facing_deg	note
-climb_hang	hang_unarmed_climb_up	climb	stand>stand	3.9	no	1	check: hang to standing on the ledge?
-climb_ladder	ladder_unarmed_climb_up	climb	stand>stand	0.8	yes	-177	loop; faces the ladder (-Z in the file)
-climb_ladder_start	stand_unarmed_to_ladder	climb	stand>stand	2.0	no	6	turns 175 deg to face the ladder
-climb_top	ladder_unarmed_to_stand	climb	stand>stand	4.0	no	3	a ledge pull-up, starts facing away from the ladder: replace with a real ladder exit
-climb_up	stand_unarmed_climb_ledge	climb	stand>stand	3.8	no	-13	
-cover_crouch_stand_turn_left	crouch_unarmed_cover_to_stand_left	cover	crouch>stand	1.5	no	-171	
-cover_crouch_stand_turn_right	crouch_unarmed_cover_to_stand_right	cover	crouch>stand	1.5	no	9	
-cover_stand_turn_left	stand_unarmed_cover_turn_left	cover	stand>stand	1.4	no	-157	
-cow_milk	kneel_unarmed_milk_cow	misc	low>low	4.5	yes	1	
-crawl_forward	crouch_unarmed_crawl_fwd	locomotion	crouch>crouch	1.8	yes	8	hands and knees, not prone
-crouch_left	crouch_unarmed_walk_left	locomotion	crouch>crouch	1.3	yes	-158	near-identical to crouch_sneak_left
-crouch_sneak_left	crouch_unarmed_sneak_left	locomotion	crouch>crouch	1.3	yes	-158	
-crouch_sneak_right	crouch_unarmed_sneak_right	locomotion	crouch>crouch	1.1	yes	170	
-crouch_stand	kneel_unarmed_to_stand_1	transition	low>stand	0.8	no	5	
-crouch_stand_1	kneel_unarmed_to_stand_2	transition	low>stand	3.3	no	6	
-crouch_walk	crouch_unarmed_walk_fwd	locomotion	stand>stand	1.0	yes	-44	shallow crouch
-death	stand_unarmed_death_back_1	death	stand>floor	2.4	no	-10	
-death_2	stand_unarmed_death_fwd_1	death	stand>floor	3.9	no	-56	
-death_3	stand_unarmed_death_fwd_2	death	stand>floor	5.8	no	7	
-death_4	stand_unarmed_death_back_2	death	stand>floor	4.6	no	0	
-death_5	stand_unarmed_death_collapse	death	stand>floor	4.4	no	-6	falls in place
-death_backward	stand_unarmed_death_back_3	death	stand>floor	3.0	no	-52	
-death_backward_1	stand_unarmed_death_back_4	death	stand>floor	2.6	no	-59	
-death_backward_2	stand_unarmed_death_back_5	death	stand>floor	2.2	no	-2	
-death_forward	stand_unarmed_death_fwd_3	death	stand>floor	3.7	no	-56	
-death_forward_2	stand_unarmed_death_fwd_4	death	stand>floor	2.6	no	-56	
-death_stand_backward	stand_unarmed_death_left	death	stand>floor	2.3	no	-59	two takes in the file
-death_stumble	stand_unarmed_death_stumble_right	death	stand>floor	4.9	no	-11	
-dig_plant_seeds	kneel_unarmed_dig	interact	crouch>crouch	5.5	yes	2	
-door_locked	stand_unarmed_door_locked	interact	stand>stand	5.2	yes	-5	
-door_open_check_close	stand_unarmed_door_open_check_close	interact	stand>stand	10.8	no	4	sequence: later a chain folder
-door_open_enter_close	stand_unarmed_door_open_enter_close	interact	stand>stand	8.1	no	-7	sequence: later a chain folder
-door_slide_enter	stand_unarmed_door_slide_enter	interact	stand>stand	9.7	no	1	
-drunk_idle	stand_unarmed_idle_drunk	idle	stand>stand	4.0	yes	-1	two takes in the file
-fall_down	kneel_unarmed_fall_down	reaction	low>low	4.5	yes	4	check: what it shows
-fall_flat	stand_unarmed_fall_flat_fwd	reaction	stand>floor	2.5	no	-1	
-fall_flat_impact	stand_unarmed_fall_flat	reaction	stand>floor	1.6	no	9	
-fall_idle	air_unarmed_fall	air	crouch>crouch	0.7	yes	-39	loop
-fall_land	air_unarmed_land	air	stand>stand	2.0	no	-28	
-fall_over	stand_unarmed_fall_over_back	reaction	stand>floor	2.0	no	-40	
-fall_roll	air_unarmed_land_roll	air	stand>stand	1.8	no	-28	
-fight	stand_unarmed_fight_sequence	combat	stand>floor	8.2	no	-149	8 s sequence, ends on the floor
-fight_dodge_right	stand_unarmed_dodge_right	combat	stand>stand	1.4	yes	7	
-fight_elbow	stand_unarmed_elbow	combat	stand>stand	2.3	yes	-37	
-fight_fist	stand_unarmed_punch_combo	combat	stand>stand	4.7	no	-51	
-fight_head	stand_unarmed_headbutt	combat	stand>stand	0.8	yes	-38	check
-fight_hit_head	stand_unarmed_hit_head_1	reaction	stand>stand	1.1	yes	-38	
-fight_hit_head_2	stand_unarmed_hit_head_2	reaction	stand>stand	1.5	yes	-38	
-fight_idle	stand_unarmed_fight_idle	combat	stand>stand	1.0	no	-30	
-fight_jab	stand_unarmed_jab	combat	stand>stand	2.1	yes	-38	
-fight_knee_punch	stand_unarmed_knee_punch	combat	stand>stand	2.7	no	1	travels 3.7 m
-fight_punch	stand_unarmed_punch_1	combat	stand>stand	1.3	yes	-15	
-fight_punch_2	stand_unarmed_punch_2	combat	stand>stand	3.2	yes	-43	
-fire_rifle	stand_rifle_shoot	combat	stand>stand	1.2	yes	-42	
-flip_switch	crouch_unarmed_flip_switch	interact	crouch>crouch	5.0	yes	9	
-gesture_cut_throat	stand_unarmed_gesture_cut_throat	gesture	stand>stand	4.2	yes	-0	
-give_salute	stand_unarmed_salute	gesture	stand>stand	2.8	yes	-1	
-give_speech	stand_unarmed_speech	gesture	stand>stand	9.0	yes	-19	
-gun_idle	kneel_rifle_idle	idle	low>low	3.2	yes	-36	check: rifle or pistol
-hang_climb_stand	hang_unarmed_idle	climb	stand>stand	4.7	yes	1	check
-high_pull	stand_unarmed_pull_down	interact	stand>crouch	4.0	no	0	check
-hit_kidney	stand_unarmed_hit_kidney	reaction	stand>stand	1.6	yes	-38	
-idle_1	stand_unarmed_idle_1	idle	stand>stand	4.0	yes	-30	
-idle_2	stand_unarmed_idle_2	idle	stand>stand	10.0	yes	-30	
-idle_3	stand_unarmed_idle_3	idle	stand>stand	3.3	yes	-30	
-idle_4	crouch_unarmed_idle	idle	crouch>crouch	2.6	yes	-171	starts facing away (-171 deg)
-idle_5	stand_unarmed_idle_turned	idle	stand>stand	2.3	yes	-157	starts facing away (-157 deg)
-idle_6	stand_unarmed_idle_4	idle	stand>stand	5.3	yes	-2	
-jump_1	stand_unarmed_jump_fwd_long	air	stand>stand	1.2	no	-0	4.7 m
-jump_2	stand_unarmed_jump_in_place	air	stand>stand	2.2	yes	-5	
-jump_down	stand_unarmed_jump_down_1	air	stand>low	2.5	no	10	
-jump_down_1	stand_unarmed_jump_down_2	air	stand>crouch	2.7	no	-3	
-jump_down_2	stand_unarmed_jump_down_3	air	stand>stand	2.8	no	-23	
-jump_up	stand_unarmed_jump_up	air	stand>stand	0.2	no	-27	0.2 s: the take-off only
-kneel_idle	stand_unarmed_to_kneel	transition	stand>low	2.8	no	-2	
-kneel_pistol_forward	kneel_pistol_aim	combat	low>low	3.9	yes	20	check
-kneel_pistol_idle	kneel_pistol_idle	idle	low>low	3.8	yes	-21	
-knock_down	stand_unarmed_knocked_down	reaction	stand>floor	2.8	no	-40	
-knock_out	stand_unarmed_knocked_out_1	reaction	stand>floor	4.9	no	-39	
-knock_out_2	stand_unarmed_knocked_out_2	reaction	stand>floor	5.6	no	-24	
-lay_sit_stand	lie_unarmed_to_stand_1	transition	floor>stand	4.4	no	0	
-look_around_nervous	stand_unarmed_look_around_nervous	idle	stand>stand	6.3	yes	-8	
-look_defeated	stand_unarmed_defeated	gesture	stand>stand	6.7	yes	-3	
-look_over_shoulder	stand_unarmed_look_back	idle	stand>stand	3.8	yes	-8	
-look_through_files	stand_unarmed_read_files	interact	stand>stand	14.4	yes	-5	
-martelo_1	stand_unarmed_kick_spin	combat	stand>stand	1.3	yes	-10	capoeira martelo
-open_door_inward	stand_unarmed_door_open_inward	interact	stand>stand	6.4	yes	-2	
-paddle_boat	sit_unarmed_paddle	misc	crouch>crouch	7.2	yes	-37	
-peek_aim	stand_unarmed_peek_aim	cover	stand>stand	2.6	yes	174	starts facing away (174 deg)
-pet_animal	stand_unarmed_pet_animal	misc	stand>stand	14.2	yes	2	
-pick_object	stand_unarmed_pick_up	interact	stand>stand	3.4	no	-2	
-play_cards	stand_unarmed_play_cards	social	stand>stand	9.1	yes	-8	
-point_forward	stand_unarmed_point_fwd	gesture	stand>stand	4.7	yes	3	
-pray_1	stand_unarmed_to_kneel_pray	gesture	stand>low	6.7	no	2	
-pull_lever	stand_unarmed_pull_lever	interact	stand>stand	6.3	yes	-3	
-rifle_aim_idle	stand_rifle_aim	combat	stand>stand	3.1	yes	-42	
-rifle_crouch	prone_rifle_idle	idle	floor>floor	1.0	yes	0	hips at floor level: a prone loop despite the name
-rifle_hit_back	stand_rifle_hit_fall_back	reaction	stand>floor	1.8	no	-4	
-rifle_hit_back_kneel	kneel_rifle_hit_fall_back	reaction	low>floor	1.9	no	-26	
-rifle_reload_kneel	kneel_rifle_reload	combat	low>low	6.9	yes	-35	
-run_1	stand_unarmed_run_fwd_1	locomotion	stand>stand	0.7	yes	6	
-run_2	stand_unarmed_run_fwd_2	locomotion	stand>stand	0.7	yes	6	
-run_forward	stand_unarmed_run_fwd_3	locomotion	stand>stand	0.5	yes	-37	
-run_forward_1	stand_unarmed_run_turn_180_1	locomotion	stand>stand	1.6	no	2	
-run_jump	stand_unarmed_run_jump	air	stand>stand	0.9	yes	-6	
-run_look_back	stand_unarmed_run_look_back	locomotion	stand>stand	2.2	yes	17	
-run_out_breath	stand_unarmed_run_stop_out_of_breath	locomotion	stand>stand	7.0	no	9	
-run_rifle_stop	stand_rifle_run_stop	locomotion	stand>stand	1.5	no	-4	
-run_stairs	stand_unarmed_run_stairs	locomotion	stand>stand	0.6	yes	-0	check: up or down
-run_stop	stand_unarmed_run_stop	locomotion	stand>stand	0.9	no	6	
-run_turn	stand_unarmed_run_turn_180_2	locomotion	stand>stand	2.3	no	-13	
-shake_head	stand_unarmed_shake_head	gesture	stand>stand	3.1	yes	-5	
-shot_pistol	stand_pistol_shoot	combat	stand>stand	5.3	yes	16	
-shoved_spin	stand_unarmed_hit_shoved_spin	reaction	stand>stand	4.5	no	1	
-sit_beacon	sit_unarmed_beckon	social	crouch>crouch	2.6	yes	-3	check
-sit_check_dice	sit_unarmed_check_dice	social	crouch>crouch	7.6	yes	-3	
-sit_clap	sit_unarmed_clap	social	crouch>crouch	5.7	yes	-3	
-sit_laugh	sit_unarmed_laugh	social	crouch>crouch	8.3	yes	3	
-sit_point	sit_unarmed_point	social	crouch>crouch	3.0	yes	-0	
-sit_talk	sit_unarmed_talk	social	crouch>crouch	44.1	yes	-7	44 s: cut it
-slash_knife	crouch_knife_slash_1	combat	crouch>crouch	2.1	yes	-68	
-slash_knife_1	crouch_knife_slash_2	combat	crouch>crouch	2.2	yes	-66	
-slash_knife_2	stand_knife_slash_lunge	combat	stand>stand	1.7	no	-0	
-sleep_idle	lie_unarmed_sleep	idle	floor>floor	6.9	yes	-62	
-sneak_attack	stand_unarmed_sneak_attack	combat	stand>stand	5.0	yes	-22	check
-sneak_cover	stand_unarmed_to_cover_1	cover	stand>stand	1.1	no	-31	near-identical to stand_cover
-sneak_cover_2	stand_unarmed_to_cover_crouch	cover	stand>crouch	1.3	no	-30	
-sneak_cover_left	stand_unarmed_cover_sneak_left	cover	stand>stand	1.1	yes	-168	
-sneak_cover_right	stand_unarmed_cover_sneak_right	cover	stand>stand	1.1	yes	173	
-sneak_walk	crouch_unarmed_sneak_fwd_1	locomotion	crouch>crouch	0.9	yes	-40	
-stab_dagger_double	stand_knife_stab_double	combat	stand>stand	3.1	yes	-67	
-stand_angry	stand_unarmed_angry	gesture	stand>stand	19.2	yes	-1	19 s
-stand_block	stand_unarmed_block	combat	stand>stand	3.4	yes	-40	
-stand_briefcase_idle	stand_unarmed_idle_briefcase	idle	stand>stand	14.3	yes	0	
-stand_cover	stand_unarmed_to_cover_2	cover	stand>stand	1.1	no	-31	near-identical to sneak_cover
-stand_cover_turn_1	stand_unarmed_cover_turn_right	cover	stand>stand	1.0	no	23	
-stand_idle	stand_unarmed_idle_5	idle	stand>stand	12.2	yes	-0	
-stand_idle_2	stand_unarmed_idle_6	idle	stand>stand	4.0	yes	-30	
-stand_idle_3	stand_unarmed_idle_7	idle					a still pose (nothing moves)
-stand_idle_7	stand_unarmed_idle_8	idle	stand>stand	1.9	yes	-7	
-stand_idle_torch	stand_unarmed_idle_torch	idle	stand>stand	6.3	yes	-31	
-stand_pick_fruit	stand_unarmed_pick_high	interact	stand>stand	6.2	yes	4	
-stand_rifle_block	stand_rifle_block	combat	stand>stand	1.6	yes	-40	
-stand_shrug	stand_unarmed_shrug	gesture	stand>stand	2.0	yes	-4	
-stand_smoke	stand_unarmed_smoke	idle	stand>stand	17.9	yes	1	
-stand_stretch	stand_unarmed_stretch	idle	stand>stand	8.9	yes	-5	
-stand_thankful	stand_unarmed_thankful	gesture	stand>stand	3.0	yes	-1	
-stand_turn_left_180	stand_unarmed_turn_left_180	locomotion	stand>stand	1.6	no	-31	
-stand_up	lie_unarmed_to_stand_2	transition	floor>stand	6.1	no	-1	
-stand_use_machine	stand_unarmed_use_machine	interact	stand>stand	16.3	yes	-1	
-step_back	stand_unarmed_step_back	locomotion	stand>stand	1.8	yes	-42	
-step_left_fight_pose	stand_unarmed_fight_step_left	combat	stand>stand	1.0	yes	-20	
-strafe_1	stand_unarmed_strafe_to_kneel	locomotion	stand>low	1.3	no	-35	check: ends low
-strafe_2	stand_unarmed_strafe_left	locomotion	stand>stand	1.2	no	-42	one-shot
-strafe_3	stand_unarmed_strafe_right	locomotion	stand>stand	1.2	yes	-42	loop
-swim_float	swim_unarmed_idle	swim	stand>stand	3.6	yes	-11	
-swim_forward	swim_unarmed_fwd	swim	floor>floor	4.5	yes	3	
-swing_1	stand_unarmed_swing_rope	climb	stand>stand	2.4	no	0	check
-take_cover_idle	stand_unarmed_cover_idle	cover	stand>stand	2.3	yes	-46	
-take_punch	stand_unarmed_hit_punches	reaction	stand>stand	5.7	yes	-51	
-taunt_attack	stand_unarmed_taunt	gesture	stand>stand	2.8	yes	-41	
-tell_secret	stand_unarmed_whisper	social	stand>stand	10.9	yes	-7	
-throw_1	stand_unarmed_throw_1	combat	stand>stand	2.2	yes	-6	
-throw_dice	sit_unarmed_throw_dice	social	crouch>crouch	4.4	yes	-2	
-throw_grenade	crouch_unarmed_throw_grenade	combat	crouch>crouch	8.2	yes	-20	
-throw_obj	stand_unarmed_throw_2	combat	stand>stand	4.9	yes	-1	
-throw_shoulder_attacker	stand_unarmed_shoulder_throw_attacker	combat	stand>stand	6.7	no	-159	pair with _victim: later a scene folder
-throw_shoulder_victim	stand_unarmed_shoulder_throw_victim	reaction	stand>floor	6.7	no	34	pair with _attacker
-turn_2	stand_unarmed_walk_turn_right_45	locomotion	stand>stand	1.2	no	-25	
-turn_left	stand_unarmed_turn_left	locomotion	stand>stand	1.0	yes	-30	loop, in place
-turn_left_45	stand_unarmed_turn_left_45	locomotion	stand>stand	1.2	no	-42	
-turn_left_90	stand_unarmed_turn_left_90	locomotion	stand>stand	1.5	no	-7	
-turn_left_depressed	stand_unarmed_turn_left_depressed	locomotion	stand>stand	8.8	yes	1	check: 8.8 s
-turn_right	stand_unarmed_turn_right	locomotion	stand>stand	1.0	yes	-30	loop, in place
-walk	stand_unarmed_walk_fwd_1	locomotion	stand>stand	1.0	yes	2	
-walk_1	stand_unarmed_walk_fwd_slow	locomotion	stand>stand	1.6	yes	16	0.5 m/s
-walk_3	stand_unarmed_walk_fwd_2	locomotion	stand>stand	1.0	yes	-2	
-walk_4	stand_unarmed_walk_fwd_3	locomotion	stand>stand	1.2	yes	3	
-walk_angry	stand_unarmed_walk_fwd_angry	locomotion	stand>stand	1.4	yes	9	
-walk_back	stand_unarmed_walk_back	locomotion	stand>stand	0.9	yes	-35	
-walk_carry_stop	stand_unarmed_carry_walk_stop	interact	stand>stand	4.9	no	2	
-walk_circle	stand_unarmed_walk_circle	locomotion	stand>stand	12.5	yes	-1	check: 12.5 s, ends where it started
-walk_drunk_back	stand_unarmed_walk_back_drunk	locomotion	stand>stand	1.6	yes	-14	
-walk_forward_arc	stand_unarmed_walk_arc_left	locomotion	stand>stand	1.1	no	45	
-walk_idle	stand_unarmed_walk_to_idle	locomotion	stand>stand	2.2	no	3	check
-walk_injured	stand_unarmed_walk_injured	locomotion	stand>stand	8.7	yes	-14	in place
-walk_left_turn	stand_unarmed_walk_turn_left_45	locomotion	stand>stand	1.2	no	4	
-walk_pistol	stand_pistol_walk_fwd	locomotion	stand>stand	0.8	yes	-24	
-walk_podium	stand_unarmed_walk_to_podium	misc	stand>stand	6.7	no	-3	
-walk_pole	stand_unarmed_walk_pole	locomotion	stand>stand	1.6	yes	6	check
-walk_rifle	stand_rifle_walk_fwd	locomotion	stand>stand	3.4	yes	-1	
-walk_rifle_backward	stand_rifle_walk_back_in_place	locomotion	stand>stand	1.3	yes	-42	in place
-walk_rifle_backward_shooting	stand_rifle_walk_back_shoot	combat	stand>stand	1.3	yes	-42	
-walk_rifle_stop	stand_rifle_walk_stop	locomotion	stand>stand	2.3	no	2	
-walk_rifle_turn	stand_rifle_walk_turn_left_90	locomotion	stand>stand	1.3	no	3	
-walk_sneak	crouch_unarmed_sneak_fwd_2	locomotion	crouch>crouch	1.1	yes	35	
-walk_sneak_1	stand_unarmed_sneak_fwd	locomotion	stand>stand	4.6	yes	-4	tiptoe, upright
-walk_start	stand_unarmed_walk_start_1	locomotion	stand>stand	2.9	no	-1	
-walk_start_2	stand_unarmed_walk_start_2	locomotion	stand>stand	1.3	no	6	
-walk_stretcher_bearer	stand_unarmed_carry_stretcher_walk	interact	stand>stand	1.0	yes	6	
-walk_trip	stand_unarmed_walk_trip_fall	reaction	stand>floor	1.6	no	5	
-walk_turn_180_quick	stand_unarmed_turn_180_quick	locomotion	stand>stand	1.0	no	2	
-walk_turn_right	stand_unarmed_walk_turn_right_90	locomotion	stand>stand	1.2	no	-1	
-lay_side	lie_unarmed_idle_side	idle					a still pose (nothing moves)
-sit_idle_2	sit_unarmed_idle	idle					a still pose (nothing moves)
+current	proposed	group	note	start>end	seconds	loops	start_facing_deg
+climb_hang	hang_unarmed_climb_up	climb	check: hang to standing on the ledge?	stand>stand	3.9	no	1
+climb_ladder	ladder_unarmed_climb_up	climb	loop; faces the ladder (-Z in the file)	stand>stand	0.8	yes	-177
+climb_ladder_start	stand_unarmed_to_ladder	climb	turns 175 deg to face the ladder	stand>stand	2.0	no	6
+climb_top	ladder_unarmed_to_stand	climb	a ledge pull-up, starts facing away from the ladder: replace with a real ladder exit	stand>stand	4.0	no	3
+climb_up	stand_unarmed_climb_ledge	climb	-	stand>stand	3.8	no	-13
+cover_crouch_stand_turn_left	crouch_unarmed_cover_to_stand_left	cover	-	crouch>stand	1.5	no	-171
+cover_crouch_stand_turn_right	crouch_unarmed_cover_to_stand_right	cover	-	crouch>stand	1.5	no	9
+cover_stand_turn_left	stand_unarmed_cover_turn_left	cover	-	stand>stand	1.4	no	-157
+cow_milk	kneel_unarmed_milk_cow	misc	-	low>low	4.5	yes	1
+crawl_forward	crouch_unarmed_crawl_fwd	locomotion	hands and knees, not prone	crouch>crouch	1.8	yes	8
+crouch_left	crouch_unarmed_walk_left	locomotion	near-identical to crouch_sneak_left	crouch>crouch	1.3	yes	-158
+crouch_sneak_left	crouch_unarmed_sneak_left	locomotion	-	crouch>crouch	1.3	yes	-158
+crouch_sneak_right	crouch_unarmed_sneak_right	locomotion	-	crouch>crouch	1.1	yes	170
+crouch_stand	kneel_unarmed_to_stand_1	transition	-	low>stand	0.8	no	5
+crouch_stand_1	kneel_unarmed_to_stand_2	transition	-	low>stand	3.3	no	6
+crouch_walk	crouch_unarmed_walk_fwd	locomotion	shallow crouch	stand>stand	1.0	yes	-44
+death	stand_unarmed_death_back_1	death	-	stand>floor	2.4	no	-10
+death_2	stand_unarmed_death_fwd_1	death	-	stand>floor	3.9	no	-56
+death_3	stand_unarmed_death_fwd_2	death	-	stand>floor	5.8	no	7
+death_4	stand_unarmed_death_back_2	death	-	stand>floor	4.6	no	0
+death_5	stand_unarmed_death_collapse	death	falls in place	stand>floor	4.4	no	-6
+death_backward	stand_unarmed_death_back_3	death	-	stand>floor	3.0	no	-52
+death_backward_1	stand_unarmed_death_back_4	death	-	stand>floor	2.6	no	-59
+death_backward_2	stand_unarmed_death_back_5	death	-	stand>floor	2.2	no	-2
+death_forward	stand_unarmed_death_fwd_3	death	-	stand>floor	3.7	no	-56
+death_forward_2	stand_unarmed_death_fwd_4	death	-	stand>floor	2.6	no	-56
+death_stand_backward	stand_unarmed_death_left	death	two takes in the file	stand>floor	2.3	no	-59
+death_stumble	stand_unarmed_death_stumble_right	death	-	stand>floor	4.9	no	-11
+dig_plant_seeds	kneel_unarmed_dig	interact	-	crouch>crouch	5.5	yes	2
+door_locked	stand_unarmed_door_locked	interact	-	stand>stand	5.2	yes	-5
+door_open_check_close	stand_unarmed_door_open_check_close	interact	sequence: later a chain folder	stand>stand	10.8	no	4
+door_open_enter_close	stand_unarmed_door_open_enter_close	interact	sequence: later a chain folder	stand>stand	8.1	no	-7
+door_slide_enter	stand_unarmed_door_slide_enter	interact	-	stand>stand	9.7	no	1
+drunk_idle	stand_unarmed_idle_drunk	idle	two takes in the file	stand>stand	4.0	yes	-1
+fall_down	kneel_unarmed_fall_down	reaction	check: what it shows	low>low	4.5	yes	4
+fall_flat	stand_unarmed_fall_flat_fwd	reaction	-	stand>floor	2.5	no	-1
+fall_flat_impact	stand_unarmed_fall_flat	reaction	-	stand>floor	1.6	no	9
+fall_idle	air_unarmed_fall	air	loop	crouch>crouch	0.7	yes	-39
+fall_land	air_unarmed_land	air	-	stand>stand	2.0	no	-28
+fall_over	stand_unarmed_fall_over_back	reaction	-	stand>floor	2.0	no	-40
+fall_roll	air_unarmed_land_roll	air	-	stand>stand	1.8	no	-28
+fight	stand_unarmed_fight_sequence	combat	8 s sequence, ends on the floor	stand>floor	8.2	no	-149
+fight_dodge_right	stand_unarmed_dodge_right	combat	-	stand>stand	1.4	yes	7
+fight_elbow	stand_unarmed_elbow	combat	-	stand>stand	2.3	yes	-37
+fight_fist	stand_unarmed_punch_combo	combat	-	stand>stand	4.7	no	-51
+fight_head	stand_unarmed_headbutt	combat	check	stand>stand	0.8	yes	-38
+fight_hit_head	stand_unarmed_hit_head_1	reaction	-	stand>stand	1.1	yes	-38
+fight_hit_head_2	stand_unarmed_hit_head_2	reaction	-	stand>stand	1.5	yes	-38
+fight_idle	stand_unarmed_fight_idle	combat	-	stand>stand	1.0	no	-30
+fight_jab	stand_unarmed_jab	combat	-	stand>stand	2.1	yes	-38
+fight_knee_punch	stand_unarmed_knee_punch	combat	travels 3.7 m	stand>stand	2.7	no	1
+fight_punch	stand_unarmed_punch_1	combat	-	stand>stand	1.3	yes	-15
+fight_punch_2	stand_unarmed_punch_2	combat	-	stand>stand	3.2	yes	-43
+fire_rifle	stand_rifle_shoot	combat	-	stand>stand	1.2	yes	-42
+flip_switch	crouch_unarmed_flip_switch	interact	-	crouch>crouch	5.0	yes	9
+gesture_cut_throat	stand_unarmed_gesture_cut_throat	gesture	-	stand>stand	4.2	yes	-0
+give_salute	stand_unarmed_salute	gesture	-	stand>stand	2.8	yes	-1
+give_speech	stand_unarmed_speech	gesture	-	stand>stand	9.0	yes	-19
+gun_idle	kneel_rifle_idle	idle	check: rifle or pistol	low>low	3.2	yes	-36
+hang_climb_stand	hang_unarmed_idle	climb	check	stand>stand	4.7	yes	1
+high_pull	stand_unarmed_pull_down	interact	check	stand>crouch	4.0	no	0
+hit_kidney	stand_unarmed_hit_kidney	reaction	-	stand>stand	1.6	yes	-38
+idle_1	stand_unarmed_idle_1	idle	-	stand>stand	4.0	yes	-30
+idle_2	stand_unarmed_idle_2	idle	-	stand>stand	10.0	yes	-30
+idle_3	stand_unarmed_idle_3	idle	-	stand>stand	3.3	yes	-30
+idle_4	crouch_unarmed_idle	idle	starts facing away (-171 deg)	crouch>crouch	2.6	yes	-171
+idle_5	stand_unarmed_idle_turned	idle	starts facing away (-157 deg)	stand>stand	2.3	yes	-157
+idle_6	stand_unarmed_idle_4	idle	-	stand>stand	5.3	yes	-2
+jump_1	stand_unarmed_jump_fwd_long	air	4.7 m	stand>stand	1.2	no	-0
+jump_2	stand_unarmed_jump_in_place	air	-	stand>stand	2.2	yes	-5
+jump_down	stand_unarmed_jump_down_1	air	-	stand>low	2.5	no	10
+jump_down_1	stand_unarmed_jump_down_2	air	-	stand>crouch	2.7	no	-3
+jump_down_2	stand_unarmed_jump_down_3	air	-	stand>stand	2.8	no	-23
+jump_up	stand_unarmed_jump_up	air	0.2 s: the take-off only	stand>stand	0.2	no	-27
+kneel_idle	stand_unarmed_to_kneel	transition	-	stand>low	2.8	no	-2
+kneel_pistol_forward	kneel_pistol_aim	combat	check	low>low	3.9	yes	20
+kneel_pistol_idle	kneel_pistol_idle	idle	-	low>low	3.8	yes	-21
+knock_down	stand_unarmed_knocked_down	reaction	-	stand>floor	2.8	no	-40
+knock_out	stand_unarmed_knocked_out_1	reaction	-	stand>floor	4.9	no	-39
+knock_out_2	stand_unarmed_knocked_out_2	reaction	-	stand>floor	5.6	no	-24
+lay_sit_stand	lie_unarmed_to_stand_1	transition	-	floor>stand	4.4	no	0
+look_around_nervous	stand_unarmed_look_around_nervous	idle	-	stand>stand	6.3	yes	-8
+look_defeated	stand_unarmed_defeated	gesture	-	stand>stand	6.7	yes	-3
+look_over_shoulder	stand_unarmed_look_back	idle	-	stand>stand	3.8	yes	-8
+look_through_files	stand_unarmed_read_files	interact	-	stand>stand	14.4	yes	-5
+martelo_1	stand_unarmed_kick_spin	combat	capoeira martelo	stand>stand	1.3	yes	-10
+open_door_inward	stand_unarmed_door_open_inward	interact	-	stand>stand	6.4	yes	-2
+paddle_boat	sit_unarmed_paddle	misc	-	crouch>crouch	7.2	yes	-37
+peek_aim	stand_unarmed_peek_aim	cover	starts facing away (174 deg)	stand>stand	2.6	yes	174
+pet_animal	stand_unarmed_pet_animal	misc	-	stand>stand	14.2	yes	2
+pick_object	stand_unarmed_pick_up	interact	-	stand>stand	3.4	no	-2
+play_cards	stand_unarmed_play_cards	social	-	stand>stand	9.1	yes	-8
+point_forward	stand_unarmed_point_fwd	gesture	-	stand>stand	4.7	yes	3
+pray_1	stand_unarmed_to_kneel_pray	gesture	-	stand>low	6.7	no	2
+pull_lever	stand_unarmed_pull_lever	interact	-	stand>stand	6.3	yes	-3
+rifle_aim_idle	stand_rifle_aim	combat	-	stand>stand	3.1	yes	-42
+rifle_crouch	prone_rifle_idle	idle	hips at floor level: a prone loop despite the name	floor>floor	1.0	yes	0
+rifle_hit_back	stand_rifle_hit_fall_back	reaction	-	stand>floor	1.8	no	-4
+rifle_hit_back_kneel	kneel_rifle_hit_fall_back	reaction	-	low>floor	1.9	no	-26
+rifle_reload_kneel	kneel_rifle_reload	combat	-	low>low	6.9	yes	-35
+run_1	stand_unarmed_run_fwd_1	locomotion	-	stand>stand	0.7	yes	6
+run_2	stand_unarmed_run_fwd_2	locomotion	-	stand>stand	0.7	yes	6
+run_forward	stand_unarmed_run_fwd_3	locomotion	-	stand>stand	0.5	yes	-37
+run_forward_1	stand_unarmed_run_turn_180_1	locomotion	-	stand>stand	1.6	no	2
+run_jump	stand_unarmed_run_jump	air	-	stand>stand	0.9	yes	-6
+run_look_back	stand_unarmed_run_look_back	locomotion	-	stand>stand	2.2	yes	17
+run_out_breath	stand_unarmed_run_stop_out_of_breath	locomotion	-	stand>stand	7.0	no	9
+run_rifle_stop	stand_rifle_run_stop	locomotion	-	stand>stand	1.5	no	-4
+run_stairs	stand_unarmed_run_stairs	locomotion	check: up or down	stand>stand	0.6	yes	-0
+run_stop	stand_unarmed_run_stop	locomotion	-	stand>stand	0.9	no	6
+run_turn	stand_unarmed_run_turn_180_2	locomotion	-	stand>stand	2.3	no	-13
+shake_head	stand_unarmed_shake_head	gesture	-	stand>stand	3.1	yes	-5
+shot_pistol	stand_pistol_shoot	combat	-	stand>stand	5.3	yes	16
+shoved_spin	stand_unarmed_hit_shoved_spin	reaction	-	stand>stand	4.5	no	1
+sit_beacon	sit_unarmed_beckon	social	check	crouch>crouch	2.6	yes	-3
+sit_check_dice	sit_unarmed_check_dice	social	-	crouch>crouch	7.6	yes	-3
+sit_clap	sit_unarmed_clap	social	-	crouch>crouch	5.7	yes	-3
+sit_laugh	sit_unarmed_laugh	social	-	crouch>crouch	8.3	yes	3
+sit_point	sit_unarmed_point	social	-	crouch>crouch	3.0	yes	-0
+sit_talk	sit_unarmed_talk	social	44 s: cut it	crouch>crouch	44.1	yes	-7
+slash_knife	crouch_knife_slash_1	combat	-	crouch>crouch	2.1	yes	-68
+slash_knife_1	crouch_knife_slash_2	combat	-	crouch>crouch	2.2	yes	-66
+slash_knife_2	stand_knife_slash_lunge	combat	-	stand>stand	1.7	no	-0
+sleep_idle	lie_unarmed_sleep	idle	-	floor>floor	6.9	yes	-62
+sneak_attack	stand_unarmed_sneak_attack	combat	check	stand>stand	5.0	yes	-22
+sneak_cover	stand_unarmed_to_cover_1	cover	near-identical to stand_cover	stand>stand	1.1	no	-31
+sneak_cover_2	stand_unarmed_to_cover_crouch	cover	-	stand>crouch	1.3	no	-30
+sneak_cover_left	stand_unarmed_cover_sneak_left	cover	-	stand>stand	1.1	yes	-168
+sneak_cover_right	stand_unarmed_cover_sneak_right	cover	-	stand>stand	1.1	yes	173
+sneak_walk	crouch_unarmed_sneak_fwd_1	locomotion	-	crouch>crouch	0.9	yes	-40
+stab_dagger_double	stand_knife_stab_double	combat	-	stand>stand	3.1	yes	-67
+stand_angry	stand_unarmed_angry	gesture	19 s	stand>stand	19.2	yes	-1
+stand_block	stand_unarmed_block	combat	-	stand>stand	3.4	yes	-40
+stand_briefcase_idle	stand_unarmed_idle_briefcase	idle	-	stand>stand	14.3	yes	0
+stand_cover	stand_unarmed_to_cover_2	cover	near-identical to sneak_cover	stand>stand	1.1	no	-31
+stand_cover_turn_1	stand_unarmed_cover_turn_right	cover	-	stand>stand	1.0	no	23
+stand_idle	stand_unarmed_idle_5	idle	-	stand>stand	12.2	yes	-0
+stand_idle_2	stand_unarmed_idle_6	idle	-	stand>stand	4.0	yes	-30
+stand_idle_3	stand_unarmed_idle_7	idle	a still pose (nothing moves)	-	-	-	-
+stand_idle_7	stand_unarmed_idle_8	idle	-	stand>stand	1.9	yes	-7
+stand_idle_torch	stand_unarmed_idle_torch	idle	-	stand>stand	6.3	yes	-31
+stand_pick_fruit	stand_unarmed_pick_high	interact	-	stand>stand	6.2	yes	4
+stand_rifle_block	stand_rifle_block	combat	-	stand>stand	1.6	yes	-40
+stand_shrug	stand_unarmed_shrug	gesture	-	stand>stand	2.0	yes	-4
+stand_smoke	stand_unarmed_smoke	idle	-	stand>stand	17.9	yes	1
+stand_stretch	stand_unarmed_stretch	idle	-	stand>stand	8.9	yes	-5
+stand_thankful	stand_unarmed_thankful	gesture	-	stand>stand	3.0	yes	-1
+stand_turn_left_180	stand_unarmed_turn_left_180	locomotion	-	stand>stand	1.6	no	-31
+stand_up	lie_unarmed_to_stand_2	transition	-	floor>stand	6.1	no	-1
+stand_use_machine	stand_unarmed_use_machine	interact	-	stand>stand	16.3	yes	-1
+step_back	stand_unarmed_step_back	locomotion	-	stand>stand	1.8	yes	-42
+step_left_fight_pose	stand_unarmed_fight_step_left	combat	-	stand>stand	1.0	yes	-20
+strafe_1	stand_unarmed_strafe_to_kneel	locomotion	check: ends low	stand>low	1.3	no	-35
+strafe_2	stand_unarmed_strafe_left	locomotion	one-shot	stand>stand	1.2	no	-42
+strafe_3	stand_unarmed_strafe_right	locomotion	loop	stand>stand	1.2	yes	-42
+swim_float	swim_unarmed_idle	swim	-	stand>stand	3.6	yes	-11
+swim_forward	swim_unarmed_fwd	swim	-	floor>floor	4.5	yes	3
+swing_1	stand_unarmed_swing_rope	climb	check	stand>stand	2.4	no	0
+take_cover_idle	stand_unarmed_cover_idle	cover	-	stand>stand	2.3	yes	-46
+take_punch	stand_unarmed_hit_punches	reaction	-	stand>stand	5.7	yes	-51
+taunt_attack	stand_unarmed_taunt	gesture	-	stand>stand	2.8	yes	-41
+tell_secret	stand_unarmed_whisper	social	-	stand>stand	10.9	yes	-7
+throw_1	stand_unarmed_throw_1	combat	-	stand>stand	2.2	yes	-6
+throw_dice	sit_unarmed_throw_dice	social	-	crouch>crouch	4.4	yes	-2
+throw_grenade	crouch_unarmed_throw_grenade	combat	-	crouch>crouch	8.2	yes	-20
+throw_obj	stand_unarmed_throw_2	combat	-	stand>stand	4.9	yes	-1
+throw_shoulder_attacker	stand_unarmed_shoulder_throw_attacker	combat	pair with _victim: later a scene folder	stand>stand	6.7	no	-159
+throw_shoulder_victim	stand_unarmed_shoulder_throw_victim	reaction	pair with _attacker	stand>floor	6.7	no	34
+turn_2	stand_unarmed_walk_turn_right_45	locomotion	-	stand>stand	1.2	no	-25
+turn_left	stand_unarmed_turn_left	locomotion	loop, in place	stand>stand	1.0	yes	-30
+turn_left_45	stand_unarmed_turn_left_45	locomotion	-	stand>stand	1.2	no	-42
+turn_left_90	stand_unarmed_turn_left_90	locomotion	-	stand>stand	1.5	no	-7
+turn_left_depressed	stand_unarmed_turn_left_depressed	locomotion	check: 8.8 s	stand>stand	8.8	yes	1
+turn_right	stand_unarmed_turn_right	locomotion	loop, in place	stand>stand	1.0	yes	-30
+walk	stand_unarmed_walk_fwd_1	locomotion	-	stand>stand	1.0	yes	2
+walk_1	stand_unarmed_walk_fwd_slow	locomotion	0.5 m/s	stand>stand	1.6	yes	16
+walk_3	stand_unarmed_walk_fwd_2	locomotion	-	stand>stand	1.0	yes	-2
+walk_4	stand_unarmed_walk_fwd_3	locomotion	-	stand>stand	1.2	yes	3
+walk_angry	stand_unarmed_walk_fwd_angry	locomotion	-	stand>stand	1.4	yes	9
+walk_back	stand_unarmed_walk_back	locomotion	-	stand>stand	0.9	yes	-35
+walk_carry_stop	stand_unarmed_carry_walk_stop	interact	-	stand>stand	4.9	no	2
+walk_circle	stand_unarmed_walk_circle	locomotion	check: 12.5 s, ends where it started	stand>stand	12.5	yes	-1
+walk_drunk_back	stand_unarmed_walk_back_drunk	locomotion	-	stand>stand	1.6	yes	-14
+walk_forward_arc	stand_unarmed_walk_arc_left	locomotion	-	stand>stand	1.1	no	45
+walk_idle	stand_unarmed_walk_to_idle	locomotion	check	stand>stand	2.2	no	3
+walk_injured	stand_unarmed_walk_injured	locomotion	in place	stand>stand	8.7	yes	-14
+walk_left_turn	stand_unarmed_walk_turn_left_45	locomotion	-	stand>stand	1.2	no	4
+walk_pistol	stand_pistol_walk_fwd	locomotion	-	stand>stand	0.8	yes	-24
+walk_podium	stand_unarmed_walk_to_podium	misc	-	stand>stand	6.7	no	-3
+walk_pole	stand_unarmed_walk_pole	locomotion	check	stand>stand	1.6	yes	6
+walk_rifle	stand_rifle_walk_fwd	locomotion	-	stand>stand	3.4	yes	-1
+walk_rifle_backward	stand_rifle_walk_back_in_place	locomotion	in place	stand>stand	1.3	yes	-42
+walk_rifle_backward_shooting	stand_rifle_walk_back_shoot	combat	-	stand>stand	1.3	yes	-42
+walk_rifle_stop	stand_rifle_walk_stop	locomotion	-	stand>stand	2.3	no	2
+walk_rifle_turn	stand_rifle_walk_turn_left_90	locomotion	-	stand>stand	1.3	no	3
+walk_sneak	crouch_unarmed_sneak_fwd_2	locomotion	-	crouch>crouch	1.1	yes	35
+walk_sneak_1	stand_unarmed_sneak_fwd	locomotion	tiptoe, upright	stand>stand	4.6	yes	-4
+walk_start	stand_unarmed_walk_start_1	locomotion	-	stand>stand	2.9	no	-1
+walk_start_2	stand_unarmed_walk_start_2	locomotion	-	stand>stand	1.3	no	6
+walk_stretcher_bearer	stand_unarmed_carry_stretcher_walk	interact	-	stand>stand	1.0	yes	6
+walk_trip	stand_unarmed_walk_trip_fall	reaction	-	stand>floor	1.6	no	5
+walk_turn_180_quick	stand_unarmed_turn_180_quick	locomotion	-	stand>stand	1.0	no	2
+walk_turn_right	stand_unarmed_walk_turn_right_90	locomotion	-	stand>stand	1.2	no	-1
+lay_side	lie_unarmed_idle_side	idle	a still pose (nothing moves)	-	-	-	-
+sit_idle_2	sit_unarmed_idle	idle	a still pose (nothing moves)	-	-	-	-

@@ -6,20 +6,25 @@ Nothing here moves or renames a file yet: edit these tables, then a tool applies
 | File | What it is |
 | --- | --- |
 | `names.tsv` | every `game_ready` clip: its current name, the proposed one, and what libgraph measured |
-| `slots.tsv` | the 100 slots the game needs, the best clip for each, and up to five alternatives |
-| `shotlist.md` | what no library has: Mixamo searches to try first, then studio sessions |
+| `slots.tsv` | the slots the game needs, the best clip for each, and up to four alternatives |
+| `shotlist.md` | what no library has yet, as Meshy searches and studio sessions, plus Mixamo clips to re-download with root motion |
 
 ## Where we stand
 
-Of the 83 core slots:
+`slots.tsv` holds 375 slots (167 core) in 15 buckets: locomotion, transitions, firearms, sniper, throws,
+melee, stealth, traversal, world use, vehicles, reactions, guards, civilians, gestures and the dog. They
+follow the buckets of a ~700-clip Commandos-style list, without its 8-way walk and crawl sets (a top-down
+character turns to face where it goes) and without second takes (a take is a pool entry, not a slot).
 
-| Status | Slots | Meaning |
-| --- | ---: | --- |
-| have | 47 | a `game_ready` clip fits: right stance, plays as the slot needs, usable length, faces forward |
-| have, check | 13 | a `game_ready` clip is the best we have but something is off (facing, stance, outside the connected core): look at it in the sandbox |
-| in datasets | 2 | a clean CMU or Rokoko clip fits as it is |
-| in long takes: cut | 6 | the motion is in CMU or Rokoko, but inside a longer take: needs cutting (and usually turning to face forward) |
-| missing | 15 | nothing found anywhere: Mixamo first, then the studio (`shotlist.md`) |
+| Status | Core | All | Meaning |
+| --- | ---: | ---: | --- |
+| have | 63 | 109 | a `game_ready` clip fits: right stance, plays as the slot needs, usable length |
+| found in mixamo_todo / meshy_todo / CMU | 51 | 110 | a clip not yet in `game_ready` fits as it is |
+| found, in place | 7 | 29 | a Mixamo clip fits, but was downloaded without root motion |
+| cut or check | 18 | 40 | something close: inside a long take, facing away, or a weak name match |
+| replace | 1 | 1 | we have it, but it's broken (`climb_top`) |
+| missing | 21 | 69 | nothing anywhere: see `shotlist.md` |
+| needs a dog rig | 6 | 17 | the dog's clips need a quadruped skeleton |
 
 ## Naming grammar
 
