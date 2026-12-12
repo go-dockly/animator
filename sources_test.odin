@@ -3,13 +3,18 @@ package main
 import "core:os"
 import "core:strings"
 import "core:testing"
+import rl "vendor:raylib"
 
-// A temporary source folder holding copies of one game_ready clip.
+// A temporary source folder holding copies of one game_ready clip (whichever comes
+// first: the clips get renamed, the test shouldn't care).
 @(private = "file")
 make_source :: proc(t: ^testing.T, dir: string, names: []string) -> bool {
 	os.remove_all(dir)
 	if os.make_directory_all(strings.concatenate({dir, "/FBX"}, context.temp_allocator)) != nil do return false
-	data, err := os.read_entire_file("assets/game_ready/climb_ladder.fbx", context.temp_allocator)
+	files := rl.LoadDirectoryFilesEx("assets/game_ready", ".fbx", false)
+	defer rl.UnloadDirectoryFiles(files)
+	if !testing.expect(t, files.count > 0, "no clips in assets/game_ready") do return false
+	data, err := os.read_entire_file(string(files.paths[0]), context.temp_allocator)
 	if !testing.expect(t, err == nil, "sample missing") do return false
 	for n in names {
 		if os.write_entire_file(strings.concatenate({dir, "/FBX/", n, ".fbx"}, context.temp_allocator), data) != nil do return false

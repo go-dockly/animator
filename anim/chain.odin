@@ -1,6 +1,6 @@
 package anim
 
-// Chains: clips linked into moves such as climb_ladder_start -> climb_ladder -> climb_top.
+// Chains: clips linked into moves such as stand_unarmed_to_ladder -> ladder_unarmed_climb_up -> ladder_unarmed_pull_up_ledge.
 //
 // The graph lives in a JSON file (chains.json); the game owns the conditions. JSON only
 // names flags ("on": "at_top"), the game sets them with chain_set_flag, and the player
@@ -8,17 +8,17 @@ package anim
 // hips continuous at the seam.
 //
 //   {
-//     "clips":  { "climb_ladder": { "vertical_root_motion": true } },
+//     "clips":  { "ladder_unarmed_climb_up": { "vertical_root_motion": true } },
 //     "chains": {
 //       "ladder_up": {
 //         "start": "enter",
 //         "interrupts": [ { "on": "hit", "to": "@fall" } ],
 //         "states": {
-//           "enter": { "clip": "climb_ladder_start",
+//           "enter": { "clip": "stand_unarmed_to_ladder",
 //                      "next": [ { "to": "climb", "on": "end", "align": "full" } ] },
-//           "climb": { "clip": "climb_ladder", "loop": true, "interruptible": true,
+//           "climb": { "clip": "ladder_unarmed_climb_up", "loop": true, "interruptible": true,
 //                      "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.25 } ] },
-//           "top":   { "clip": "climb_top", "next": [ { "to": "done", "on": "end" } ] }
+//           "top":   { "clip": "ladder_unarmed_pull_up_ledge", "next": [ { "to": "done", "on": "end" } ] }
 //         }
 //       }
 //     }
@@ -27,7 +27,7 @@ package anim
 // State:      clip, loop, speed (playback rate, default 1),
 //             interruptible (chain interrupts may cut in, default false), next.
 //             clip   one clip name, or a pool to pick from for variation:
-//                    ["idle_1", "idle_2"] or [{ "name": "idle_1", "weight": 3 }, "idle_2"]
+//                    ["stand_unarmed_idle_1", "stand_unarmed_idle_2"] or [{ "name": "stand_unarmed_idle_1", "weight": 3 }, "stand_unarmed_idle_2"]
 //                    (weight default 1). A clip is picked each time the state is
 //                    entered, never the one that just played when the state re-enters
 //                    itself. Picks come from the player's seed, so a run replays exactly.

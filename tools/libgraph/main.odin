@@ -27,10 +27,10 @@
 //   edges.tsv   every pair with cost below -keep (default 2 x -good), cheapest first
 //
 // An edge is "good" below -good centimetres (default 25): what a 0.15 - 0.3 s crossfade
-// with "align" hides. Calibrated on chains.json: ladder start -> climb 18, jump_up ->
-// fall_idle 22, run -> run_stop 25 all play cleanly; run_1 -> run_2 (7) cuts without a
-// blend. Landings cost 45 - 60 (air pose into impact). climb_ladder -> climb_top costs 68
-// because climb_top starts facing away from the ladder: the character spins round at the
+// with "align" hides. Calibrated on chains.json: ladder start -> climb 18, stand_unarmed_jump_up ->
+// air_unarmed_fall 22, run -> run_stop 25 all play cleanly; stand_unarmed_run_fwd_1 -> stand_unarmed_run_fwd_2 (7) cuts without a
+// blend. Landings cost 45 - 60 (air pose into impact). ladder_unarmed_climb_up -> ladder_unarmed_pull_up_ledge costs 68
+// because ladder_unarmed_pull_up_ledge starts facing away from the ladder: the character spins round at the
 // top, which chaincheck's hips-only seam check doesn't see. The graph analysis (strongly
 // connected components, dead ends) uses good edges only.
 package libgraph
@@ -525,7 +525,7 @@ write_report :: proc(path: string, clips: []Clip_Info, edges: []Pair, failures: 
 		if c.in_good == 0 do off += 1
 	}
 	fmt.sbprintfln(&b, "  %d of %d start turned; %d of those have a clip that ends facing the same way (like", turned, n, turned - off)
-	fmt.sbprintfln(&b, "  climb_ladder_start, which turns to the ladder). The other %d can't be reached: turn them at conversion.", off)
+	fmt.sbprintfln(&b, "  stand_unarmed_to_ladder, which turns to the ladder). The other %d can't be reached: turn them at conversion.", off)
 	shown := 0
 	for c in clips do if abs(c.start.yaw) > 60 && c.in_good == 0 && shown < 15 {
 		fmt.sbprintfln(&b, "    %-50s starts at %4.0f deg", c.id, c.start.yaw)

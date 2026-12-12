@@ -168,7 +168,7 @@ clip:
 - **Loops** (the last pose matches the first: run, walk, strafe) travel in a
   straight line at constant speed, so a character driven by them keeps an even
   pace; the stride's bob and sway stay in the pose.
-- **One-shots** (run_stop, walk_start, jump_down, fall_roll) follow the hips along
+- **One-shots** (stand_unarmed_run_stop, stand_unarmed_walk_start_1, stand_unarmed_jump_down_1, air_unarmed_land_roll) follow the hips along
   the line of travel, smoothed over 0.15 s, so the root brakes and speeds up with
   the body. Crossfades into and out of them then don't show a speed jump.
 
@@ -180,8 +180,8 @@ from your movement speed) keeps the feet from sliding. Turn clips (`turn_left`,
 
 ## Chains
 
-Moves made of several clips (`climb_ladder_start → climb_ladder → climb_top`,
-`jump_up → fall_idle → fall_land | fall_roll`) are described in `chains.json` and
+Moves made of several clips (`stand_unarmed_to_ladder → ladder_unarmed_climb_up → ladder_unarmed_pull_up_ledge`,
+`stand_unarmed_jump_up → air_unarmed_fall → air_unarmed_land | air_unarmed_land_roll`) are described in `chains.json` and
 played by `anim.Chain_Player`. The file holds the graph; the game owns the
 conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
 
@@ -190,10 +190,10 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
   "start": "enter",
   "interrupts": [ { "on": "hit", "to": "@fall.falling", "blend": 0.2 } ],
   "states": {
-    "enter": { "clip": "climb_ladder_start", "next": [ { "to": "climb", "on": "end", "align": "full", "blend": 0.15 } ] },
-    "climb": { "clip": "climb_ladder", "loop": true, "interruptible": true,
+    "enter": { "clip": "stand_unarmed_to_ladder", "next": [ { "to": "climb", "on": "end", "align": "full", "blend": 0.15 } ] },
+    "climb": { "clip": "ladder_unarmed_climb_up", "loop": true, "interruptible": true,
                "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.3 } ] },
-    "top":   { "clip": "climb_top", "next": [ { "to": "done", "on": "end" } ] }
+    "top":   { "clip": "ladder_unarmed_pull_up_ledge", "next": [ { "to": "done", "on": "end" } ] }
   }
 }
 ```
@@ -208,8 +208,8 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
 - `"blend"` crossfades (smoothstep). The outgoing clip keeps playing, and root
   motion is blended by the same weight, so speed eases from one clip to the next.
 - `"to"` is a state, `"done"` (the game takes over) or `"@chain"` / `"@chain.state"`.
-- `"clip"` can be a pool for variation: `["run_1", "run_2"]` or
-  `[{ "name": "idle_1", "weight": 3 }, "idle_2"]`. A take is picked each time the
+- `"clip"` can be a pool for variation: `["stand_unarmed_run_fwd_1", "stand_unarmed_run_fwd_2"]` or
+  `[{ "name": "stand_unarmed_idle_1", "weight": 3 }, "stand_unarmed_idle_2"]`. A take is picked each time the
   state is entered. With `"reroll": true` a looping pool also picks a new take at
   every cycle end (crossfade `"reroll_blend"`, default 0.2 s; `"reroll_align"`,
   default `"horizontal"`), never the same take twice in a row. Picks come from
@@ -221,7 +221,7 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
   it; chaincheck notes where the two disagree (often a bad rename).
 - Under `"clips"`, `"vertical_root_motion": true` moves a clip's net rise into
   root motion (ladders, climbing, stairs) so it loops in place. Don't use it
-  on clips that only bend the legs (`crouch_stand`); the feet must stay down.
+  on clips that only bend the legs (`kneel_unarmed_to_stand_1`); the feet must stay down.
 
 Typos fail the whole file with a message naming each one (unknown clip, state,
 flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.
@@ -275,9 +275,9 @@ On `player.glb`:
 
 | part | holds vs the fitted ladder |
 | --- | --- |
-| `climb` (`climb_ladder`) | on the rungs (0 cm); the feet drift 2.5 cm per cycle towards the ladder |
-| `enter` (`climb_ladder_start`) | last foothold 3.5 cm high and 7 cm off the plane |
-| `top` (`climb_top`) | 0.65 to 2 m in front of the ladder: a ledge pull-up, not a ladder exit |
+| `climb` (`ladder_unarmed_climb_up`) | on the rungs (0 cm); the feet drift 2.5 cm per cycle towards the ladder |
+| `enter` (`stand_unarmed_to_ladder`) | last foothold 3.5 cm high and 7 cm off the plane |
+| `top` (`ladder_unarmed_pull_up_ledge`) | 0.65 to 2 m in front of the ladder: a ledge pull-up, not a ladder exit |
 
 **Snapping the holds.** With **snap holds onto the rungs** (on by default, in the
 Ladder holds section) the sandbox moves every rung hold exactly onto its rung and
@@ -344,8 +344,10 @@ the exact fit.
 | `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib`; `ufbx/c/` is the C source, to rebuild it |
 | `assets/game_ready/` | the clips the game uses, converted into `assets/anims/` (generated, not committed) |
-| `assets/CMU/`, `assets/rokoko/` | mocap datasets, sorted by category (see `assets/README.md`) |
-| `assets/mixamo_todo/` | inbox for new downloads, to look through before moving into `game_ready` |
+| `assets/CMU/`, `assets/rokoko/` | mocap datasets, archived once `tools/libsort` has built the library (see `assets/README.md`) |
+| `assets/mixamo_todo/`, `assets/meshy_todo/` | inboxes for new downloads; keepers enter `game_ready` through `assets/plan/library.tsv` |
+| `assets/plan/` | the library plan: naming grammar, `library.tsv`, slots, shot list |
+| `tools/libsort/` | builds `game_ready` from `library.tsv`: renames, copies, and rewrites `chains.json` (Go) |
 | `tools/cmurename/` | sorts the numbered CMU files into named category folders (Go; `plan.tsv` is the mapping) |
 | `tools/mixamograb/` | bulk Mixamo download (Go) |
 

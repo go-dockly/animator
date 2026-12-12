@@ -50,12 +50,16 @@ Clip_Group :: struct {
 	members: []int,
 }
 
-// Clips grouped by the part of the name before the first '_' ("climb", "death",
-// "walk"); groups of one go to "other".
+// Clips grouped by stance and weapon, the first two words of the naming grammar
+// ("stand_rifle", "crouch_unarmed"); a name that doesn't follow it groups by its
+// first word. Groups of one go to "other".
 group_clips :: proc(clips: []anim.Clip) -> []Clip_Group {
 	prefix :: proc(n: string) -> string {
-		if k := strings.index_any(n, "_ "); k > 0 do return n[:k]
-		return n
+		a := strings.index_byte(n, '_')
+		if a <= 0 || strings.contains_rune(n, ' ') do return n if a <= 0 else n[:a]
+		b := strings.index_byte(n[a + 1:], '_')
+		if b <= 0 do return n[:a] // two words: not the grammar
+		return n[:a + 1 + b]
 	}
 	names := make(map[string][dynamic]int, context.temp_allocator)
 	for c, i in clips {
@@ -250,7 +254,8 @@ panel_clip :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	value_row(ctx, "frames", fmt.tprintf("%d @ %.0f fps, %.2f s", c.frame_count, c.fps, rt.duration))
 	value_row(ctx, "travel / cycle", fmt.tprintf("x %.2f  y %.2f  z %.2f m", travel.x, travel.y, travel.z))
 	value_row(ctx, "speed", fmt.tprintf("%.2f m/s", math.sqrt(travel.x * travel.x + travel.z * travel.z) / rt.duration))
-	value_row(ctx, "vertical root", "yes (chains.json)" if travel.y != 0 else "no")
+	// Set by chains.json's vertical_root_motion; a clip on the ground drifts a cm or two.
+	value_row(ctx, "vertical root", "yes (chains.json)" if abs(travel.y) > 0.05 else "no")
 	value_row(ctx, "bones not in clip", fmt.tprintf("%d", rt.missing))
 	value_row(ctx, "rest pose", fmt.tprintf("%d bones lined up, up to %.0f deg", rt.aligned, rt.max_align) if rt.aligned > 0 else "matches the model")
 	used := strings.builder_make(context.temp_allocator)

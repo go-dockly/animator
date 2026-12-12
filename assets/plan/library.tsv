@@ -1,0 +1,505 @@
+name	action	source	slot	note
+air_unarmed_fall	rename	assets/game_ready/fall_idle.fbx	-	loop
+air_unarmed_land	rename	assets/game_ready/fall_land.fbx	-	-
+air_unarmed_land_2	copy	assets/mixamo_todo/Landing_From_Jump.fbx	stand_unarmed_jump_fwd	-
+air_unarmed_land_roll	rename	assets/game_ready/fall_roll.fbx	-	-
+climb_unarmed_pole_up	copy	assets/mixamo_todo/Climbing_A_Rope_With_Hands.fbx	climb_unarmed_pole_up	-
+climb_unarmed_pole_up_2	copy	assets/mixamo_todo/Climbing_A_Rope_With_Hands_And_Feet.fbx	climb_unarmed_pole_up	-
+climb_unarmed_rope_up	copy	assets/meshy_todo/Climb_Up_Rope.fbx	climb_unarmed_rope_up	-
+climb_unarmed_wall_down	copy	assets/mixamo_todo/Climbing_Down_A_Wall.fbx	climb_unarmed_wall_down	-
+climb_unarmed_wall_right	copy	assets/meshy_todo/Climb_Right_with_Both_Limbs.fbx	climb_unarmed_wall_right	the thief; mirror for left
+climb_unarmed_wall_right_2	copy	assets/meshy_todo/Quad_Climb_Right.fbx	climb_unarmed_wall_right	-
+climb_unarmed_wall_up	copy	assets/meshy_todo/climbing_up_wall.fbx	climb_unarmed_wall_up	in place
+climb_unarmed_wall_up_2	copy	assets/mixamo_todo/Climbing_Up_A_Wall.fbx	climb_unarmed_wall_up	-
+crouch_knife_slash_1	rename	assets/game_ready/slash_knife.fbx	-	-
+crouch_knife_slash_2	rename	assets/game_ready/slash_knife_1.fbx	-	-
+crouch_knife_slash_3	copy	assets/meshy_todo/Right_Hand_Sword_Slash.fbx	crouch_knife_slash	a sword slash: check the hand
+crouch_pistol_pick_up_aim	copy	assets/meshy_todo/Female_Crouch_Pick_Gun_Point_Forward.fbx	crouch_pistol_pick_up_aim	female
+crouch_rifle_aim_walk_fwd	copy	assets/mixamo_todo/Crouched_Walking_While_Aiming_Rifle.fbx	crouch_rifle_aim_walk_fwd	-
+crouch_rifle_aim_walk_left	copy	assets/meshy_todo/Crouch_Walk_Left_with_Gun.fbx	crouch_rifle_aim_walk_left	check: rifle or pistol
+crouch_rifle_fire	copy	assets/mixamo_todo/Repeatedly_Firing_A_Rifle_While_Crouch_Walking.fbx	crouch_rifle_fire	-
+crouch_rifle_gesture	copy	assets/meshy_todo/Gesture_with_Hand_on_Gun.fbx	crouch_rifle_gesture	-
+crouch_unarmed_cover_sneak_left	copy	assets/mixamo_todo/Crouched_Cover_Sneaking_Left.fbx	crouch_unarmed_cover_idle	-
+crouch_unarmed_cover_sneak_right	copy	assets/mixamo_todo/Crouched_Cover_Sneaking_Right.fbx	crouch_unarmed_cover_idle	-
+crouch_unarmed_cover_to_stand_left	rename	assets/game_ready/cover_crouch_stand_turn_left.fbx	-	-
+crouch_unarmed_cover_to_stand_right	rename	assets/game_ready/cover_crouch_stand_turn_right.fbx	-	-
+crouch_unarmed_crawl_fwd	rename	assets/game_ready/crawl_forward.fbx	-	hands and knees, not prone
+crouch_unarmed_flip_switch	rename	assets/game_ready/flip_switch.fbx	-	-
+crouch_unarmed_gesture_look	copy	assets/mixamo_todo/Military_Signal_Look_While_Crouched.fbx	crouch_unarmed_idle_look_around	-
+crouch_unarmed_idle	rename	assets/game_ready/idle_4.fbx	-	starts facing away (-171 deg)
+crouch_unarmed_idle_2	copy	assets/mixamo_todo/Crouch_Idle.fbx	crouch_unarmed_idle	-
+crouch_unarmed_idle_look_around	copy	assets/meshy_todo/CrouchLookAroundBow.fbx	crouch_unarmed_idle_look_around	holds a bow
+crouch_unarmed_investigate	copy	assets/mixamo_todo/Crouch_Idle_Looking_Around.fbx	crouch_unarmed_investigate	-
+crouch_unarmed_kick_lunge_spin	copy	assets/meshy_todo/Lunge_Spin_Kick.fbx	crouch_unarmed_kick_lunge_spin	-
+crouch_unarmed_peek_left	copy	assets/mixamo_todo/Crouch_Looking_Around_Corner.fbx	crouch_unarmed_peek_left	-
+crouch_unarmed_pick_up_place	copy	assets/meshy_todo/Female_Crouch_Pick_Up_Place_Side.fbx	crouch_unarmed_pick_up_place	female
+crouch_unarmed_sneak_fwd_1	rename	assets/game_ready/sneak_walk.fbx	-	-
+crouch_unarmed_sneak_fwd_2	rename	assets/game_ready/walk_sneak.fbx	-	-
+crouch_unarmed_sneak_left	rename	assets/game_ready/crouch_sneak_left.fbx	-	-
+crouch_unarmed_sneak_right	rename	assets/game_ready/crouch_sneak_right.fbx	-	-
+crouch_unarmed_step_back	copy	assets/meshy_todo/Crouch_and_Step_Back.fbx	crouch_unarmed_step_back	-
+crouch_unarmed_throw_grenade	rename	assets/game_ready/throw_grenade.fbx	-	-
+crouch_unarmed_throw_grenade_2	copy	assets/meshy_todo/Crouch_Pull_and_Throw.fbx	crouch_unarmed_throw_grenade	pulls the pin first
+crouch_unarmed_to_stand	copy	assets/mixamo_todo/Crouch_Cover_To_Standing_Ready.fbx	crouch_unarmed_to_stand	-
+crouch_unarmed_to_stand_2	copy	assets/mixamo_todo/Transition_From_Crouch_To_Standing_Idle.fbx	crouch_unarmed_to_stand	-
+crouch_unarmed_to_stand_3	copy	assets/mixamo_todo/Transition_From_Crouch_Idle_To_Standing_Idle.fbx	crouch_unarmed_to_stand	-
+crouch_unarmed_walk_back	copy	assets/meshy_todo/Cautious_Crouch_Walk_Backward.fbx	crouch_unarmed_walk_back	shallow crouch
+crouch_unarmed_walk_fwd	rename	assets/game_ready/crouch_walk.fbx	-	shallow crouch
+crouch_unarmed_walk_fwd_cautious	copy	assets/meshy_todo/Cautious_Crouch_Walk_Forward.fbx	crouch_unarmed_walk_fwd_cautious	shallow crouch
+crouch_unarmed_walk_left	rename	assets/game_ready/crouch_left.fbx	-	near-identical to crouch_sneak_left
+crouch_unarmed_walk_left_2	copy	assets/meshy_todo/Cautious_Crouch_Walk_Left.fbx	crouch_unarmed_walk_left	shallow crouch; mirror for right
+crouch_unarmed_walk_left_torch	copy	assets/meshy_todo/Crouch_Walk_Left_with_Torch.fbx	crouch_unarmed_walk_left_torch	-
+crouch_unarmed_walk_right_torch	copy	assets/meshy_todo/Crouch_Walk_Right_with_Torch.fbx	crouch_unarmed_walk_right_torch	-
+hang_unarmed_backflip_to_crouch	copy	assets/meshy_todo/Rope_Hang_Backflip_to_Crouch.fbx	hang_unarmed_backflip_to_crouch	-
+hang_unarmed_bar_right	copy	assets/meshy_todo/Bar_Hang_Right.fbx	hang_unarmed_bar_right	-
+hang_unarmed_climb_up	rename	assets/game_ready/climb_hang.fbx	-	check: hang to standing on the ledge?
+hang_unarmed_climb_up_left	copy	assets/meshy_todo/Hang_and_Climb_Left.fbx	hang_unarmed_climb_up_left	-
+hang_unarmed_climb_up_right	copy	assets/meshy_todo/Hang_and_Climb_Rght.fbx	hang_unarmed_climb_up_right	-
+hang_unarmed_drop_down	copy	assets/mixamo_todo/Braced_Hang_Drop_To_Another_Braced_Hang.fbx	hang_unarmed_idle	-
+hang_unarmed_drop_to_stand	copy	assets/mixamo_todo/Freehang_Drop_To_Standing.fbx	stand_unarmed_to_hang	-
+hang_unarmed_hop_left	copy	assets/mixamo_todo/Braced Hang Hop Left.fbx	hang_unarmed_idle	-
+hang_unarmed_idle	rename	assets/game_ready/hang_climb_stand.fbx	-	check
+kneel_pistol_aim_idle	rename	assets/game_ready/kneel_pistol_forward.fbx	-	check
+kneel_pistol_idle	rename	assets/game_ready/kneel_pistol_idle.fbx	-	-
+kneel_rifle_hit_fall_back	rename	assets/game_ready/rifle_hit_back_kneel.fbx	-	-
+kneel_rifle_idle	rename	assets/game_ready/gun_idle.fbx	-	check: rifle or pistol
+kneel_rifle_reload	rename	assets/game_ready/rifle_reload_kneel.fbx	-	-
+kneel_unarmed_crawl_fwd_look_back	copy	assets/meshy_todo/Crawl_and_Look_Back.fbx	kneel_unarmed_crawl_fwd_look_back	hands and knees
+kneel_unarmed_fall_down	rename	assets/game_ready/fall_down.fbx	-	check: what it shows
+kneel_unarmed_guard_warm_hands	copy	assets/mixamo_todo/Kneeling_Warming_Hands_Over_Campfire.fbx	stand_unarmed_to_kneel	-
+kneel_unarmed_milk_cow	rename	assets/game_ready/cow_milk.fbx	-	-
+kneel_unarmed_plant_charge	rename	assets/game_ready/dig_plant_seeds.fbx	-	plants seeds: reads as planting a charge
+kneel_unarmed_push_fwd	copy	assets/meshy_todo/Crouch_and_Push_Forward.fbx	kneel_unarmed_push_fwd	-
+kneel_unarmed_revive	copy	assets/mixamo_todo/Administering_Cpr_To_A_Victim_On_The_Ground.fbx	kneel_unarmed_revive	-
+kneel_unarmed_to_stand_1	rename	assets/game_ready/crouch_stand.fbx	-	-
+kneel_unarmed_to_stand_2	rename	assets/game_ready/crouch_stand_1.fbx	-	-
+kneel_unarmed_to_stand_3	copy	assets/meshy_todo/Kneel_on_One_Knee_and_Stand.fbx	kneel_unarmed_to_stand	-
+ladder_unarmed_climb_up	rename	assets/game_ready/climb_ladder.fbx	-	loop; faces the ladder (-Z in the file)
+ladder_unarmed_climb_up_2	copy	assets/meshy_todo/Ladder_Climb_Loop.fbx	ladder_unarmed_climb_up	faces +Z (the game_ready climb faces the ladder at -Z)
+ladder_unarmed_climb_up_fast	copy	assets/meshy_todo/Fast_Ladder_Climb.fbx	ladder_unarmed_climb_up_fast	in place
+ladder_unarmed_climb_up_slow	copy	assets/meshy_todo/Slow_Ladder_Climb.fbx	ladder_unarmed_climb_up_slow	-
+ladder_unarmed_pull_up_ledge	rename	assets/game_ready/climb_top.fbx	-	a ledge pull-up, not a ladder exit: starts facing away from the ladder
+ladder_unarmed_to_stand_top	copy	assets/meshy_todo/Ladder_Climb_Finish.fbx	ladder_unarmed_to_stand_top	a real ladder exit; faces +Z like the Meshy ladder loop
+lie_unarmed_crawl_back_fear	copy	assets/mixamo_todo/Crawling_Backwards_In_Fear.fbx	lie_unarmed_wounded_crawl	-
+lie_unarmed_dead	rename	assets/game_ready/lay_side.fbx	-	a still pose, lying on the side
+lie_unarmed_knocked_out_to_stand	copy	assets/mixamo_todo/Getting_Up_From_Being_Knocked_Down_On_The_Ground.fbx	lie_unarmed_knocked_out_to_stand	-
+lie_unarmed_knocked_out_to_stand_2	copy	assets/mixamo_todo/Getting_Up_From_Stomach.fbx	lie_unarmed_knocked_out_to_stand	-
+lie_unarmed_sleep	rename	assets/game_ready/sleep_idle.fbx	-	-
+lie_unarmed_sleep_cough	copy	assets/meshy_todo/Cough_While_Sleeping.fbx	lie_unarmed_sleep_cough	-
+lie_unarmed_to_stand_1	rename	assets/game_ready/lay_sit_stand.fbx	-	-
+lie_unarmed_to_stand_2	rename	assets/game_ready/stand_up.fbx	-	-
+prone_rifle_crawl_back	copy	assets/mixamo_todo/Moving_Backward_In_Prone_Position_With_Rifle.fbx	prone_sniper_aim_idle	-
+prone_rifle_idle	rename	assets/game_ready/rifle_crouch.fbx	-	hips at floor level: a prone loop despite the name
+prone_sniper_fire	copy	assets/mixamo_todo/Prone_Fire_Rifle_Upper_Body.fbx	prone_sniper_fire	-
+prone_sniper_reload	copy	assets/mixamo_todo/Reloading_Rifle_In_Prone.fbx	prone_sniper_reload	-
+prone_unarmed_crawl_back	copy	assets/meshy_todo/Crawl_Backward.fbx	prone_unarmed_crawl_back	loop
+prone_unarmed_crawl_back_2	copy	assets/mixamo_todo/Frantically_Crawling_Backwards_On_Stomach.fbx	lie_unarmed_wounded_crawl	-
+prone_unarmed_death	copy	assets/mixamo_todo/Dying_From_A_Prone_Position.fbx	prone_unarmed_death	-
+prone_unarmed_throw_grenade	copy	assets/mixamo_todo/Throw_Grenade_While_In_Prone_Position.fbx	prone_unarmed_throw_grenade	-
+prone_unarmed_to_crouch	copy	assets/mixamo_todo/Transition_From_Prone_To_Crouch.fbx	prone_unarmed_to_crouch	-
+prone_unarmed_to_stand	copy	assets/meshy_todo/prone_arise.fbx	prone_unarmed_to_stand	-
+prone_unarmed_to_stand_2	copy	assets/mixamo_todo/Standing_From_A_Lying_Prone.fbx	prone_unarmed_to_stand	-
+prone_unarmed_to_stand_3	copy	assets/mixamo_todo/Standing_Up_From_Lying_On_Stomach.fbx	prone_unarmed_to_stand	-
+prone_unarmed_turn_left_90	copy	assets/mixamo_todo/Turning_Left_While_Prone_Game_Blend.fbx	prone_unarmed_turn_left_90	-
+prone_unarmed_turn_left_90_2	copy	assets/mixamo_todo/Turning_Left_While_Prone.fbx	prone_unarmed_turn_left_90	-
+prone_unarmed_turn_right_90	copy	assets/mixamo_todo/Turning_Right_While_Prone_Game_Blend.fbx	prone_unarmed_turn_right_90	-
+prone_unarmed_turn_right_90_2	copy	assets/mixamo_todo/Turning_Right_While_Prone.fbx	prone_unarmed_turn_right_90	-
+sit_unarmed_beckon	rename	assets/game_ready/sit_beacon.fbx	-	check
+sit_unarmed_chair_exit	copy	assets/mixamo_todo/Sitting_To_Standing_Big_Fist_Pump.fbx	sit_unarmed_chair_exit	-
+sit_unarmed_chair_idle	rename	assets/game_ready/sit_idle_2.fbx	-	a still pose
+sit_unarmed_check_dice	rename	assets/game_ready/sit_check_dice.fbx	-	-
+sit_unarmed_clap	rename	assets/game_ready/sit_clap.fbx	-	-
+sit_unarmed_drive	copy	assets/mixamo_todo/Hitting_Steering_Wheel_In_Driving_Idle.fbx	sit_unarmed_drive	-
+sit_unarmed_guard_asleep_wake	copy	assets/mixamo_todo/Waking_Up_While_Sitting.fbx	sit_unarmed_guard_asleep_wake	-
+sit_unarmed_guard_post	copy	assets/mixamo_todo/Seated_Idle_With_Hands_On_A_Table.fbx	sit_unarmed_guard_post	-
+sit_unarmed_guard_post_2	copy	assets/mixamo_todo/Seated_Idle_With_Hands_On_A_Table_Being_Rude.fbx	sit_unarmed_guard_post	-
+sit_unarmed_guard_post_3	copy	assets/mixamo_todo/Sitting_And_Impatiently_Waiting.fbx	sit_unarmed_guard_post	-
+sit_unarmed_laugh	rename	assets/game_ready/sit_laugh.fbx	-	-
+sit_unarmed_paddle	rename	assets/game_ready/paddle_boat.fbx	-	-
+sit_unarmed_passenger	copy	assets/mixamo_todo/Passenger_Jostled_While_Sitting_In_A_Vehicle.fbx	sit_unarmed_passenger	-
+sit_unarmed_point	rename	assets/game_ready/sit_point.fbx	-	-
+sit_unarmed_talk	rename	assets/game_ready/sit_talk.fbx	-	44 s: cut it
+sit_unarmed_throw_dice	rename	assets/game_ready/throw_dice.fbx	-	-
+stand_knife_slash	rename	assets/game_ready/slash_knife_2.fbx	-	a lunge
+stand_knife_stab	rename	assets/game_ready/stab_dagger_double.fbx	-	stabs twice
+stand_knife_stab_2	copy	assets/mixamo_todo/Male_Knife_Stab_With_The_Rear_Hand_And_Reverse_Grip.fbx	stand_knife_stab	-
+stand_knife_stab_beaten	copy	assets/mixamo_todo/Attempt_To_Stab_Then_Get_Beat_Down.fbx	stand_knife_stab	-
+stand_pistol_aim_walk_right	copy	assets/mixamo_todo/Strafe_Right_With_An_Aimed_Pistol.fbx	stand_pistol_aim_idle	-
+stand_pistol_bash	copy	assets/mixamo_todo/Overhand_Strike_With_Pistol.fbx	stand_pistol_bash	-
+stand_pistol_draw	copy	assets/mixamo_todo/Drawing_Gun_From_Lower_Back.fbx	stand_pistol_draw	-
+stand_pistol_fire	rename	assets/game_ready/shot_pistol.fbx	-	-
+stand_pistol_fire_2	copy	assets/mixamo_todo/Firing_A_Gun.fbx	stand_pistol_fire	-
+stand_pistol_holster	copy	assets/mixamo_todo/Pistol_Aim_To_Holster_Idle.fbx	stand_pistol_holster	-
+stand_pistol_walk_fwd	rename	assets/game_ready/walk_pistol.fbx	-	-
+stand_rifle_aim_idle	rename	assets/game_ready/rifle_aim_idle.fbx	-	-
+stand_rifle_aim_idle_2	copy	assets/mixamo_todo/Rifle_Standing_Idle_Aiming.fbx	stand_shotgun_aim_idle	-
+stand_rifle_aim_run_back	copy	assets/mixamo_todo/Running_Backwards_While_Aiming_Rifle.fbx	stand_sniper_aim_idle	-
+stand_rifle_aim_step_fwd	copy	assets/mixamo_todo/Taking_A_Step_Forward_With_Aiming_Rifle.fbx	stand_shotgun_aim_idle	-
+stand_rifle_aim_throw	copy	assets/mixamo_todo/Throwing_Something_Holding_Rifle_Aimed.fbx	stand_smg_aim_idle	-
+stand_rifle_aim_turn_right	copy	assets/meshy_todo/Rifle_Aim_Turn_Right.fbx	stand_rifle_aim_turn_right	-
+stand_rifle_aim_turn_right_45	copy	assets/mixamo_todo/45_Degree_Right_Turn_While_Aiming_A_Rifle_Game_Blend.fbx	stand_sniper_aim_idle	-
+stand_rifle_aim_walk_back	rename	assets/game_ready/walk_rifle_backward_shooting.fbx	-	fires while backing away
+stand_rifle_aim_walk_back_2	copy	assets/meshy_todo/Walk_Backward_with_Gun_1.fbx	stand_rifle_aim_walk_back	check: rifle or pistol
+stand_rifle_aim_walk_hit	copy	assets/mixamo_todo/Hit_Reaction_When_Walking_While_Aiming_Rifle.fbx	stand_sniper_aim_idle	-
+stand_rifle_bash	copy	assets/mixamo_todo/Advancing_And_Punching_With_Butt_Of_A_Rifle.fbx	stand_rifle_bash	-
+stand_rifle_bash_2	copy	assets/mixamo_todo/Smash_With_Back_Of_Rifle_Or_Staff.fbx	stand_rifle_bash	-
+stand_rifle_bayonet_slash	copy	assets/mixamo_todo/Slashing_Forward_With_A_Bayonet.fbx	stand_knife_slash	-
+stand_rifle_bayonet_stab	copy	assets/mixamo_todo/Advancing_And_Stabbing_With_Rifle_Bayonet_Or_Spear.fbx	stand_rifle_bayonet_stab	-
+stand_rifle_block	rename	assets/game_ready/stand_rifle_block.fbx	-	-
+stand_rifle_fire	rename	assets/game_ready/fire_rifle.fbx	-	-
+stand_rifle_hit_fall_back	rename	assets/game_ready/rifle_hit_back.fbx	-	-
+stand_rifle_holster	copy	assets/mixamo_todo/Grabbing_Rifle_From_Back_And_Putting_Away.fbx	stand_rifle_holster	-
+stand_rifle_idle	copy	assets/mixamo_todo/Idle_Holding_A_Rifle_While_Shaking_Legs.fbx	stand_rifle_aim_idle	-
+stand_rifle_idle_2	copy	assets/mixamo_todo/Rifle_Idle.fbx	stand_rifle_aim_idle	-
+stand_rifle_idle_3	copy	assets/mixamo_todo/Rifle_Standing_Idle.fbx	stand_shotgun_aim_idle	-
+stand_rifle_idle_4	copy	assets/mixamo_todo/Two_Hand_Rifle_Idle.fbx	stand_smg_aim_idle	-
+stand_rifle_idle_look_around	copy	assets/mixamo_todo/Rifle_Idle_Looking_Around.fbx	stand_smg_aim_idle	-
+stand_rifle_idle_lowered	copy	assets/mixamo_todo/Two_Hand_Lowered_Gun_Rifle_Idle.fbx	stand_pistol_aim_idle	-
+stand_rifle_reload	copy	assets/mixamo_todo/Reloading_Rifle_While_Standing.fbx	stand_rifle_reload	-
+stand_rifle_run_fire	copy	assets/mixamo_todo/Repeatedly_Firing_While_Running_With_Rifle.fbx	stand_rifle_fire	-
+stand_rifle_run_fire_2	copy	assets/mixamo_todo/Running_While_Firing_Rifle.fbx	stand_shotgun_fire	-
+stand_rifle_run_fwd	copy	assets/meshy_todo/Rifle_Charge.fbx	stand_rifle_run_fwd	charge run; has root motion (the Mixamo rifle run is in place)
+stand_rifle_run_hit	copy	assets/mixamo_todo/Getting_Shot_While_Running_With_An_Aimed_Rifle.fbx	stand_shotgun_fire	-
+stand_rifle_run_shoot	copy	assets/meshy_todo/Run_and_Shoot.fbx	stand_rifle_run_shoot	check: weapon
+stand_rifle_run_stop	rename	assets/game_ready/run_rifle_stop.fbx	-	-
+stand_rifle_turn_left	copy	assets/meshy_todo/Gun_Hold_Left_Turn.fbx	stand_rifle_turn_left	check: weapon
+stand_rifle_walk_back_in_place	rename	assets/game_ready/walk_rifle_backward.fbx	-	in place
+stand_rifle_walk_fire	copy	assets/mixamo_todo/Firing_While_Walking_With_Rifle.fbx	stand_rifle_fire	-
+stand_rifle_walk_fire_2	copy	assets/mixamo_todo/Repeatedly_Firing_While_Walking_At_Slow_Speed_With_Rifle.fbx	stand_rifle_fire_burst	-
+stand_rifle_walk_fwd	rename	assets/game_ready/walk_rifle.fbx	-	-
+stand_rifle_walk_stop	rename	assets/game_ready/walk_rifle_stop.fbx	-	-
+stand_rifle_walk_turn_left_90	rename	assets/game_ready/walk_rifle_turn.fbx	-	-
+stand_shotgun_fire	copy	assets/mixamo_todo/Gunplay_With_Remington_Shotgun.fbx	stand_pistol_fire	-
+stand_unarmed_alarmed	copy	assets/mixamo_todo/Being_Surprised_And_Looking_Right.fbx	stand_unarmed_alarmed	-
+stand_unarmed_alert_turn_right	copy	assets/meshy_todo/Alert_Quick_Turn_Right.fbx	stand_unarmed_alert_turn_right	-
+stand_unarmed_angry	rename	assets/game_ready/stand_angry.fbx	-	19 s
+stand_unarmed_backflip	copy	assets/meshy_todo/Backflip_and_Rise.fbx	stand_unarmed_backflip	-
+stand_unarmed_beam_walk	copy	assets/meshy_todo/Tightrope_Walk.fbx	stand_unarmed_beam_walk	-
+stand_unarmed_block	rename	assets/game_ready/stand_block.fbx	-	-
+stand_unarmed_block_2	copy	assets/mixamo_todo/Block_Reaction.fbx	stand_knife_block	-
+stand_unarmed_block_3	copy	assets/mixamo_todo/Blocking_Inward.fbx	stand_knife_block	-
+stand_unarmed_block_4	copy	assets/mixamo_todo/Blocking_Outward.fbx	stand_knife_block	-
+stand_unarmed_carry_body_idle	copy	assets/mixamo_todo/Carrying_Someone_Idle.fbx	stand_unarmed_carry_body_idle	-
+stand_unarmed_carry_body_pickup	copy	assets/CMU/objects/pick_up_carry_back.fbx	stand_unarmed_carry_body_pickup	-
+stand_unarmed_carry_box_turn_left	copy	assets/mixamo_todo/Turning_Left_Carrying_A_Box.fbx	stand_unarmed_carry_box_walk	one-shot
+stand_unarmed_carry_stretcher_walk	rename	assets/game_ready/walk_stretcher_bearer.fbx	-	-
+stand_unarmed_carry_walk_stop	rename	assets/game_ready/walk_carry_stop.fbx	-	-
+stand_unarmed_chase_uppercut_attacker	copy	assets/mixamo_todo/Attacker_Chase_Down_Give_Surprise_Uppercut.fbx	stand_unarmed_alarmed	-
+stand_unarmed_chase_uppercut_victim	copy	assets/mixamo_todo/Victim_Chased_Down_Given_Surprise_Uppercut.fbx	stand_unarmed_alarmed	-
+stand_unarmed_civil_cower	copy	assets/mixamo_todo/Slowly_Backing_Away_In_Fear.fbx	stand_unarmed_civil_cower	-
+stand_unarmed_civil_cower_2	copy	assets/mixamo_todo/Crying_And_Rubbing_Eyes.fbx	stand_unarmed_civil_cower	-
+stand_unarmed_civil_idle	copy	assets/mixamo_todo/Happy_Idle_Variation_1.fbx	stand_unarmed_civil_idle	-
+stand_unarmed_civil_idle_2	copy	assets/mixamo_todo/Happy_Idle_Variation_2.fbx	stand_unarmed_civil_idle	-
+stand_unarmed_civil_phone	copy	assets/mixamo_todo/Female_Walking_And_Texting_On_Phone.fbx	stand_unarmed_civil_phone	-
+stand_unarmed_civil_walk	copy	assets/mixamo_todo/Open_Door_Outwards_While_Walking.fbx	stand_unarmed_civil_walk	-
+stand_unarmed_civil_walk_2	copy	assets/mixamo_todo/Male_Walking_And_Opening_A_Door_Inwards.fbx	stand_unarmed_civil_walk	-
+stand_unarmed_climb_attempt_fall	copy	assets/meshy_todo/Climb_Attempt_and_Fall.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_attempt_fall_2	copy	assets/meshy_todo/Climb_Attempt_and_Fall_1.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_attempt_fall_3	copy	assets/meshy_todo/Climb_Attempt_and_Fall_2.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_attempt_fall_4	copy	assets/meshy_todo/Climb_Attempt_and_Fall_3.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_attempt_fall_5	copy	assets/meshy_todo/Climb_Attempt_and_Fall_4.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_attempt_fall_6	copy	assets/meshy_todo/Climb_Attempt_and_Fall_5.fbx	stand_unarmed_climb_attempt_fall	-
+stand_unarmed_climb_ledge	rename	assets/game_ready/climb_up.fbx	-	-
+stand_unarmed_climb_ledge_2	copy	assets/mixamo_todo/Starting_To_Climb_Onto_A_Box_Or_Short_Fence.fbx	stand_unarmed_climb_ledge	-
+stand_unarmed_climb_slope	copy	assets/mixamo_todo/Climbing_Up_A_Slope.fbx	stand_unarmed_climb_ledge	-
+stand_unarmed_counterstrike	copy	assets/meshy_todo/Counterstrike.fbx	stand_unarmed_counterstrike	-
+stand_unarmed_cover_idle	rename	assets/game_ready/take_cover_idle.fbx	-	-
+stand_unarmed_cover_sneak_left	rename	assets/game_ready/sneak_cover_left.fbx	-	-
+stand_unarmed_cover_sneak_right	rename	assets/game_ready/sneak_cover_right.fbx	-	-
+stand_unarmed_cover_turn_left	rename	assets/game_ready/cover_stand_turn_left.fbx	-	-
+stand_unarmed_cover_turn_right	rename	assets/game_ready/stand_cover_turn_1.fbx	-	-
+stand_unarmed_crate_open	copy	assets/mixamo_todo/Opening_The_Lid_On_A_Chest_Or_Box.fbx	stand_unarmed_crate_open	-
+stand_unarmed_death_back_1	rename	assets/game_ready/death.fbx	-	-
+stand_unarmed_death_back_2	rename	assets/game_ready/death_4.fbx	-	-
+stand_unarmed_death_back_3	rename	assets/game_ready/death_backward.fbx	-	-
+stand_unarmed_death_back_4	rename	assets/game_ready/death_backward_1.fbx	-	-
+stand_unarmed_death_back_5	rename	assets/game_ready/death_backward_2.fbx	-	-
+stand_unarmed_death_back_6	copy	assets/mixamo_todo/Death_Falling_Backwards.fbx	stand_unarmed_death_fall_high	-
+stand_unarmed_death_collapse	rename	assets/game_ready/death_5.fbx	-	falls in place
+stand_unarmed_death_explosion	copy	assets/mixamo_todo/Explosion_From_Behind.fbx	stand_unarmed_death_explosion	-
+stand_unarmed_death_fwd_1	rename	assets/game_ready/death_2.fbx	-	-
+stand_unarmed_death_fwd_2	rename	assets/game_ready/death_3.fbx	-	-
+stand_unarmed_death_fwd_3	rename	assets/game_ready/death_forward.fbx	-	-
+stand_unarmed_death_fwd_4	rename	assets/game_ready/death_forward_2.fbx	-	-
+stand_unarmed_death_headshot	copy	assets/mixamo_todo/Dying_Front_Head_Impact_To_Two_Knees.fbx	stand_unarmed_death_headshot	-
+stand_unarmed_death_headshot_2	copy	assets/mixamo_todo/Dying_Shot_To_Back_Of_Head_Falling_On_Two_Knees.fbx	stand_unarmed_death_headshot	-
+stand_unarmed_death_headshot_3	copy	assets/mixamo_todo/Dying_Shot_To_The_Head_Falling_On_Two_Knees.fbx	stand_unarmed_death_headshot	-
+stand_unarmed_death_knees	copy	assets/mixamo_todo/Dying_Shot_To_The_Chest_Falling_On_Two_Knees.fbx	stand_unarmed_death_knees	-
+stand_unarmed_death_knees_2	copy	assets/mixamo_todo/Death_Hit_From_The_Back_Falling_On_One_Knee.fbx	stand_unarmed_death_knees	-
+stand_unarmed_death_knees_3	copy	assets/mixamo_todo/Dying_With_Front_Impact_To_The_Head_And_Fall_On_One_Knee.fbx	stand_unarmed_death_knees	-
+stand_unarmed_death_left	rename	assets/game_ready/death_stand_backward.fbx	-	two takes in the file
+stand_unarmed_death_left_2	copy	assets/mixamo_todo/Death_Falling_To_The_Left.fbx	stand_unarmed_death_fall_high	-
+stand_unarmed_death_right	copy	assets/mixamo_todo/Death_Falling_To_The_Right.fbx	stand_unarmed_death_fall_high	-
+stand_unarmed_death_stumble_right	rename	assets/game_ready/death_stumble.fbx	-	-
+stand_unarmed_defeated	rename	assets/game_ready/look_defeated.fbx	-	-
+stand_unarmed_dig_shovel	copy	assets/mixamo_todo/Digging_Hole_With_Shovel.fbx	stand_unarmed_shove	-
+stand_unarmed_dodge_explosion	copy	assets/mixamo_todo/Jumping_Away_To_Avoid_Explosion.fbx	stand_unarmed_death_explosion	-
+stand_unarmed_dodge_right	rename	assets/game_ready/fight_dodge_right.fbx	-	-
+stand_unarmed_door_locked	rename	assets/game_ready/door_locked.fbx	-	-
+stand_unarmed_door_open_check_close	rename	assets/game_ready/door_open_check_close.fbx	-	sequence: later a chain folder
+stand_unarmed_door_open_enter_close	rename	assets/game_ready/door_open_enter_close.fbx	-	sequence: later a chain folder
+stand_unarmed_door_open_inward	rename	assets/game_ready/open_door_inward.fbx	-	-
+stand_unarmed_door_slide_enter	rename	assets/game_ready/door_slide_enter.fbx	-	-
+stand_unarmed_drop_down	copy	assets/mixamo_todo/Jump_Down_Over_A_Rail_Clumsily.fbx	stand_unarmed_drop_down	-
+stand_unarmed_drop_down_2	copy	assets/mixamo_todo/Jumping_Down_From_2_Feet_Platform_With_2_Feet.fbx	stand_unarmed_drop_down	-
+stand_unarmed_drop_down_3	copy	assets/mixamo_todo/Jumping_Down_From_Higher_Level.fbx	stand_unarmed_drop_down	-
+stand_unarmed_eat_drink	copy	assets/CMU/daily/drink_beer_chug.fbx	stand_unarmed_eat_drink	-
+stand_unarmed_eat_drink_2	copy	assets/mixamo_todo/Male_Drinking.fbx	stand_unarmed_eat_drink	-
+stand_unarmed_elbow	rename	assets/game_ready/fight_elbow.fbx	-	-
+stand_unarmed_escort_prisoner	copy	assets/CMU/pair/pair_pull_resist_1_b.fbx	stand_unarmed_escort_prisoner	one-shot
+stand_unarmed_fall_flat	rename	assets/game_ready/fall_flat_impact.fbx	-	-
+stand_unarmed_fall_flat_fwd	rename	assets/game_ready/fall_flat.fbx	-	-
+stand_unarmed_fall_over_back	rename	assets/game_ready/fall_over.fbx	-	-
+stand_unarmed_fight_idle	rename	assets/game_ready/fight_idle.fbx	-	-
+stand_unarmed_fight_idle_2	copy	assets/meshy_todo/Combat_Stance.fbx	stand_unarmed_fight_idle	-
+stand_unarmed_fight_idle_3	copy	assets/mixamo_todo/Ready_To_Combat_To_Defensive_Idle.fbx	sit_unarmed_read_paper	-
+stand_unarmed_fight_sequence	rename	assets/game_ready/fight.fbx	-	8 s sequence, ends on the floor
+stand_unarmed_fight_step_left	rename	assets/game_ready/step_left_fight_pose.fbx	-	-
+stand_unarmed_fight_turn_left	copy	assets/meshy_todo/Combat_Idle_Turn_Left.fbx	stand_unarmed_fight_turn_left	-
+stand_unarmed_gesture_cut_throat	rename	assets/game_ready/gesture_cut_throat.fbx	-	-
+stand_unarmed_gesture_directions	copy	assets/CMU/gesture/gesture_give_directions.fbx	stand_unarmed_spy_show_papers	faces 131 deg
+stand_unarmed_gesture_go	copy	assets/mixamo_todo/Pointing_Onward_Charge.fbx	stand_unarmed_gesture_go	-
+stand_unarmed_gesture_look	copy	assets/mixamo_todo/Quickly_Pointing_Angrily_Forward.fbx	stand_unarmed_gesture_look	-
+stand_unarmed_gesture_nod	copy	assets/mixamo_todo/Agreeing_Yes.fbx	stand_unarmed_gesture_nod	-
+stand_unarmed_gesture_nod_2	copy	assets/mixamo_todo/Nodding_Head_Yes.fbx	stand_unarmed_gesture_nod	-
+stand_unarmed_gesture_nod_3	copy	assets/mixamo_todo/Step_Back_Cautiously_Agreeing.fbx	stand_unarmed_gesture_nod	-
+stand_unarmed_gesture_shake_head	rename	assets/game_ready/shake_head.fbx	-	-
+stand_unarmed_gesture_shake_head_2	copy	assets/mixamo_todo/Shaking_Head_No_Annoyed.fbx	stand_unarmed_gesture_shake_head	-
+stand_unarmed_gesture_shake_head_3	copy	assets/mixamo_todo/Shaking_Head_No_Dismissively.fbx	stand_unarmed_gesture_shake_head	-
+stand_unarmed_gesture_shrug	rename	assets/game_ready/stand_shrug.fbx	-	-
+stand_unarmed_gesture_thumbs_up	copy	assets/mixamo_todo/Giving_Thumbs_Up_While_Standing.fbx	stand_unarmed_gesture_thumbs_up	-
+stand_unarmed_gesture_victory	copy	assets/mixamo_todo/Rallying_The_Crowd_To_Make_Them_Cheer.fbx	stand_unarmed_gesture_victory	-
+stand_unarmed_gesture_wave	copy	assets/mixamo_todo/Aj_Waving_Gesture.fbx	stand_unarmed_gesture_wave	-
+stand_unarmed_gesture_wave_2	copy	assets/mixamo_todo/Waving.fbx	stand_unarmed_gesture_wave	-
+stand_unarmed_gesture_wave_3	copy	assets/mixamo_todo/Waving_With_Both_Hands.fbx	stand_unarmed_gesture_wave	-
+stand_unarmed_grab_slam	copy	assets/mixamo_todo/Grabbing_And_Slamming_Someone_To_The_Ground.fbx	stand_unarmed_spy_pickpocket	-
+stand_unarmed_guard_drink	copy	assets/meshy_todo/Stand_and_Drink.fbx	stand_unarmed_guard_drink	guard drinking
+stand_unarmed_guard_lean_wall	copy	assets/mixamo_todo/Leaning_Against_A_Wall_With_Various_Postures.fbx	stand_unarmed_cover_idle	-
+stand_unarmed_guard_lean_wall_2	copy	assets/mixamo_todo/Leaning_Square_Against_A_Wall_With_One_Leg_Up.fbx	stand_unarmed_cover_idle	-
+stand_unarmed_guard_lean_wall_3	copy	assets/mixamo_todo/Leaning_Square_With_Shoulders_Against_A_Wall.fbx	stand_unarmed_guard_lean_wall	-
+stand_unarmed_guard_stretch	copy	assets/mixamo_todo/Stretching_Neck_Rolling_Side_To_Side.fbx	stand_unarmed_guard_stretch	-
+stand_unarmed_guard_stretch_2	copy	assets/mixamo_todo/Warrior_Stretching_Idle.fbx	stand_unarmed_guard_stretch	-
+stand_unarmed_guard_talk	copy	assets/meshy_todo/Stand_and_Chat.fbx	stand_unarmed_guard_talk	guard chatting
+stand_unarmed_guard_talk_2	copy	assets/meshy_todo/Talk_with_Right_Hand_Open.fbx	stand_unarmed_guard_talk	-
+stand_unarmed_guard_talk_3	copy	assets/mixamo_todo/Talking.fbx	stand_unarmed_guard_talk	-
+stand_unarmed_headbutt	rename	assets/game_ready/fight_head.fbx	-	check
+stand_unarmed_hit_back	copy	assets/mixamo_todo/Getting_Hit_From_Back.fbx	stand_unarmed_hit_back	-
+stand_unarmed_hit_back_2	copy	assets/mixamo_todo/Large_Hit_Reaction_From_The_Back.fbx	stand_unarmed_hit_back	-
+stand_unarmed_hit_back_3	copy	assets/mixamo_todo/Small_Hit_Reaction_From_The_Back.fbx	stand_unarmed_hit_back	-
+stand_unarmed_hit_face	copy	assets/meshy_todo/Face_Punch_Reaction_1.fbx	stand_unarmed_hit_face	-
+stand_unarmed_hit_face_2	copy	assets/meshy_todo/Face_Punch_Reaction_2.fbx	stand_unarmed_hit_face	-
+stand_unarmed_hit_front	copy	assets/mixamo_todo/Large_Hit_Reaction_From_The_Front.fbx	stand_unarmed_hit_front	-
+stand_unarmed_hit_front_2	copy	assets/mixamo_todo/Receiving_A_Big_Hit_In_The_Stomach.fbx	stand_unarmed_hit_front	-
+stand_unarmed_hit_head_1	rename	assets/game_ready/fight_hit_head.fbx	-	-
+stand_unarmed_hit_head_2	rename	assets/game_ready/fight_hit_head_2.fbx	-	-
+stand_unarmed_hit_kidney	rename	assets/game_ready/hit_kidney.fbx	-	-
+stand_unarmed_hit_left	copy	assets/mixamo_todo/Large_Hit_Reaction_From_The_Left.fbx	stand_unarmed_hit_left	-
+stand_unarmed_hit_left_2	copy	assets/mixamo_todo/Male_Reaction_Hit_On_The_Left_Side.fbx	stand_unarmed_hit_left	-
+stand_unarmed_hit_punches	rename	assets/game_ready/take_punch.fbx	-	-
+stand_unarmed_hit_right	copy	assets/mixamo_todo/Large_Hit_Reaction_From_The_Right.fbx	stand_unarmed_hit_right	-
+stand_unarmed_hit_right_2	copy	assets/mixamo_todo/Male_Reaction_Hit_On_The_Right_Side.fbx	stand_unarmed_hit_right	-
+stand_unarmed_hit_right_3	copy	assets/mixamo_todo/Receiving_A_Light_Hit_To_The_Head_From_A_Right_Punch.fbx	stand_unarmed_hit_right	-
+stand_unarmed_hit_shoved	copy	assets/mixamo_todo/Standing_Reaction_To_Shove.fbx	stand_unarmed_shove	-
+stand_unarmed_hit_shoved_spin	rename	assets/game_ready/shoved_spin.fbx	-	-
+stand_unarmed_hit_shoved_walk	copy	assets/mixamo_todo/Getting_Shoved_While_Walking.fbx	stand_unarmed_shove	-
+stand_unarmed_hook	copy	assets/meshy_todo/Right_Upper_Hook_from_Guard.fbx	stand_unarmed_hook	-
+stand_unarmed_hop_fence	copy	assets/mixamo_todo/Climb_Through_Fence_And_Jump_Down.fbx	stand_unarmed_hop_fence	-
+stand_unarmed_hostage_hold	copy	assets/mixamo_todo/Armed_Villain_Releasing_Hostage.fbx	stand_unarmed_hostage_hold	one-shot
+stand_unarmed_idle_1	rename	assets/game_ready/idle_1.fbx	-	-
+stand_unarmed_idle_2	rename	assets/game_ready/idle_2.fbx	-	-
+stand_unarmed_idle_3	rename	assets/game_ready/idle_3.fbx	-	-
+stand_unarmed_idle_4	rename	assets/game_ready/idle_6.fbx	-	-
+stand_unarmed_idle_5	rename	assets/game_ready/stand_idle.fbx	-	-
+stand_unarmed_idle_6	rename	assets/game_ready/stand_idle_2.fbx	-	-
+stand_unarmed_idle_7	rename	assets/game_ready/stand_idle_3.fbx	-	a still pose (nothing moves)
+stand_unarmed_idle_8	rename	assets/game_ready/stand_idle_7.fbx	-	-
+stand_unarmed_idle_9	copy	assets/meshy_todo/Idle.fbx	stand_unarmed_idle	-
+stand_unarmed_idle_briefcase	rename	assets/game_ready/stand_briefcase_idle.fbx	-	-
+stand_unarmed_idle_drunk	rename	assets/game_ready/drunk_idle.fbx	-	two takes in the file
+stand_unarmed_idle_look_around	copy	assets/mixamo_todo/Duck_And_Look_Around_Apprehensively.fbx	stand_unarmed_idle_look_around	-
+stand_unarmed_idle_look_around_2	copy	assets/mixamo_todo/Idle_Stand_Looking_Around.fbx	stand_unarmed_idle_look_around	-
+stand_unarmed_idle_torch	rename	assets/game_ready/stand_idle_torch.fbx	-	-
+stand_unarmed_idle_turned	rename	assets/game_ready/idle_5.fbx	-	starts facing away (-157 deg)
+stand_unarmed_jab	rename	assets/game_ready/fight_jab.fbx	-	-
+stand_unarmed_jab_2	copy	assets/meshy_todo/Right_Jab_from_Guard.fbx	stand_unarmed_jab	-
+stand_unarmed_jump_down_1	rename	assets/game_ready/jump_down.fbx	-	-
+stand_unarmed_jump_down_2	rename	assets/game_ready/jump_down_1.fbx	-	-
+stand_unarmed_jump_down_3	rename	assets/game_ready/jump_down_2.fbx	-	-
+stand_unarmed_jump_fwd_long	rename	assets/game_ready/jump_1.fbx	-	4.7 m
+stand_unarmed_jump_in_place	rename	assets/game_ready/jump_2.fbx	-	-
+stand_unarmed_jump_in_place_2	copy	assets/mixamo_todo/Jumping_And_Landing_In_Place.fbx	air_unarmed_land	-
+stand_unarmed_jump_up	rename	assets/game_ready/jump_up.fbx	-	0.2 s: the take-off only
+stand_unarmed_jump_up_2	copy	assets/mixamo_todo/Jumping_Up_From_Action_Idle.fbx	stand_unarmed_jump_fwd	-
+stand_unarmed_kick_high	copy	assets/meshy_todo/High_Kick.fbx	stand_unarmed_kick_high	-
+stand_unarmed_kick_roundhouse	copy	assets/meshy_todo/Roundhouse_Kick.fbx	stand_unarmed_kick_roundhouse	-
+stand_unarmed_kick_spin	rename	assets/game_ready/martelo_1.fbx	-	capoeira martelo
+stand_unarmed_kick_straight	copy	assets/meshy_todo/Boxing_Guard_Right_Straight_Kick.fbx	stand_unarmed_kick_straight	-
+stand_unarmed_kill_knife_behind	copy	assets/mixamo_todo/Stealth_Assassination_From_Behind_-_Assassin.fbx	stand_unarmed_kill_knife_behind	-
+stand_unarmed_knee_punch	rename	assets/game_ready/fight_knee_punch.fbx	-	travels 3.7 m
+stand_unarmed_knee_strike	copy	assets/meshy_todo/Boxing_Guard_Step_Knee_Strike.fbx	stand_unarmed_knee_strike	-
+stand_unarmed_knocked_down	rename	assets/game_ready/knock_down.fbx	-	-
+stand_unarmed_knocked_down_2	copy	assets/mixamo_todo/Knocked_Over_And_Falling_To_The_Ground.fbx	stand_unarmed_distract_knock	-
+stand_unarmed_knocked_out_1	rename	assets/game_ready/knock_out.fbx	-	-
+stand_unarmed_knocked_out_2	rename	assets/game_ready/knock_out_2.fbx	-	-
+stand_unarmed_knocked_out_3	copy	assets/mixamo_todo/Male_Knocked_Down_From_A_Punch.fbx	stand_unarmed_knocked_out	-
+stand_unarmed_knocked_out_4	copy	assets/mixamo_todo/Knocked_Out_Falling_To_Back.fbx	stand_unarmed_distract_knock	-
+stand_unarmed_knocked_out_5	copy	assets/mixamo_todo/Turn_To_Getting_Knocked_Unconscious.fbx	stand_unarmed_distract_knock	-
+stand_unarmed_knockout_behind	copy	assets/mixamo_todo/Attacker_Brutal_Assassination_With_Pipe.fbx	stand_unarmed_knockout_behind	-
+stand_unarmed_leg_sweep	copy	assets/mixamo_todo/Front_Leg_Sweep.fbx	stand_unarmed_sweep_floor	one-shot
+stand_unarmed_look_around_nervous	rename	assets/game_ready/look_around_nervous.fbx	-	-
+stand_unarmed_look_back	rename	assets/game_ready/look_over_shoulder.fbx	-	-
+stand_unarmed_patrol_walk	copy	assets/CMU/locomotion/walk/walk_slow_02.fbx	stand_unarmed_patrol_walk	-
+stand_unarmed_peek_aim	rename	assets/game_ready/peek_aim.fbx	-	starts facing away (174 deg)
+stand_unarmed_peek_left	copy	assets/mixamo_todo/Stand_Cover_To_Looking_Around_A_Corner.fbx	stand_unarmed_idle_look_around	-
+stand_unarmed_pet_animal	rename	assets/game_ready/pet_animal.fbx	-	-
+stand_unarmed_pick_high	rename	assets/game_ready/stand_pick_fruit.fbx	-	-
+stand_unarmed_pick_up_low	rename	assets/game_ready/pick_object.fbx	-	-
+stand_unarmed_pick_up_low_2	copy	assets/mixamo_todo/Pick_Up_Object_And_Examine.fbx	stand_unarmed_pick_up_low	-
+stand_unarmed_pick_up_low_3	copy	assets/mixamo_todo/Picking_Up_An_Object.fbx	stand_unarmed_pick_up_low	-
+stand_unarmed_play_cards	rename	assets/game_ready/play_cards.fbx	-	-
+stand_unarmed_point	copy	assets/mixamo_todo/Pointing_Behind_With_Thumb.fbx	stand_unarmed_point	-
+stand_unarmed_point_2	copy	assets/mixamo_todo/Pointing_With_Arm_Bent.fbx	stand_unarmed_point	-
+stand_unarmed_point_fwd	rename	assets/game_ready/point_forward.fbx	-	-
+stand_unarmed_press_button	copy	assets/mixamo_todo/Pushing_A_Button_With_The_Right_Hand.fbx	stand_unarmed_press_button	-
+stand_unarmed_pull_down	rename	assets/game_ready/high_pull.fbx	-	check
+stand_unarmed_pull_heavy	copy	assets/mixamo_todo/Start_To_Pull_A_Heavy_Object.fbx	stand_unarmed_pull_heavy	one-shot
+stand_unarmed_punch_1	rename	assets/game_ready/fight_punch.fbx	-	-
+stand_unarmed_punch_2	rename	assets/game_ready/fight_punch_2.fbx	-	-
+stand_unarmed_punch_combo	rename	assets/game_ready/fight_fist.fbx	-	-
+stand_unarmed_punch_combo_2	copy	assets/meshy_todo/Punch_Combo.fbx	stand_unarmed_punch_combo	-
+stand_unarmed_punch_combo_3	copy	assets/meshy_todo/Punch_Combo_5.fbx	stand_unarmed_punch_combo	-
+stand_unarmed_punch_kung_fu	copy	assets/meshy_todo/Kung_Fu_Punch.fbx	stand_unarmed_punch_kung_fu	-
+stand_unarmed_push_heavy	copy	assets/mixamo_todo/Start_To_Push_A_Heavy_Object.fbx	stand_unarmed_push_heavy	one-shot
+stand_unarmed_push_wheelbarrow_turn	copy	assets/mixamo_todo/Walk_Turn_With_An_Empty_Wheelbarrow.fbx	stand_unarmed_push_cart	one-shot
+stand_unarmed_put_on_cap	copy	assets/CMU/daily/dress_cap.fbx	stand_unarmed_stash_uniform	-
+stand_unarmed_radio_talk	copy	assets/mixamo_todo/Male_Talking_On_The_Cell_Phone.fbx	stand_unarmed_radio_talk	-
+stand_unarmed_raise_alarm	copy	assets/mixamo_todo/Stepping_Forward_And_Yelling_Out.fbx	stand_unarmed_raise_alarm	-
+stand_unarmed_raise_alarm_2	copy	assets/mixamo_todo/Yelling_In_Anger.fbx	stand_unarmed_raise_alarm	-
+stand_unarmed_read_files	rename	assets/game_ready/look_through_files.fbx	-	-
+stand_unarmed_roll_dodge	copy	assets/meshy_todo/Roll_Dodge.fbx	stand_unarmed_roll_dodge	-
+stand_unarmed_roll_fwd	copy	assets/mixamo_todo/Dive_Roll_From_Standing.fbx	stand_unarmed_roll_fwd	-
+stand_unarmed_roll_fwd_2	copy	assets/mixamo_todo/Big_Jump_To_Roll.fbx	stand_unarmed_roll_fwd	-
+stand_unarmed_roll_fwd_3	copy	assets/mixamo_todo/Falling To Roll.fbx	stand_unarmed_roll_fwd	-
+stand_unarmed_roll_to_cover	copy	assets/meshy_todo/Roll_Behind_Cover.fbx	stand_unarmed_roll_to_cover	-
+stand_unarmed_run_fwd_1	rename	assets/game_ready/run_1.fbx	-	-
+stand_unarmed_run_fwd_2	rename	assets/game_ready/run_2.fbx	-	-
+stand_unarmed_run_fwd_3	rename	assets/game_ready/run_forward.fbx	-	-
+stand_unarmed_run_hit_head	copy	assets/mixamo_todo/Getting_Hit_On_The_Left_Side_Of_The_Head_With_An_Object_When_Running.fbx	stand_unarmed_hit_front	-
+stand_unarmed_run_hit_left	copy	assets/mixamo_todo/Getting_Hit_On_The_Left_Side_Of_The_Body_With_An_Object_When_Running.fbx	stand_unarmed_hit_left	-
+stand_unarmed_run_jump	rename	assets/game_ready/run_jump.fbx	-	-
+stand_unarmed_run_jump_2	copy	assets/meshy_todo/Run_and_Jump.fbx	stand_unarmed_run_jump	-
+stand_unarmed_run_look_back	rename	assets/game_ready/run_look_back.fbx	-	-
+stand_unarmed_run_pick_up	copy	assets/meshy_todo/Male_Run_Forward_Pick_Up_Left.fbx	stand_unarmed_run_pick_up	-
+stand_unarmed_run_stairs	rename	assets/game_ready/run_stairs.fbx	-	check: up or down
+stand_unarmed_run_stop	rename	assets/game_ready/run_stop.fbx	-	-
+stand_unarmed_run_stop_2	copy	assets/mixamo_todo/Run_To_Stop_Against_Object.fbx	stand_unarmed_run_stop	-
+stand_unarmed_run_stop_out_of_breath	rename	assets/game_ready/run_out_breath.fbx	-	-
+stand_unarmed_run_throw_grenade	copy	assets/mixamo_todo/Throw_Grenade_While_Running.fbx	stand_unarmed_throw_grenade	-
+stand_unarmed_run_turn_180_1	rename	assets/game_ready/run_forward_1.fbx	-	-
+stand_unarmed_run_turn_180_2	rename	assets/game_ready/run_turn.fbx	-	-
+stand_unarmed_run_turn_180_3	copy	assets/mixamo_todo/Change_Direction_180_Degrees_While_Running.fbx	stand_unarmed_run_turn_180	-
+stand_unarmed_run_turn_180_4	copy	assets/mixamo_todo/Fast_Run_To_180_Degree_Turn.fbx	stand_unarmed_turn_right_180	-
+stand_unarmed_run_turn_right_90	copy	assets/meshy_todo/Run_Sharp_Turn_Right.fbx	stand_unarmed_run_turn_right_90	-
+stand_unarmed_salute	rename	assets/game_ready/give_salute.fbx	-	-
+stand_unarmed_search_area	copy	assets/mixamo_todo/Searching_The_Top_Drawer_Of_A_File_Cabinet.fbx	stand_unarmed_search_area	-
+stand_unarmed_shoulder_throw_attacker	rename	assets/game_ready/throw_shoulder_attacker.fbx	-	pair with _victim: later a scene folder
+stand_unarmed_shoulder_throw_victim	rename	assets/game_ready/throw_shoulder_victim.fbx	-	pair with _attacker
+stand_unarmed_slide_fwd	copy	assets/meshy_todo/slide_left.fbx	stand_unarmed_slide_fwd	-
+stand_unarmed_slide_fwd_2	copy	assets/meshy_todo/slide_right.fbx	stand_unarmed_slide_fwd	-
+stand_unarmed_slide_fwd_3	copy	assets/mixamo_todo/Running_To_Slide_And_Back_To_Running.fbx	stand_unarmed_slide_fwd	-
+stand_unarmed_smoke	rename	assets/game_ready/stand_smoke.fbx	-	-
+stand_unarmed_sneak_attack	rename	assets/game_ready/sneak_attack.fbx	-	check
+stand_unarmed_sneak_fwd	rename	assets/game_ready/walk_sneak_1.fbx	-	tiptoe, upright
+stand_unarmed_speech	rename	assets/game_ready/give_speech.fbx	-	-
+stand_unarmed_sprint_jump	copy	assets/mixamo_todo/Jumping_From_A_Sprint.fbx	stand_unarmed_sprint_fwd	-
+stand_unarmed_spy_distract_talk	copy	assets/mixamo_todo/General_Conversation.fbx	stand_unarmed_spy_distract_talk	-
+stand_unarmed_stairs_up	copy	assets/meshy_todo/Climb_Stairs.fbx	stand_unarmed_stairs_up	-
+stand_unarmed_stairs_up_2	copy	assets/mixamo_todo/Male_Walk_Up_The_Stairs.fbx	stand_unarmed_civil_walk	-
+stand_unarmed_stairs_up_fast	copy	assets/meshy_todo/Fast_Stair_Climb.fbx	stand_unarmed_stairs_up_fast	in place
+stand_unarmed_step_back	rename	assets/game_ready/step_back.fbx	-	-
+stand_unarmed_strafe_left	rename	assets/game_ready/strafe_2.fbx	-	one-shot
+stand_unarmed_strafe_right	rename	assets/game_ready/strafe_3.fbx	-	loop
+stand_unarmed_strafe_to_kneel	rename	assets/game_ready/strafe_1.fbx	-	check: ends low
+stand_unarmed_stretch	rename	assets/game_ready/stand_stretch.fbx	-	-
+stand_unarmed_stumble	copy	assets/mixamo_todo/Brief_Stumble_While_Jogging.fbx	stand_unarmed_stumble	-
+stand_unarmed_stumble_2	copy	assets/mixamo_todo/Tripping_Forward_While_Walking.fbx	stand_unarmed_stumble	-
+stand_unarmed_stumble_3	copy	assets/mixamo_todo/Stumbling_Over_Crate.fbx	stand_unarmed_stumble	-
+stand_unarmed_stunned	copy	assets/mixamo_todo/Running_Tired_To_Dizzy.fbx	stand_unarmed_stunned	one-shot
+stand_unarmed_suspicious	copy	assets/mixamo_todo/Looking_Around.fbx	stand_unarmed_suspicious	-
+stand_unarmed_suspicious_2	copy	assets/mixamo_todo/Standing_Idle_Looking_Around.fbx	stand_unarmed_suspicious	-
+stand_unarmed_swing_rope	rename	assets/game_ready/swing_1.fbx	-	check
+stand_unarmed_taunt	rename	assets/game_ready/taunt_attack.fbx	-	-
+stand_unarmed_thankful	rename	assets/game_ready/stand_thankful.fbx	-	-
+stand_unarmed_throw_grenade	rename	assets/game_ready/throw_1.fbx	-	-
+stand_unarmed_throw_grenade_2	copy	assets/mixamo_todo/Throwing_And_Object.fbx	stand_unarmed_throw_grenade	-
+stand_unarmed_throw_rock	rename	assets/game_ready/throw_obj.fbx	-	-
+stand_unarmed_to_cover_1	rename	assets/game_ready/sneak_cover.fbx	-	near-identical to stand_cover
+stand_unarmed_to_cover_2	rename	assets/game_ready/stand_cover.fbx	-	near-identical to sneak_cover
+stand_unarmed_to_cover_crouch	rename	assets/game_ready/sneak_cover_2.fbx	-	-
+stand_unarmed_to_crouch	copy	assets/mixamo_todo/Crouching_From_Standing_Position.fbx	stand_unarmed_to_crouch	-
+stand_unarmed_to_crouch_2	copy	assets/mixamo_todo/Standing_Adventure_Idle_To_Crouched.fbx	stand_unarmed_to_crouch	-
+stand_unarmed_to_hang	copy	assets/mixamo_todo/Standing_Jump_To_Freehang.fbx	stand_unarmed_to_hang	-
+stand_unarmed_to_hang_2	copy	assets/mixamo_todo/Ledge_Hit_To_Hanging_Braced.fbx	stand_unarmed_to_hang	-
+stand_unarmed_to_kneel	rename	assets/game_ready/kneel_idle.fbx	-	-
+stand_unarmed_to_kneel_pray	rename	assets/game_ready/pray_1.fbx	-	-
+stand_unarmed_to_ladder	rename	assets/game_ready/climb_ladder_start.fbx	-	turns 175 deg to face the ladder
+stand_unarmed_to_ladder_2	copy	assets/mixamo_todo/Standing_To_Climb_Ladder_Quickly.fbx	stand_unarmed_to_ladder	-
+stand_unarmed_to_prone	copy	assets/mixamo_todo/Frantically_Slip_And_Fall_To_Stomach.fbx	stand_unarmed_to_prone	-
+stand_unarmed_turn_180_quick	rename	assets/game_ready/walk_turn_180_quick.fbx	-	-
+stand_unarmed_turn_left	rename	assets/game_ready/turn_left.fbx	-	loop, in place
+stand_unarmed_turn_left_180	rename	assets/game_ready/stand_turn_left_180.fbx	-	-
+stand_unarmed_turn_left_180_2	copy	assets/mixamo_todo/180_Degree_Left_Turn.fbx	stand_unarmed_turn_left_180	-
+stand_unarmed_turn_left_180_3	copy	assets/mixamo_todo/Standing_180_Left_Turn.fbx	stand_unarmed_turn_left_180	-
+stand_unarmed_turn_left_45	rename	assets/game_ready/turn_left_45.fbx	-	-
+stand_unarmed_turn_left_45_2	copy	assets/mixamo_todo/45_Degree_Left_Turn.fbx	stand_unarmed_turn_left_45	-
+stand_unarmed_turn_left_45_3	copy	assets/mixamo_todo/45_Degree_Left_Turn_From_Idle.fbx	stand_unarmed_turn_left_45	-
+stand_unarmed_turn_left_90	rename	assets/game_ready/turn_left_90.fbx	-	-
+stand_unarmed_turn_left_90_2	copy	assets/mixamo_todo/90_Degree_Left_Turn.fbx	stand_unarmed_turn_left_90	-
+stand_unarmed_turn_left_90_3	copy	assets/mixamo_todo/Male_Walk_Forward_Turning_Left_90.fbx	stand_unarmed_turn_left_90	-
+stand_unarmed_turn_left_depressed	rename	assets/game_ready/turn_left_depressed.fbx	-	check: 8.8 s
+stand_unarmed_turn_right	rename	assets/game_ready/turn_right.fbx	-	loop, in place
+stand_unarmed_turn_right_180	copy	assets/mixamo_todo/Standing_180_Right_Turn.fbx	stand_unarmed_turn_right_180	-
+stand_unarmed_turn_right_180_2	copy	assets/mixamo_todo/Standing_180_Right_Turn_Game_Blend.fbx	stand_unarmed_turn_right_180	-
+stand_unarmed_turn_right_45	copy	assets/mixamo_todo/45_Degree_Right_Turn.fbx	stand_unarmed_turn_right_45	-
+stand_unarmed_turn_right_90	copy	assets/mixamo_todo/90_Degree_Right_Turn.fbx	stand_unarmed_turn_right_90	-
+stand_unarmed_turn_right_90_2	copy	assets/mixamo_todo/Male_Walk_Forward_Turning_Right_90.fbx	stand_unarmed_turn_right_90	-
+stand_unarmed_turn_right_90_3	copy	assets/mixamo_todo/Male_Walk_Forward_Turning_Right_90_In_An_Arc.fbx	stand_unarmed_turn_right_90	-
+stand_unarmed_uppercut	copy	assets/meshy_todo/Right_Uppercut_from_Guard.fbx	stand_unarmed_uppercut	-
+stand_unarmed_use_lever	rename	assets/game_ready/pull_lever.fbx	-	-
+stand_unarmed_use_machine	rename	assets/game_ready/stand_use_machine.fbx	-	-
+stand_unarmed_vault_low	copy	assets/mixamo_todo/Male_Jumping_Over_An_Obstacle_With_1_Hand_Planted.fbx	stand_unarmed_vault_low	-
+stand_unarmed_vault_low_2	copy	assets/mixamo_todo/Male_Jumping_Over_An_Obstacle_With_2_Hands_Planted.fbx	stand_unarmed_vault_low	-
+stand_unarmed_vault_low_3	copy	assets/mixamo_todo/Male_Jumping_Over_And_Obstacle_Out_To_A_Spin.fbx	stand_unarmed_vault_low	-
+stand_unarmed_vehicle_enter	copy	assets/mixamo_todo/Entering_Into_The_Driverside_Of_A_Car.fbx	stand_unarmed_vehicle_enter	-
+stand_unarmed_victim_strangled	copy	assets/mixamo_todo/Victim_Brutal_Assassination_With_Pipe_Victim.fbx	stand_unarmed_victim_strangled	-
+stand_unarmed_walk_arc_left	rename	assets/game_ready/walk_forward_arc.fbx	-	-
+stand_unarmed_walk_back	rename	assets/game_ready/walk_back.fbx	-	-
+stand_unarmed_walk_back_drunk	rename	assets/game_ready/walk_drunk_back.fbx	-	-
+stand_unarmed_walk_circle	rename	assets/game_ready/walk_circle.fbx	-	check: 12.5 s, ends where it started
+stand_unarmed_walk_fwd_1	rename	assets/game_ready/walk.fbx	-	-
+stand_unarmed_walk_fwd_2	rename	assets/game_ready/walk_3.fbx	-	-
+stand_unarmed_walk_fwd_3	rename	assets/game_ready/walk_4.fbx	-	-
+stand_unarmed_walk_fwd_angry	rename	assets/game_ready/walk_angry.fbx	-	-
+stand_unarmed_walk_fwd_slow	rename	assets/game_ready/walk_1.fbx	-	0.5 m/s
+stand_unarmed_walk_injured	rename	assets/game_ready/walk_injured.fbx	-	in place
+stand_unarmed_walk_pole	rename	assets/game_ready/walk_pole.fbx	-	check
+stand_unarmed_walk_start_1	rename	assets/game_ready/walk_start.fbx	-	-
+stand_unarmed_walk_start_2	rename	assets/game_ready/walk_start_2.fbx	-	-
+stand_unarmed_walk_start_turn_180	copy	assets/mixamo_todo/Male_Walk_Start_Backwards_Turning_180_To_The_Left.fbx	stand_unarmed_walk_start	-
+stand_unarmed_walk_stop	copy	assets/mixamo_todo/Walking_Coming_To_A_Stop_From_Left_Foot_Passing.fbx	stand_unarmed_walk_stop	-
+stand_unarmed_walk_stop_2	copy	assets/mixamo_todo/Walking_Coming_To_A_Stop_From_Right_Foot_Passing.fbx	stand_unarmed_walk_stop	-
+stand_unarmed_walk_stop_3	copy	assets/mixamo_todo/Walking_Forward_To_Stopping_At_Edge.fbx	stand_unarmed_walk_stop	-
+stand_unarmed_walk_to_idle	rename	assets/game_ready/walk_idle.fbx	-	check
+stand_unarmed_walk_to_podium	rename	assets/game_ready/walk_podium.fbx	-	-
+stand_unarmed_walk_trip_fall	rename	assets/game_ready/walk_trip.fbx	-	-
+stand_unarmed_walk_turn_left_45	rename	assets/game_ready/walk_left_turn.fbx	-	-
+stand_unarmed_walk_turn_right_45	rename	assets/game_ready/turn_2.fbx	-	-
+stand_unarmed_walk_turn_right_90	rename	assets/game_ready/walk_turn_right.fbx	-	-
+stand_unarmed_wall_run_to_crouch	copy	assets/mixamo_todo/Sprint_To_Wall_Climb_To_Crouch_Idle.fbx	stand_unarmed_to_crouch	-
+stand_unarmed_wave_sit_down	copy	assets/meshy_todo/Stand_Wave_and_Sit_Down.fbx	stand_unarmed_wave_sit_down	-
+stand_unarmed_wheelbarrow_idle	copy	assets/mixamo_todo/Holding_A_Full_Wheelbarrow_Idle.fbx	stand_unarmed_civil_idle	-
+stand_unarmed_whisper	rename	assets/game_ready/tell_secret.fbx	-	-
+swim_unarmed_dive	copy	assets/mixamo_todo/Diving_From_A_Run_Pose.fbx	swim_unarmed_dive	-
+swim_unarmed_fwd	rename	assets/game_ready/swim_forward.fbx	-	-
+swim_unarmed_idle	rename	assets/game_ready/swim_float.fbx	-	-
+swim_unarmed_idle_2	copy	assets/mixamo_todo/Swimming_Underwater.fbx	swim_unarmed_idle	-
