@@ -348,6 +348,7 @@ the exact fit.
 | `assets/mixamo_todo/`, `assets/meshy_todo/` | inboxes for new downloads; keepers enter `game_ready` through `assets/plan/library.tsv` |
 | `assets/plan/` | the library plan: naming grammar, `library.tsv`, slots, shot list |
 | `tools/libsort/` | builds `game_ready` from `library.tsv`: renames, copies, and rewrites `chains.json` (Go) |
+| `docs/handover/` | hand-overs for new sessions: game chains, and the motion-model track |
 | `tools/cmurename/` | sorts the numbered CMU files into named category folders (Go; `plan.tsv` is the mapping) |
 | `tools/mixamograb/` | bulk Mixamo download (Go) |
 

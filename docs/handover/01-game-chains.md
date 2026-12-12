@@ -1,0 +1,97 @@
+# Hand-over 1: entertaining, semi-scripted chain animation for the Commandos game
+
+Paste this into a new session, together with access to `github.com/go-dockly/animator`
+(Odin; the game itself lives in the private `go-dockly/commandos`).
+
+## Goal
+
+Characters that feel alive and a little surprising, without hand-scripting every frame:
+the designer writes the *intent* (a guard patrols, hears a noise, investigates), the
+library supplies the *variation* (which walk, which glance, which fidget), and every
+result is deterministic from a seed so it can be replayed and tested. Commandos 2 was
+loved for readable, characterful animation seen from far above; honour that.
+
+## Where things stand (12 December 2026)
+
+**Library.** `assets/game_ready` holds 504 FBX clips named by a grammar,
+`<stance>_<weapon>_<action>[_detail][_dir][_take]` (see `assets/plan/README.md`), e.g.
+`stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
+number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
+105 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
+studio capture sessions. The raw datasets (CMU, Rokoko, Mixamo/Meshy inboxes) are archived
+off-repo; `assets/plan/library.tsv` records where every clip came from.
+
+**Engine (package `anim`).**
+- Chains (`assets/chains.json`, `anim/chain.odin`): states with a clip or a weighted
+  *pool* of clips, transitions on flags or clip end, `at: cycle_end`, `align`
+  (none / horizontal / vertical / full), crossfade `blend`, interrupts, `reroll` (a looping
+  pool picks a new take every cycle), and a per-player seed (`Animator.seed`).
+- The `.anim` header records whether a clip loops; the converter cuts the calibration
+  T-pose off CMU/Rokoko exports.
+- Three chains exist: `ladder_up`, `fall`, `run_stop`.
+
+**Tools.** `tools/chaincheck` plays every chain and fails on seam pops (also across 16
+seeds, and for every take pair of a rerolling pool). `tools/libgraph` measures any set of
+clips (stance, loop, facing, travel, a pose-distance cost between any end and any start)
+and finds the connected core. `tools/libsort` builds `game_ready` from `library.tsv`. The
+sandbox (`odin run .`) shows the library grouped by stance and weapon, the chains, a
+timeline, and the pool seed.
+
+**Known gaps (fix these first).**
+1. *Turns don't carry over.* A clip's yaw is not extracted, so after `stand_unarmed_turn_left_90`
+   the next clip snaps back to the old heading. Root motion handles travel, not rotation.
+2. *The ladder chain spins 180° at the top.* `ladder_unarmed_climb_up` faces the ladder (-Z in
+   the file), `ladder_unarmed_pull_up_ledge` faces +Z. Meshy's set
+   (`ladder_unarmed_climb_up_2`, `ladder_unarmed_to_stand_top`) faces +Z throughout but has
+   no entry clip. chaincheck doesn't catch it: it measures the hips, not facing.
+3. *No random branches.* Exits fire on flags or clip end; nothing picks among exits by weight
+   or chance (needed for fidgets and surprises).
+4. *Two-actor scenes* (knife takedown, strangle, shoulder throw: attacker + victim clips exist)
+   have no way to start two players together at a fixed offset.
+5. 25 Mixamo clips fit slots but were downloaded in place (no root motion); `shotlist.md`
+   lists their exact titles for `mixamograb -inplace=false`. 21 clips in `library.tsv` carry a
+   "check" note (weapon or content unclear from the name): look at them in the sandbox, rename
+   where needed.
+
+## Plan, in order
+
+Each step: a patch with tests, CI green, chaincheck passing, a short sandbox recording.
+
+1. **Turns carry over.** Extract each clip's net yaw like root motion (converter or a load-time
+   option) and add it to the player's heading at a seam. Acceptance: turn-left-90 followed by a
+   walk walks off to the left; a chaincheck test of turn → walk has no facing pop.
+2. **Facing in the seam check.** Move libgraph's descriptor and cost into `anim` (next to
+   `seam_pop`) and make chaincheck report a facing jump at every seam. It must flag the current
+   ladder top.
+3. **Clip option `turn` in `chains.json`** (`"clips": { "x": { "turn": 180 } }`): rotate a clip at
+   load. Rebuild `ladder_up` on the Meshy set with the old entry clip turned to match. Acceptance:
+   no spin; IK holds still land on the rungs.
+4. **Random exits.** `"on": "random"` with `weight`, and for loops a `chance` per cycle. Seeded,
+   so replays stay identical. chaincheck walks every branch across seeds.
+5. **Guard behaviour chains.** `guard_patrol`: walk pool with reroll, then at random a look-around,
+   a stop, a fidget (smoke, drink, stretch, yawn, chat) and back. `guard_alert`: alarmed →
+   suspicious → crouch investigate → search → return, or raise the alarm (game flags:
+   `heard_noise`, `saw_body`, `all_clear`). Variation comes from pools and random exits, intent
+   from flags.
+6. **Commando chains.** Prone: stand → prone → crawl (pool) → turn → arise. Crouch sneak with
+   pools. Cover: to cover, sneak, peek (one clip, mirrored with `Tune.mirror` for the other side).
+   Reactions and deaths keyed by hit direction (`hit_front/back/left/right` flags), each a pool.
+7. **Paired scenes.** Start two players from one call with a relative offset and the same clock
+   (attacker + victim). First the knife takedown from behind and the pipe takedown.
+8. **The surprise layer.** Rare, weighted variants (a 3% stumble on patrol, a dropped cigarette,
+   a guard who startles at nothing), seeded per character so a squad never moves in step. Try a
+   per-clip exaggeration tune for readability from the top-down camera.
+9. **Fill gaps** as studio captures arrive (`shotlist.md`), re-download the 25 in-place clips.
+
+## How to work in this repo
+
+- Claude has read access but no push access: deliver commits as `git format-patch` files; the
+  owner applies them with `git am`. Verify that a patch applies to a fresh clone of `main`.
+- Toolchain: Odin `dev-2026-12` (download the release), ufbx built from `ufbx/c/ufbx.c`
+  (`clang -c ... && ar rcs ufbx/ufbx.a`), Go for `tools/libsort`, `tools/mixamograb`,
+  `tools/cmurename`. Sandbox and chaincheck need a display: `xvfb-run -a`.
+- Convert before running chains: `odin run tools/fbx2anim -- assets/game_ready assets/anims`.
+- Checks CI runs: `odin check` with `-vet -strict-style` for every package, `odin test anim`,
+  `odin test fbxclip`, `odin test .`, `go vet/build/test ./tools/...`, chaincheck.
+- Name new clips by the grammar; add them through a row in `assets/plan/library.tsv`.
+- Measure, don't guess: libgraph and chaincheck settle questions about clips.
