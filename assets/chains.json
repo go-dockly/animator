@@ -1,8 +1,8 @@
 {
   "clips": {
-    "climb_ladder_start": { "vertical_root_motion": true },
-    "climb_ladder":       { "vertical_root_motion": true },
-    "climb_top":          { "vertical_root_motion": true }
+    "stand_unarmed_to_ladder": { "vertical_root_motion": true },
+    "ladder_unarmed_climb_up":       { "vertical_root_motion": true },
+    "ladder_unarmed_pull_up_ledge":          { "vertical_root_motion": true }
   },
   "chains": {
     "ladder_up": {
@@ -11,15 +11,15 @@
       "interrupts": [ { "on": "hit", "to": "@fall.falling", "blend": 0.2 } ],
       "states": {
         "enter": {
-          "clip": "climb_ladder_start",
+          "clip": "stand_unarmed_to_ladder",
           "next": [ { "to": "climb", "on": "end", "align": "full", "blend": 0.15 } ]
         },
         "climb": {
-          "clip": "climb_ladder", "loop": true, "interruptible": true,
+          "clip": "ladder_unarmed_climb_up", "loop": true, "interruptible": true,
           "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.3 } ]
         },
         "top": {
-          "clip": "climb_top",
+          "clip": "ladder_unarmed_pull_up_ledge",
           "next": [ { "to": "done", "on": "end" } ]
         }
       }
@@ -27,24 +27,24 @@
     "fall": {
       "start": "jump",
       "states": {
-        "jump":    { "clip": "jump_up",   "next": [ { "to": "falling", "on": "end", "blend": 0.1 } ] },
+        "jump":    { "clip": "stand_unarmed_jump_up",   "next": [ { "to": "falling", "on": "end", "blend": 0.1 } ] },
         "falling": {
-          "clip": "fall_idle", "loop": true,
+          "clip": "air_unarmed_fall", "loop": true,
           "next": [
             { "to": "roll", "on": "landed_hard", "blend": 0.1 },
             { "to": "land", "on": "landed",      "blend": 0.1 }
           ]
         },
-        "land": { "clip": "fall_land", "next": [ { "to": "done", "on": "end" } ] },
-        "roll": { "clip": "fall_roll", "next": [ { "to": "done", "on": "end" } ] }
+        "land": { "clip": "air_unarmed_land", "next": [ { "to": "done", "on": "end" } ] },
+        "roll": { "clip": "air_unarmed_land_roll", "next": [ { "to": "done", "on": "end" } ] }
       }
     },
     "run_stop": {
       "start": "run",
       "states": {
-        "run":   { "clip": ["run_1", "run_2"], "reroll": true,
+        "run":   { "clip": ["stand_unarmed_run_fwd_1", "stand_unarmed_run_fwd_2"], "reroll": true,
                    "next": [ { "to": "brake", "on": "stop", "at": "cycle_end", "align": "horizontal", "blend": 0.15 } ] },
-        "brake": { "clip": "run_stop", "next": [ { "to": "done", "on": "end" } ] }
+        "brake": { "clip": "stand_unarmed_run_stop", "next": [ { "to": "done", "on": "end" } ] }
       }
     }
   }
