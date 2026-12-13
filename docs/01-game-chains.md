@@ -38,8 +38,10 @@ sandbox (`odin run .`) shows the library grouped by stance and weapon, the chain
 timeline, and the pool seed.
 
 **Known gaps (fix these first).**
-1. *Turns don't carry over.* A clip's yaw is not extracted, so after `stand_unarmed_turn_left_90`
-   the next clip snaps back to the old heading. Root motion handles travel, not rotation.
+1. ~~*Turns don't carry over.*~~ Done (step 1): `"turn_root_motion": true` per clip moves its
+   turn into the heading; the standing turn clips have it, `turn_left_walk` shows it. It is
+   per clip because the ladder set relies on the file's frame (`stand_unarmed_to_ladder`
+   turns 175°).
 2. *The ladder chain spins 180° at the top.* `ladder_unarmed_climb_up` faces the ladder (-Z in
    the file), `ladder_unarmed_pull_up_ledge` faces +Z. Meshy's set
    (`ladder_unarmed_climb_up_2`, `ladder_unarmed_to_stand_top`) faces +Z throughout but has
@@ -60,6 +62,9 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 1. **Turns carry over.** Extract each clip's net yaw like root motion (converter or a load-time
    option) and add it to the player's heading at a seam. Acceptance: turn-left-90 followed by a
    walk walks off to the left; a chaincheck test of turn → walk has no facing pop.
+   *Done:* `anim/turn.odin`, test `turn_then_walk_walks_off_the_new_way`. chaincheck already
+   prints the facing jump at every seam and warns on the ladder top (-180°), which is most of
+   step 2; it warns rather than fails until step 3 fixes the ladder.
 2. **Facing in the seam check.** Move libgraph's descriptor and cost into `anim` (next to
    `seam_pop`) and make chaincheck report a facing jump at every seam. It must flag the current
    ladder top.

@@ -2,7 +2,22 @@
   "clips": {
     "stand_unarmed_to_ladder": { "vertical_root_motion": true },
     "ladder_unarmed_climb_up":       { "vertical_root_motion": true },
-    "ladder_unarmed_pull_up_ledge":          { "vertical_root_motion": true }
+    "ladder_unarmed_pull_up_ledge":          { "vertical_root_motion": true },
+    "stand_unarmed_turn_left_45":   { "turn_root_motion": true },
+    "stand_unarmed_turn_left_45_2": { "turn_root_motion": true },
+    "stand_unarmed_turn_left_45_3": { "turn_root_motion": true },
+    "stand_unarmed_turn_left_90":   { "turn_root_motion": true },
+    "stand_unarmed_turn_left_90_2": { "turn_root_motion": true },
+    "stand_unarmed_turn_left_90_3": { "turn_root_motion": true },
+    "stand_unarmed_turn_left_180":  { "turn_root_motion": true },
+    "stand_unarmed_turn_left_180_2":{ "turn_root_motion": true },
+    "stand_unarmed_turn_left_180_3":{ "turn_root_motion": true },
+    "stand_unarmed_turn_right_45":  { "turn_root_motion": true },
+    "stand_unarmed_turn_right_90":  { "turn_root_motion": true },
+    "stand_unarmed_turn_right_90_2":{ "turn_root_motion": true },
+    "stand_unarmed_turn_right_90_3":{ "turn_root_motion": true },
+    "stand_unarmed_turn_right_180": { "turn_root_motion": true },
+    "stand_unarmed_turn_180_quick": { "turn_root_motion": true }
   },
   "chains": {
     "ladder_up": {
@@ -37,6 +52,19 @@
         },
         "land": { "clip": "air_unarmed_land", "next": [ { "to": "done", "on": "end" } ] },
         "roll": { "clip": "air_unarmed_land_roll", "next": [ { "to": "done", "on": "end" } ] }
+      }
+    },
+    "turn_left_walk": {
+      "start": "turn",
+      "states": {
+        "turn": {
+          "clip": ["stand_unarmed_turn_left_90", "stand_unarmed_turn_left_90_2", "stand_unarmed_turn_left_90_3"],
+          "next": [ { "to": "walk", "on": "end", "align": "horizontal", "blend": 0.2 } ]
+        },
+        "walk": {
+          "clip": "stand_unarmed_walk_fwd_1",
+          "next": [ { "to": "done", "on": "stop", "at": "cycle_end" } ]
+        }
       }
     },
     "run_stop": {

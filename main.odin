@@ -75,6 +75,7 @@ Sandbox :: struct {
 	model:  rl.Model,
 	clips:  []anim.Clip,
 	rig:    anim.Rig, // the clips retargeted onto the model
+	heading: quaternion128, // the character's turn this frame (turn_root_motion clips), set by pose
 	groups: []Clip_Group,
 	chains: ^anim.Chain_Set, // nil if chains.json didn't load
 	src_dir: string,
@@ -327,7 +328,7 @@ main :: proc() {
 		if s.show_bones {
 			rlgl.DrawRenderBatchActive()
 			rlgl.DisableDepthTest()
-			draw_bones(s.model, s.rig.to_world, position, s.rig.scale)
+			draw_bones(s.model, s.heading * s.rig.to_world, position, s.rig.scale)
 			rlgl.DrawRenderBatchActive()
 			rlgl.EnableDepthTest()
 		}
@@ -466,13 +467,15 @@ advance :: proc(s: ^Sandbox, dt: f32) {
 // Pose the model for the current time; returns the root's and the hips' world
 // positions in metres.
 pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
-	s.model.transform = rl.QuaternionToMatrix(s.rig.to_world)
+	s.heading = 1
+	defer s.model.transform = rl.QuaternionToMatrix(s.heading * s.rig.to_world)
 	ground := ground_fn(s.ground)
 	ik := &s.rig.ik
 	s.posed_by_ik = ground != nil
 	if s.mode == .Chain && len(s.run.steps) > 0 {
 		k := anim.run_step_at(&s.run, s.t)
 		position, hips = anim.rig_to_world(&s.rig, s.run.steps[k].root), s.run.hips[k]
+		s.heading = anim.yaw_rotation(s.run.steps[k].yaw)
 		if ground == nil {
 			anim.run_pose(&s.run, k, &s.rig, ik, s.snap || s.lock)
 			return
@@ -482,14 +485,18 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 		rtp := current_rt(s)
 		if rtp == nil do return
 		rt := rtp^
+		// A turning clip turns the character, with or without travel.
+		path, yaw := anim.root_path_at(rt, s.t, s.loop)
+		s.heading = anim.yaw_rotation(yaw)
 		if s.travel {
-			position = anim.rig_to_world(&s.rig, anim.root_motion_at(rt, s.t, s.loop))
+			position = anim.rig_to_world(&s.rig, path)
 			if linalg.length(position) > TRAVEL_RESET_METRES {
 				s.t = 0
 				position = {}
+				s.heading = 1
 			}
 		}
-		hips = position + anim.rig_to_world(&s.rig, anim.hips_at(rt, s.t, s.loop))
+		hips = position + linalg.mul(s.heading, anim.rig_to_world(&s.rig, anim.hips_at(rt, s.t, s.loop)))
 		if ground == nil {
 			rl.UpdateModelAnimation(s.model, rt.animation, anim.frame_at(rt, s.t, s.loop))
 			return
@@ -506,7 +513,7 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 	dt := s.t - s.ground_t
 	s.ground_t = s.t
 	if !s.playing || dt <= 0 || dt > 0.25 do s.ground_state.ready = false
-	anim.limb_ground(ik, &s.rig, ground, nil, position, state = &s.ground_state, dt = dt)
+	anim.limb_ground(ik, &s.rig, ground, nil, position, s.heading, state = &s.ground_state, dt = dt)
 	anim.limb_ik_upload(ik, s.model)
 	return
 }

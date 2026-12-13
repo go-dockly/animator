@@ -8,7 +8,8 @@ package anim
 // hips continuous at the seam.
 //
 //   {
-//     "clips":  { "ladder_unarmed_climb_up": { "vertical_root_motion": true } },
+//     "clips":  { "ladder_unarmed_climb_up": { "vertical_root_motion": true },
+//                 "stand_unarmed_turn_left_90": { "turn_root_motion": true } },
 //     "chains": {
 //       "ladder_up": {
 //         "start": "enter",
@@ -24,6 +25,14 @@ package anim
 //     }
 //   }
 //
+// Clip options (applied to the clips when the file loads):
+//             vertical_root_motion  the root's net rise or drop moves the root, not the
+//                    body (clip_extract_vertical): ladders, climbs, stairs.
+//             turn_root_motion      the body's turn turns the character's heading, so
+//                    what plays next carries on facing the new way (clip_extract_turn):
+//                    turns, and moves that end facing elsewhere. Leave it off for clips
+//                    that only fit together in the file's own frame (a set recorded
+//                    facing a ladder or a wall): turning the heading would turn those.
 // State:      clip, loop, speed (playback rate, default 1),
 //             interruptible (chain interrupts may cut in, default false), next.
 //             clip   one clip name, or a pool to pick from for variation:
@@ -167,6 +176,7 @@ Json_Chain :: struct {
 @(private)
 Json_Clip :: struct {
 	vertical_root_motion: bool,
+	turn_root_motion:     bool,
 }
 
 @(private)
@@ -187,6 +197,8 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 		return nil, false
 	}
 
+	// Clip options give the clips new tracks; they belong with the clips, not the set.
+	clip_allocator := context.allocator
 	set = new(Chain_Set, allocator)
 	if virtual.arena_init_growing(&set.arena) != nil {
 		free(set, allocator)
@@ -226,6 +238,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 			continue
 		}
 		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
+		if opt.turn_root_motion && clips[i].root_yaw == nil do clip_extract_turn(&clips[i], clip_allocator)
 	}
 
 	// Chains, sorted by name so indices are stable.
@@ -527,12 +540,17 @@ Chain_Player :: struct {
 	// space) and how much of that the transition's "align" moved the root.
 	last_jump:   [3]f32,
 	last_align:  [3]f32,
+	// and which clip it left, where (time) and whether that one looped, to measure the
+	// facing jump at the seam (inspect.odin).
+	last_from:      int,
+	last_from_time: f32,
+	last_from_loop: bool,
 }
 
 // Start a chain. `seed` decides every pick from a pool in this run: the same seed
 // and the same flags give the same clips.
 chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int, seed: u64 = 1) {
-	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1}
+	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1, last_from = -1}
 	p.rng = seed
 	p.clip = chain_pick(p, chain_current(p), -1)
 }
@@ -588,17 +606,24 @@ chain_current :: proc(p: ^Chain_Player) -> ^State {
 
 // Advance by dt seconds. Returns the root's movement this step in model space (rotate
 // by 1/rt.correction for world space, like root_motion_at), including root motion and
-// seam alignment. Several switches in one step are handled (up to 8).
+// seam alignment, and how far the heading turned (radians about the character's up,
+// from clips with a yaw track: clip_extract_turn). The movement is in the heading the
+// step started with (each part of it walked under the heading halfway through that
+// part); add `turn` to the heading after moving. Several switches in one
+// step are handled (up to 8).
 //
-// During a crossfade the outgoing clip keeps playing and the root motion of both clips
-// is blended by the same weight as the pose, so speed eases from one clip to the next.
-chain_update :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32) {
+// During a crossfade the outgoing clip keeps playing and the root motion and turn of
+// both clips are blended by the same weight as the pose, so speed eases from one clip
+// to the next.
+chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32, turn: f32) {
 	w: f32 = 1 // weight of the current state's root motion this step
 	from: [3]f32
+	from_turn: f32
 	if p.from_clip >= 0 {
 		rt_a := rts[p.from_clip]
 		t1 := p.from_time + dt * p.from_speed
-		from = root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop)
+		from_turn = root_yaw_at(rt_a, t1, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
+		from = turn_model(rt_a, from_turn * 0.5, root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
 		p.from_time = t1
 
 		w = blend_weight(p.blend_time + dt * 0.5, p.blend_len)
@@ -611,12 +636,19 @@ chain_update :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f
 			p.from_clip = -1
 		}
 	}
-	own := chain_advance(p, rts, dt)
-	return delta + from * (1 - w) + own * w
+	own, own_turn := chain_advance(p, rts, dt)
+	return delta + from * (1 - w) + own * w, from_turn * (1 - w) + own_turn * w
+}
+
+// chain_step without the turn: the root's movement only. For clips that don't turn
+// (no turn_root_motion) the two are the same.
+chain_update :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32) {
+	delta, _ = chain_step(p, rts, dt)
+	return
 }
 
 @(private)
-chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32) {
+chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32, turn: f32) {
 	if p.done do return
 
 	remaining := dt
@@ -671,14 +703,17 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			at = dur
 		}
 
-		delta += root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop)
+		// Movement goes the way the heading faces by then (halfway through its own turn).
+		piece := root_yaw_at(rt, at, st.loop) - root_yaw_at(rt, t0, st.loop)
+		delta += turn_model(rt, turn + piece * 0.5, root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop))
+		turn += piece
 		p.time = at
 		if pick == nil {
 			return
 		}
 		remaining = max(t1 - at, 0) / st.speed
 		cycles := p.cycles + int(math.floor(at / dur + 1e-4))
-		delta += chain_take(p, rts, pick^)
+		delta += turn_model(rt, turn, chain_take(p, rts, pick^))
 		if reroll do p.cycles = cycles
 		if p.done || remaining <= 0 do return
 		if p.from_clip >= 0 && p.blend_time == 0 {
@@ -686,7 +721,9 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			// the step moves like the outgoing clip; the new clip's time runs on silently.
 			rt_a := rts[p.from_clip]
 			ta := p.from_time + remaining * p.from_speed
-			delta += root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop)
+			rest := root_yaw_at(rt_a, ta, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
+			delta += turn_model(rt_a, turn + rest * 0.5, root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
+			turn += rest
 			p.from_time = ta
 			p.time += remaining * chain_current(p).speed
 			return
@@ -721,6 +758,7 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	case .Full:       align = jump
 	}
 	p.last_jump, p.last_align = jump, align
+	p.last_from, p.last_from_time, p.last_from_loop = p.clip, p.time, from.loop
 
 	if t.blend > 0 {
 		p.from_clip, p.from_time, p.from_loop, p.from_speed = p.clip, p.time, from.loop, from.speed

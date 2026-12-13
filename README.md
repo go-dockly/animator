@@ -135,7 +135,7 @@ anim.animator_play_chain(&a, anim.chain_find(chains, "ladder_up"))
 
 // every frame
 anim.animator_set_flag(&a, at_top, soldier_reached_top)
-anim.animator_update(&a, dt)                 // moves a.position by the root motion
+anim.animator_update(&a, dt)                 // moves a.position by the root motion, turns a.yaw
 if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
 anim.animator_draw(&a)                       // poses the shared model, draws it here
 ```
@@ -175,8 +175,25 @@ clip:
 Either way pose + root motion is exactly the original clip. `anim.root_motion_at(rt, t, loop)` returns the travel
 in model space; `rt.root_motion[last] / rt.duration` is the speed the clip was
 animated for. Driving your movement at that speed (or picking the playback rate
-from your movement speed) keeps the feet from sliding. Turn clips (`turn_left`,
-`turn_right`) rotate the hips 90° and leave rotating the character to the game.
+from your movement speed) keeps the feet from sliding.
+
+### Turns
+
+A clip that turns the body (`stand_unarmed_turn_left_90`) can turn the character
+instead: with `"turn_root_motion": true` on the clip in chains.json (or
+`anim.clip_extract_turn` before retargeting), the body's turn moves into a yaw track
+the way travel moves into root motion. The Animator adds it to `yaw` as the clip
+plays, so whatever plays next carries on facing the new way: a turn left 90 and
+then a walk walks off to the left. The track follows the body's facing (hip and
+shoulder lines, smoothed over 0.3 s), so `yaw` stays close to where the character
+looks during the turn, which matters for a guard's view cone.
+
+It's per clip rather than for every clip because some sets only fit together in the
+file's own frame: `stand_unarmed_to_ladder` turns 175° to face the ladder, and the
+ladder clips after it are recorded facing it, so carrying that turn would spin the
+climb round. chaincheck prints the facing jump at every seam to catch both kinds of
+mismatch. `anim.chain_step` returns the turn with the movement; `chain_update`
+gives the movement only.
 
 ## Chains
 
@@ -222,6 +239,8 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
 - Under `"clips"`, `"vertical_root_motion": true` moves a clip's net rise into
   root motion (ladders, climbing, stairs) so it loops in place. Don't use it
   on clips that only bend the legs (`kneel_unarmed_to_stand_1`); the feet must stay down.
+  `"turn_root_motion": true` moves its turn into the character's heading (see
+  Turns above).
 
 Typos fail the whole file with a message naming each one (unknown clip, state,
 flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.

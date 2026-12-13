@@ -34,6 +34,7 @@ import rl "vendor:raylib"
 Retarget :: struct {
 	animation:   rl.ModelAnimation, // pass to rl.UpdateModelAnimation
 	root_motion: [][3]f32,          // per frame, model space and units
+	root_yaw:    []f32,             // per frame, heading turned since frame 0, radians (Clip.root_yaw); nil: the clip doesn't turn
 	fps:         f32,
 	duration:    f32,
 	correction:  quaternion128,     // C: clip space -> model space
@@ -344,6 +345,11 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 		rt.root_motion[f] = rotate(C, clip.root_motion[f]) * k
 	}
 
+	if clip.root_yaw != nil {
+		rt.root_yaw = make([]f32, nf)
+		copy(rt.root_yaw, clip.root_yaw)
+	}
+
 	rt.animation.boneCount = u32(nb)
 	rt.animation.keyframeCount = i32(nf)
 	rt.animation.keyframePoses = raw_data(rt._poses)
@@ -360,6 +366,7 @@ retarget_destroy :: proc(rt: ^Retarget, allocator := context.allocator) {
 	delete(rt._all)
 	delete(rt._poses)
 	delete(rt.root_motion)
+	delete(rt.root_yaw)
 	rt^ = {}
 }
 

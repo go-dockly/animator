@@ -41,6 +41,9 @@ Clip :: struct {
 	root_motion: [][3]f32, // per frame: horizontal travel since frame 0, metres
 	frames:      []Pose,   // frame_count * len(bones) world poses, root motion removed
 	loop:        Clip_Loop,
+	// Per frame: heading turned since frame 0, radians about +Y (positive towards +X), the
+	// turn clip_extract_turn took out of the bones. nil for clips that weren't.
+	root_yaw:    []f32,
 }
 
 clip_duration :: proc(c: Clip) -> f32 {
@@ -193,6 +196,7 @@ clip_destroy :: proc(clip: ^Clip, allocator := context.allocator) {
 	for b in clip.bones do delete(b.name)
 	delete(clip.bones)
 	delete(clip.root_motion)
+	delete(clip.root_yaw)
 	delete(clip.frames)
 	delete(clip.name)
 	clip^ = {}

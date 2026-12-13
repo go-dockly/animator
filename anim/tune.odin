@@ -139,6 +139,10 @@ clip_tuned :: proc(clip: Clip, t: Tune, pins: []Pin = nil, allocator := context.
 	for b, i in clip.bones do out.bones[i] = Clip_Bone{name = b.name, parent = b.parent, rest = b.rest}
 	copy(out.frames, clip.frames[first * nb:(last + 1) * nb])
 	for f in 0 ..< nf do out.root_motion[f] = clip.root_motion[first + f] - clip.root_motion[first]
+	if clip.root_yaw != nil {
+		out.root_yaw = make([]f32, nf, allocator)
+		for f in 0 ..< nf do out.root_yaw[f] = clip.root_yaw[first + f] - clip.root_yaw[first]
+	}
 
 	if t.mirror {
 		// Each bone takes its counterpart's pose, mirrored; middle bones their own.
@@ -156,6 +160,7 @@ clip_tuned :: proc(clip: Clip, t: Tune, pins: []Pin = nil, allocator := context.
 			copy(row, frame)
 			for i in 0 ..< nb do frame[i] = mirror_pose(row[other[i]])
 			out.root_motion[f].x = -out.root_motion[f].x
+			if out.root_yaw != nil do out.root_yaw[f] = -out.root_yaw[f]
 		}
 	}
 

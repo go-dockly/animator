@@ -10,7 +10,7 @@ package anim
 //
 //   // every frame
 //   anim.animator_set_flag(&a, at_top, soldier_reached_top)
-//   anim.animator_update(&a, dt)          // moves a.position by the root motion
+//   anim.animator_update(&a, dt)          // moves a.position by the root motion, turns a.yaw
 //   if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
 //   anim.animator_draw(&a)                // poses the shared model and draws it
 //
@@ -126,22 +126,26 @@ animator_finished :: proc(a: ^Animator) -> bool {
 	return !a.loop && a.time >= a.rig.rts[a.clip].duration
 }
 
-// Advance by dt seconds and move the character by its root motion. Returns the move,
-// world metres.
+// Advance by dt seconds, move the character by its root motion and turn `yaw` by the
+// clips' turns (turn_root_motion). Returns the move, world metres.
 animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 	a.last_dt = dt
 	local: [3]f32
+	turn: f32
 	if a.in_chain {
-		local = chain_update(&a.player, a.rig.rts, dt)
+		local, turn = chain_step(&a.player, a.rig.rts, dt)
 	} else {
 		rt := a.rig.rts[a.clip]
 		t1 := a.time + dt
 		if !a.loop do t1 = min(t1, rt.duration)
-		local = root_motion_at(rt, t1, a.loop) - root_motion_at(rt, a.time, a.loop)
+		turn = root_yaw_at(rt, t1, a.loop) - root_yaw_at(rt, a.time, a.loop)
+		// Walked under the heading halfway through this step's turn.
+		local = turn_model(rt, turn * 0.5, root_motion_at(rt, t1, a.loop) - root_motion_at(rt, a.time, a.loop))
 		a.time = t1
 	}
 	moved = linalg.mul(yaw_rotation(a.yaw), rig_to_world(a.rig, local))
 	a.position += moved
+	a.yaw = wrap_angle(a.yaw + turn)
 	return
 }
 

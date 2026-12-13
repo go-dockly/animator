@@ -129,7 +129,7 @@ pin_handles :: proc(s: ^Sandbox, position: [3]f32) -> (at: [anim.Limb][3]f32, ok
 	for names, limb in anim.LIMB_CHAINS {
 		b := anim.model_bone(s.model, names[2])
 		if b < 0 do return
-		at[limb] = position + anim.rig_to_world(&s.rig, poses[b].translation)
+		at[limb] = position + linalg.mul(s.heading, anim.rig_to_world(&s.rig, poses[b].translation))
 	}
 	return at, true
 }
@@ -147,7 +147,7 @@ pin_frame :: proc(s: ^Sandbox) -> int {
 world_to_clip :: proc(s: ^Sandbox, v: [3]f32) -> [3]f32 {
 	rt := current_rt(s)
 	if rt == nil do return {}
-	model := anim.rig_from_world(&s.rig, v)
+	model := anim.rig_from_world(&s.rig, linalg.mul(1 / s.heading, v))
 	return linalg.mul(1 / rt.correction, model) / rt.scale
 }
 

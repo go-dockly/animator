@@ -7,7 +7,10 @@
 //
 // For each chain it prints where each state starts (root position, metres: x right,
 // y up, z forward), the travel per loop cycle, how much each seam pops (the largest
-// change of the hips' movement from one step to the next around the switch), and for
+// change of the hips' movement from one step to the next around the switch), how far
+// the body's facing jumps there (the next clip's first pose against the last one's:
+// a jump past anim.TURN_BAD degrees is the character spinning round; a warning for now,
+// not a failure), and for
 // ladder chains how many hand and foot holds land on the fitted ladder, and whether
 // IK can move every one of them onto its rung (anim.run_pose).
 //
@@ -24,6 +27,7 @@
 package chaincheck
 
 import "core:fmt"
+import "core:math"
 import "core:os"
 import "core:strconv"
 import "core:strings"
@@ -138,6 +142,7 @@ main :: proc() {
 
 		fmt.printfln("\n== %s  (%.2f s)", c.name, anim.run_duration(&r))
 		problems := make([dynamic]string, context.temp_allocator)
+		warnings := make([dynamic]string, context.temp_allocator)
 		for seg, k in r.segments {
 			st := set.chains[seg.chain].states[seg.state]
 			root := anim.rig_to_world(&rig, r.steps[seg.first].root)
@@ -150,11 +155,20 @@ main :: proc() {
 					append(&problems, fmt.tprintf("seam into %s pops %.1f cm", name, seg.pop * 100))
 				}
 				fmt.printf("   seam pop %.1f cm%s", seg.pop * 100, mark)
+				if seg.facing_ok {
+					turn_mark := ""
+					if abs(seg.facing) >= anim.TURN_BAD {
+						turn_mark = "  <-- TURN"
+						append(&warnings, fmt.tprintf("seam into %s turns the body %.0f deg", name, seg.facing))
+					}
+					fmt.printf("   facing %+.0f deg%s", seg.facing, turn_mark)
+				}
 			}
 			if st.loop {
 				rt := rig.rts[seg.clip]
 				cyc := anim.rig_to_world(&rig, rt.root_motion[len(rt.root_motion) - 1])
 				fmt.printf("   each cycle (%.2f, %.2f, %.2f) m in %.2f s", cyc.x, cyc.y, cyc.z, rt.duration / st.speed)
+				if rt.root_yaw != nil do fmt.printf(", turning %+.0f deg", math.to_degrees(rt.root_yaw[len(rt.root_yaw) - 1]))
 			}
 			fmt.println()
 		}
@@ -253,6 +267,7 @@ main :: proc() {
 			fmt.println()
 		}
 
+		for w in warnings do fmt.printfln("  warning: %s", w)
 		if len(problems) > 0 {
 			failed += 1
 			for p in problems do fmt.printfln("  FAIL: %s", p)

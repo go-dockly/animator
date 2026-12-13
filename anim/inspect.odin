@@ -8,8 +8,10 @@ package anim
 //
 // While recording it also notes what's needed to judge the chain:
 //   segments  one per state visited: where it starts, how long the crossfade runs,
-//             the hips jump between the clips and how much of it was aligned, and
-//             the largest sudden change in the hips' movement around the seam (a pop)
+//             the hips jump between the clips and how much of it was aligned, the
+//             largest sudden change in the hips' movement around the seam (a pop), and
+//             how far the body's facing jumps there (the clip left ends facing one way,
+//             the next starts facing another)
 //   contacts  hands and feet holding still (on a rung, on the ground)
 //   ladder    for chains with a "ladder" hint: rungs fitted to the climbing loop's
 //             footholds; every contact is then measured against it
@@ -65,6 +67,7 @@ is_foot :: proc(l: Limb) -> bool {
 Run_Step :: struct {
 	player: Chain_Player,
 	root:   [3]f32, // model space, accumulated root movement
+	yaw:    f32,    // radians, accumulated turn (turn_root_motion clips); the pose is turned by it about the root
 }
 
 Run_Segment :: struct {
@@ -76,6 +79,8 @@ Run_Segment :: struct {
 	pop:          f32,    // metres: largest sudden change of the hips' movement around the seam
 	jump:         [3]f32, // world metres: hips gap between the two clips at the seam
 	align:        [3]f32, // world metres: part of the gap the root moved instead
+	facing:       f32,    // degrees: how far the next clip's first pose faces from the last one's (0 for the first segment)
+	facing_ok:    bool,   // false if the model lacks the hip or shoulder bones
 }
 
 Run_Contact :: struct {
@@ -160,6 +165,10 @@ state_exits :: proc(st: ^State, allocator := context.temp_allocator) -> []int {
 	return out[:]
 }
 
+// A facing jump at a seam, degrees, that reads as the character spinning round. Below
+// it, a crossfade hides the difference (a bladed stance against a square one).
+TURN_BAD :: 30
+
 // A model bone by name, ignoring "mixamorig:"-style prefixes; -1 if missing.
 model_bone :: proc(model: rl.Model, name: string) -> int {
 	for i in 0 ..< int(model.skeleton.boneCount) {
@@ -181,11 +190,12 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	p: Chain_Player
 	chain_start(&p, set, chain, opts.seed)
 	root: [3]f32
+	yaw: f32
 	last_key := -1
 
 	for step in 0 ..< RUN_MAX_STEPS {
-		append(&r.steps, Run_Step{player = p, root = root})
-		append(&r.hips, rig_to_world(rig, root + pose_bone(&p, rts, rts[0].hips)))
+		append(&r.steps, Run_Step{player = p, root = root, yaw = yaw})
+		append(&r.hips, rig_to_world(rig, root + turn_model(rts[0], yaw, pose_bone(&p, rts, rts[0].hips))))
 		if p.done && p.from_clip < 0 do break
 		if step == RUN_MAX_STEPS - 1 {
 			r.cut = true
@@ -216,7 +226,9 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 			}
 			if fire do p.flags += {flag}
 		}
-		root += chain_update(&p, rts, RUN_DT)
+		d, turn := chain_step(&p, rts, RUN_DT)
+		root += turn_model(rts[0], yaw, d)
+		yaw += turn
 	}
 
 	run_segments(r, rig)
@@ -323,7 +335,8 @@ run_pose_ik :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK) -> (missed: [Li
 		if off == {} do continue
 		c := ik.limbs[limb]
 		if !c.ok do continue
-		target := ik.pose[c.end].translation + rig_from_world(rig, off)
+		// The pose is unturned: turn the world offset back by the heading.
+		target := ik.pose[c.end].translation + turn_model(rig.rts[0], -r.steps[step].yaw, rig_from_world(rig, off))
 		missed[limb] = limb_reach(ik, limb, target) * rig.scale
 	}
 	return
@@ -357,6 +370,7 @@ run_snap_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Snap_Report) 
 @(private = "file")
 run_segments :: proc(r: ^Run, rig: ^Rig) {
 	n := len(r.steps)
+	facing := facing_bones(rig.model)
 	jerk := make([]f32, n, context.temp_allocator)
 	for i in 2 ..< n {
 		a := r.hips[i] - r.hips[i - 1]
@@ -377,9 +391,16 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 		}
 		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1}
 		if i > 0 {
-			seg.jump = rig_to_world(rig, p.last_jump)
-			seg.align = rig_to_world(rig, p.last_align)
+			seg.jump = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_jump))
+			seg.align = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_align))
 			if p.from_clip >= 0 do seg.blend = 1
+			if p.last_from >= 0 {
+				a, b := rig.rts[p.last_from], rig.rts[p.clip]
+				ya, ok_a := pose_facing(a, frame_at(a, p.last_from_time, p.last_from_loop), facing)
+				yb, ok_b := pose_facing(b, 0, facing)
+				seg.facing = math.to_degrees(wrap_angle(yb - ya))
+				seg.facing_ok = ok_a && ok_b
+			}
 		}
 		append(&r.segments, seg)
 	}
@@ -410,7 +431,7 @@ run_contacts :: proc(r: ^Run, rig: ^Rig, bones: [Limb]int) {
 		}
 		for i in 0 ..< len(r.steps) {
 			s := &r.steps[i]
-			w := rig_to_world(rig, s.root + pose_bone(&s.player, rig.rts, bones[limb]))
+			w := rig_to_world(rig, s.root + turn_model(rig.rts[0], s.yaw, pose_bone(&s.player, rig.rts, bones[limb])))
 			r.limbs[i][limb] = w
 			still := i > 0 && linalg.length(w - prev) / RUN_DT < CONTACT_SPEED
 			if still {
