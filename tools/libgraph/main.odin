@@ -4,21 +4,13 @@
 //	odin run tools/libgraph -o:speed -- -out=libgraph -good=10 -max=200 assets/CMU
 //
 // Every take of every .fbx under the given folders is loaded (fbxclip), retargeted
-// onto the model (assets/glb/player.glb) and described at its first and last frame:
-//
-//   - where the feet, hands and head are relative to the hips (metres, character space:
-//     Y up, +Z forward). Height is left out, as chains' "align" takes care of it; the
-//     hips' height above the clip's floor only decides the stance. Facing is NOT normalised: the engine doesn't carry a clip's turn into
-//     the next one, so a clip that ends facing left can't hand over to one that starts
-//     facing forward, and the descriptors say so.
-//   - how fast the hips and feet move in the ground plane (root motion included; vertical
-//     speed comes from physics in a game).
-//
-// The cost of following clip A with clip B is how far A's end descriptor is from B's
-// start descriptor, in centimetres of mismatch: RMS limb position difference plus 10 cm
-// per m/s of hips velocity difference plus 2.5 cm per m/s of each foot's. It is
-// a cheap pose distance for a whole library, not the seam measurement chaincheck does on
-// a played chain; use it to find candidates and gaps, then check chains with chaincheck.
+// onto the model (assets/glb/player.glb) and described at its first and last frame by
+// anim.describe_at: where the feet, hands and head are around the hips, how fast the
+// hips and feet move, which way the body faces. The cost of following clip A with clip
+// B is anim.desc_cost of A's end against B's start, centimetres of mismatch. The
+// descriptor, the cost and their calibration live in anim/describe.odin, shared with
+// tools/chaincheck, which measures every seam a chain plays the same way: use libgraph
+// to find candidates and gaps across a library, then check chains with chaincheck.
 //
 // Writes into -out (default libgraph/):
 //   report.txt  summary: stances, the connected core, dead ends, unreachable clips,
@@ -26,13 +18,9 @@
 //   clips.tsv   one row per clip: features summary, degree, best next and previous
 //   edges.tsv   every pair with cost below -keep (default 2 x -good), cheapest first
 //
-// An edge is "good" below -good centimetres (default 25): what a 0.15 - 0.3 s crossfade
-// with "align" hides. Calibrated on chains.json: ladder start -> climb 18, stand_unarmed_jump_up ->
-// air_unarmed_fall 22, run -> run_stop 25 all play cleanly; stand_unarmed_run_fwd_1 -> stand_unarmed_run_fwd_2 (7) cuts without a
-// blend. Landings cost 45 - 60 (air pose into impact). ladder_unarmed_climb_up -> ladder_unarmed_pull_up_ledge costs 68
-// because ladder_unarmed_pull_up_ledge starts facing away from the ladder: the character spins round at the
-// top, which chaincheck's hips-only seam check doesn't see. The graph analysis (strongly
-// connected components, dead ends) uses good edges only.
+// An edge is "good" below -good centimetres (default anim.DESC_GOOD, 25): what a
+// 0.15 - 0.3 s crossfade with "align" hides. The graph analysis (strongly connected
+// components, dead ends) uses good edges only.
 package libgraph
 
 import "core:fmt"
@@ -48,49 +36,11 @@ import rl "vendor:raylib"
 import anim "../../anim"
 import "../../fbxclip"
 
-// The bones a descriptor looks at, by Mixamo name.
-Bone :: enum {
-	Hips,
-	Left_Foot,
-	Right_Foot,
-	Left_Hand,
-	Right_Hand,
-	Head,
-	Left_Up_Leg,
-	Right_Up_Leg,
-	Left_Arm,
-	Right_Arm,
-}
-BONE_NAMES := [Bone]string {
-	.Hips         = "Hips",
-	.Left_Foot    = "LeftFoot",
-	.Right_Foot   = "RightFoot",
-	.Left_Hand    = "LeftHand",
-	.Right_Hand   = "RightHand",
-	.Head         = "Head",
-	.Left_Up_Leg  = "LeftUpLeg",
-	.Right_Up_Leg = "RightUpLeg",
-	.Left_Arm     = "LeftArm",
-	.Right_Arm    = "RightArm",
-}
-// The ends of the body, compared relative to the hips' ground point.
-LIMBS :: [5]Bone{.Left_Foot, .Right_Foot, .Left_Hand, .Right_Hand, .Head}
-
-// One end of a clip.
-Desc :: struct {
-	limbs:      [5][3]f32, // LIMBS relative to the hips, metres
-	hips_h:     f32,       // hips above the clip's floor, metres (stance only: chains align height)
-	hips_v:     [2]f32,    // hips velocity in the ground plane (x, z), m/s, root motion included
-	feet_v:     [2][2]f32, // foot velocities in the ground plane, m/s
-	yaw:        f32,       // which way the body faces (hips and shoulders together), degrees, 0 = +Z, positive = towards +X
-}
-
-Stance :: enum {
-	Stand,  // hips at 75 % of standing height or more
-	Crouch, // 50 - 75 %
-	Low,    // 30 - 50 %: kneeling, sitting on the ground
-	Floor,  // below 30 %: prone, lying, crawling
-}
+// The descriptor, its bones, stances and the join cost live in package anim
+// (describe.odin), shared with chaincheck's seam check.
+Desc :: anim.Desc
+Stance :: anim.Stance
+STANCE_NAMES := anim.STANCE_NAMES
 
 Clip_Info :: struct {
 	id:       string, // source-relative path without extension, plus "#take" for extra takes
@@ -103,7 +53,7 @@ Clip_Info :: struct {
 	end:      Desc,
 	s_stance: Stance,
 	e_stance: Stance,
-	turn:     f32,    // end yaw - start yaw, degrees, -180 .. 180
+	turn:     f32,    // end facing - start facing, degrees, -180 .. 180
 	// filled by the graph pass
 	out_good: int,
 	in_good:  int,
@@ -125,7 +75,7 @@ main :: proc() {
 	model_path := "assets/glb/player.glb"
 	units: f32 = 100
 	out_dir := "libgraph"
-	good: f32 = 25
+	good: f32 = anim.DESC_GOOD
 	keep: f32 = -1
 	max_files := -1
 	roots := make([dynamic]string)
@@ -161,13 +111,10 @@ main :: proc() {
 		fmt.eprintfln("%s: no skeleton", model_path)
 		os.exit(1)
 	}
-	bones: [Bone]int
-	for name, b in BONE_NAMES {
-		bones[b] = anim.model_bone(model, name)
-		if bones[b] < 0 {
-			fmt.eprintfln("%s: no bone %s", model_path, name)
-			os.exit(1)
-		}
+	bones, missing := anim.desc_bones(model)
+	if missing != "" {
+		fmt.eprintfln("%s: no bone %s", model_path, missing)
+		os.exit(1)
 	}
 
 	clips := make([dynamic]Clip_Info)
@@ -206,7 +153,7 @@ main :: proc() {
 					continue
 				}
 				defer anim.retarget_destroy(&rt)
-				if stand_h == 0 do stand_h = bind_hips_height(model, rt, bones, units)
+				if stand_h == 0 do stand_h = anim.bind_hips_height(model, rt, bones, units)
 				ci := describe(rt, bones, units, stand_h)
 				ci.id = id
 				ci.source = root
@@ -237,97 +184,20 @@ main :: proc() {
 
 // --- describing a clip ------------------------------------------------------------
 
-// A bone's position at a keyframe, character space, metres.
-@(private = "file")
-at :: proc(rt: anim.Retarget, f: int, b: int, units: f32) -> [3]f32 {
-	p := anim.key_bone(rt, f32(f), b)
-	return linalg.mul(1 / rt.correction, p) / units
-}
-
-@(private = "file")
-root_at :: proc(rt: anim.Retarget, f: int, units: f32) -> [3]f32 {
-	if len(rt.root_motion) == 0 do return {}
-	return linalg.mul(1 / rt.correction, rt.root_motion[clamp(f, 0, len(rt.root_motion) - 1)]) / units
-}
-
-bind_hips_height :: proc(model: rl.Model, rt: anim.Retarget, bones: [Bone]int, units: f32) -> f32 {
-	hips := linalg.mul(1 / rt.correction, model.skeleton.bindPose[bones[.Hips]].translation) / units
-	lf := linalg.mul(1 / rt.correction, model.skeleton.bindPose[bones[.Left_Foot]].translation) / units
-	rf := linalg.mul(1 / rt.correction, model.skeleton.bindPose[bones[.Right_Foot]].translation) / units
-	return hips.y - min(lf.y, rf.y)
-}
-
-describe :: proc(rt: anim.Retarget, bones: [Bone]int, units: f32, stand_h: f32) -> (ci: Clip_Info) {
+describe :: proc(rt: anim.Retarget, bones: anim.Desc_Bones, units: f32, stand_h: f32) -> (ci: Clip_Info) {
 	n := int(rt.animation.keyframeCount)
-	dt := 1 / max(rt.fps, 1)
 	ci.duration = rt.duration
-	ci.travel = root_at(rt, n - 1, units) - root_at(rt, 0, units)
-
-	// The clip's floor: the lowest any foot, hand or the head gets.
-	floor := max(f32)
-	for f in 0 ..< n {
-		for b in ([]Bone{.Left_Foot, .Right_Foot, .Left_Hand, .Right_Hand, .Head}) {
-			floor = min(floor, at(rt, f, bones[b], units).y)
-		}
+	if len(rt.root_motion) > 0 {
+		root :: proc(rt: anim.Retarget, f: int, units: f32) -> [3]f32 {return linalg.mul(1 / rt.correction, rt.root_motion[f]) / units}
+		ci.travel = root(rt, len(rt.root_motion) - 1, units) - root(rt, 0, units)
 	}
-
-	desc :: proc(rt: anim.Retarget, bones: [Bone]int, units: f32, f, n: int, dt, floor: f32) -> (d: Desc) {
-		hips := at(rt, f, bones[.Hips], units)
-		limbs := LIMBS
-		for b, i in limbs do d.limbs[i] = at(rt, f, bones[b], units) - hips
-		d.hips_h = hips.y - floor
-		// velocity: central difference, one-sided at the ends; root motion included
-		a, b := max(f - 1, 0), min(f + 1, n - 1)
-		span := f32(b - a) * dt
-		world :: proc(rt: anim.Retarget, f, bone: int, units: f32) -> [3]f32 {
-			return at(rt, f, bone, units) + root_at(rt, f, units)
-		}
-		// Vertical speed is left out: in a game, falling and landing speeds come from physics.
-		d.hips_v = ((world(rt, b, bones[.Hips], units) - world(rt, a, bones[.Hips], units)) / span).xz
-		d.feet_v[0] = ((world(rt, b, bones[.Left_Foot], units) - world(rt, a, bones[.Left_Foot], units)) / span).xz
-		d.feet_v[1] = ((world(rt, b, bones[.Right_Foot], units) - world(rt, a, bones[.Right_Foot], units)) / span).xz
-		// facing: perpendicular to the hip and shoulder lines together, in the ground plane
-		// (hips alone mislead: idles and rifle stances stand bladed, climbs twist the pelvis)
-		rh := at(rt, f, bones[.Right_Up_Leg], units) - at(rt, f, bones[.Left_Up_Leg], units)
-		rs := at(rt, f, bones[.Right_Arm], units) - at(rt, f, bones[.Left_Arm], units)
-		rh.y, rs.y = 0, 0
-		r := linalg.normalize0(rh) + linalg.normalize0(rs)
-		fwd := linalg.cross([3]f32{0, 1, 0}, r)
-		d.yaw = math.to_degrees(math.atan2(fwd.x, fwd.z))
-		return
-	}
-	ci.start = desc(rt, bones, units, 0, n, dt, floor)
-	ci.end = desc(rt, bones, units, n - 1, n, dt, floor)
-	ci.s_stance = stance(ci.start.hips_h, stand_h)
-	ci.e_stance = stance(ci.end.hips_h, stand_h)
-	ci.turn = wrap(ci.end.yaw - ci.start.yaw)
+	floor := anim.clip_floor(rt, bones, units)
+	ci.start = anim.describe_at(rt, bones, units, 0, floor)
+	ci.end = anim.describe_at(rt, bones, units, f32(n - 1), floor)
+	ci.s_stance = anim.stance_of(ci.start.hips_h, stand_h)
+	ci.e_stance = anim.stance_of(ci.end.hips_h, stand_h)
+	ci.turn = math.to_degrees(anim.desc_turn(ci.start, ci.end))
 	return
-}
-
-stance :: proc(h, stand_h: f32) -> Stance {
-	r := h / max(stand_h, 0.01)
-	switch {
-	case r >= 0.75: return .Stand
-	case r >= 0.5:  return .Crouch
-	case r >= 0.3:  return .Low
-	}
-	return .Floor
-}
-
-wrap :: proc(deg: f32) -> f32 {
-	d := math.mod(deg + 180, 360)
-	if d < 0 do d += 360
-	return d - 180
-}
-
-// Centimetres of mismatch between the end of one clip and the start of another.
-cost :: proc(a, b: Desc) -> f32 {
-	sum: f32 = 0
-	for i in 0 ..< 5 do sum += linalg.length2(a.limbs[i] - b.limbs[i])
-	rms := math.sqrt(sum / 5) * 100
-	hv := linalg.length(a.hips_v - b.hips_v) * 10
-	fv := (linalg.length(a.feet_v[0] - b.feet_v[0]) + linalg.length(a.feet_v[1] - b.feet_v[1])) * 2.5
-	return rms + hv + fv
 }
 
 // --- the graph ----------------------------------------------------------------------
@@ -346,7 +216,7 @@ connect :: proc(clips: []Clip_Info, good, keep: f32) -> [dynamic]Pair {
 	for &a, i in clips {
 		for &b, j in clips {
 			if i == j do continue
-			c := cost(a.end, b.start)
+			c := anim.desc_cost(a.end, b.start)
 			if c < keep do append(&edges, Pair{i, j, c})
 			if c < good {
 				a.out_good += 1
@@ -449,12 +319,6 @@ scc :: proc(clips: []Clip_Info, edges: []Pair, good: f32) {
 
 // --- output -------------------------------------------------------------------------
 
-STANCE_NAMES := [Stance]string {
-	.Stand  = "stand",
-	.Crouch = "crouch",
-	.Low    = "low",
-	.Floor  = "floor",
-}
 
 write_report :: proc(path: string, clips: []Clip_Info, edges: []Pair, failures: []Failure, roots: []string, good, stand_h, load_s: f32) {
 	b := strings.builder_make()
@@ -520,15 +384,15 @@ write_report :: proc(path: string, clips: []Clip_Info, edges: []Pair, failures: 
 	// clips to fix
 	fmt.sbprintln(&b, "\n== clips that start turned away from +Z (more than 60 degrees) and that nothing leads into")
 	off, turned := 0, 0
-	for c in clips do if abs(c.start.yaw) > 60 {
+	for c in clips do if abs(math.to_degrees(c.start.facing)) > 60 {
 		turned += 1
 		if c.in_good == 0 do off += 1
 	}
 	fmt.sbprintfln(&b, "  %d of %d start turned; %d of those have a clip that ends facing the same way (like", turned, n, turned - off)
 	fmt.sbprintfln(&b, "  stand_unarmed_to_ladder, which turns to the ladder). The other %d can't be reached: turn them at conversion.", off)
 	shown := 0
-	for c in clips do if abs(c.start.yaw) > 60 && c.in_good == 0 && shown < 15 {
-		fmt.sbprintfln(&b, "    %-50s starts at %4.0f deg", c.id, c.start.yaw)
+	for c in clips do if abs(math.to_degrees(c.start.facing)) > 60 && c.in_good == 0 && shown < 15 {
+		fmt.sbprintfln(&b, "    %-50s starts at %4.0f deg", c.id, math.to_degrees(c.start.facing))
 		shown += 1
 	}
 	fmt.sbprintln(&b, "\n== long takes (over 12 s): several actions in one file; cut them")
@@ -568,7 +432,7 @@ write_clips :: proc(path: string, clips: []Clip_Info) {
 	for c in clips {
 		// travel_right: the character's right is -X when it faces +Z
 		fmt.sbprintf(&b, "%s\t%s\t%.2f\t%v\t%s\t%s\t%.0f\t%.0f\t%.2f\t%.2f\t%.2f\t%d\t%d\t%v", c.id, c.source, c.duration, c.loops,
-			STANCE_NAMES[c.s_stance], STANCE_NAMES[c.e_stance], c.start.yaw, c.turn, linalg.length(c.travel.xz), -c.travel.x, c.travel.z, c.in_good, c.out_good, c.scc == 0)
+			STANCE_NAMES[c.s_stance], STANCE_NAMES[c.e_stance], math.to_degrees(c.start.facing), c.turn, linalg.length(c.travel.xz), -c.travel.x, c.travel.z, c.in_good, c.out_good, c.scc == 0)
 		for e in c.next do fmt.sbprintf(&b, "\t%s\t%.1f", clips[e.other].id if e.other >= 0 else "", e.cost)
 		e := c.prev[0]
 		fmt.sbprintfln(&b, "\t%s\t%.1f", clips[e.other].id if e.other >= 0 else "", e.cost)

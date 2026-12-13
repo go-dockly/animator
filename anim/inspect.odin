@@ -11,7 +11,8 @@ package anim
 //             the hips jump between the clips and how much of it was aligned, the
 //             largest sudden change in the hips' movement around the seam (a pop), and
 //             how far the body's facing jumps there (the clip left ends facing one way,
-//             the next starts facing another)
+//             the next starts facing another) and the join's pose cost (describe.odin,
+//             the measure libgraph ranks whole libraries by)
 //   contacts  hands and feet holding still (on a rung, on the ground)
 //   ladder    for chains with a "ladder" hint: rungs fitted to the climbing loop's
 //             footholds; every contact is then measured against it
@@ -80,7 +81,8 @@ Run_Segment :: struct {
 	jump:         [3]f32, // world metres: hips gap between the two clips at the seam
 	align:        [3]f32, // world metres: part of the gap the root moved instead
 	facing:       f32,    // degrees: how far the next clip's first pose faces from the last one's (0 for the first segment)
-	facing_ok:    bool,   // false if the model lacks the hip or shoulder bones
+	cost:         f32,    // centimetres: the join's pose mismatch, desc_cost of the last clip where it left off against the next one's start
+	facing_ok:    bool,   // false if the model lacks a descriptor bone (desc_bones): no facing or cost
 }
 
 Run_Contact :: struct {
@@ -370,7 +372,8 @@ run_snap_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Snap_Report) 
 @(private = "file")
 run_segments :: proc(r: ^Run, rig: ^Rig) {
 	n := len(r.steps)
-	facing := facing_bones(rig.model)
+	bones, missing := desc_bones(rig.model)
+	units := 1 / rig.scale
 	jerk := make([]f32, n, context.temp_allocator)
 	for i in 2 ..< n {
 		a := r.hips[i] - r.hips[i - 1]
@@ -394,12 +397,16 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 			seg.jump = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_jump))
 			seg.align = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_align))
 			if p.from_clip >= 0 do seg.blend = 1
-			if p.last_from >= 0 {
+			if p.last_from >= 0 && missing == "" {
 				a, b := rig.rts[p.last_from], rig.rts[p.clip]
-				ya, ok_a := pose_facing(a, frame_at(a, p.last_from_time, p.last_from_loop), facing)
-				yb, ok_b := pose_facing(b, 0, facing)
-				seg.facing = math.to_degrees(wrap_angle(yb - ya))
-				seg.facing_ok = ok_a && ok_b
+				// A loop left at a cycle end left its last frame, not the first it wraps to.
+				fa := frame_at(a, p.last_from_time, p.last_from_loop)
+				if p.last_from_loop && p.last_from_time > 0 && fa < 1e-3 do fa = f32(a.animation.keyframeCount - 1)
+				da := describe_at(a, bones, units, fa, clip_floor(a, bones, units))
+				db := describe_at(b, bones, units, 0, clip_floor(b, bones, units))
+				seg.facing = math.to_degrees(desc_turn(da, db))
+				seg.cost = desc_cost(da, db)
+				seg.facing_ok = true
 			}
 		}
 		append(&r.segments, seg)

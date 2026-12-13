@@ -68,6 +68,10 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 2. **Facing in the seam check.** Move libgraph's descriptor and cost into `anim` (next to
    `seam_pop`) and make chaincheck report a facing jump at every seam. It must flag the current
    ladder top.
+   *Done:* `anim/describe.odin` (descriptor, stance, join cost; libgraph's output is unchanged,
+   every edge cost byte-identical). chaincheck prints the facing jump and the join cost at every
+   seam, sampled at the real switch time, and flags the ladder top (-180°, join 68 cm). Facing
+   jumps past `anim.TURN_BAD` warn; make them fail once step 3 lands.
 3. **Clip option `turn` in `chains.json`** (`"clips": { "x": { "turn": 180 } }`): rotate a clip at
    load. Rebuild `ladder_up` on the Meshy set with the old entry clip turned to match. Acceptance:
    no spin; IK holds still land on the rungs.

@@ -14,7 +14,7 @@ BODY := [5][3]f32{{0, 1, 0}, {0.1, 0.9, 0}, {-0.1, 0.9, 0}, {0.2, 1.4, 0}, {-0.2
 @(private = "file")
 BODY_NAMES := [5]string{"Hips", "LeftUpLeg", "RightUpLeg", "LeftArm", "RightArm"}
 @(private = "file")
-BODY_BONES :: [4]int{1, 2, 3, 4} // pose_facing's bones in test_body_rt
+BODY_BONES :: [4]int{1, 2, 3, 4} // LeftUpLeg, RightUpLeg, LeftArm, RightArm in test_body_rt
 
 @(private = "file")
 smooth :: proc(x: f32) -> f32 {return x * x * (3 - 2 * x)}

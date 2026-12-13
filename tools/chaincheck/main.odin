@@ -10,7 +10,8 @@
 // change of the hips' movement from one step to the next around the switch), how far
 // the body's facing jumps there (the next clip's first pose against the last one's:
 // a jump past anim.TURN_BAD degrees is the character spinning round; a warning for now,
-// not a failure), and for
+// not a failure), the join's pose cost (anim.desc_cost, centimetres, as libgraph ranks
+// joins: below anim.DESC_GOOD a short crossfade hides it), and for
 // ladder chains how many hand and foot holds land on the fitted ladder, and whether
 // IK can move every one of them onto its rung (anim.run_pose).
 //
@@ -161,7 +162,7 @@ main :: proc() {
 						turn_mark = "  <-- TURN"
 						append(&warnings, fmt.tprintf("seam into %s turns the body %.0f deg", name, seg.facing))
 					}
-					fmt.printf("   facing %+.0f deg%s", seg.facing, turn_mark)
+					fmt.printf("   facing %+.0f deg%s   join %.0f cm", seg.facing, turn_mark, seg.cost)
 				}
 			}
 			if st.loop {

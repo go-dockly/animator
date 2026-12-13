@@ -16,7 +16,6 @@ package anim
 // turns towards +X: the convention of Animator.yaw.
 
 import "core:math"
-import rl "vendor:raylib"
 
 // Seconds of facing averaged into each frame of the yaw track, so the heading follows the
 // body's turn but not the hips' sway in every step.
@@ -189,29 +188,6 @@ root_path_at :: proc(rt: Retarget, time: f32, loop: bool) -> (pos: [3]f32, yaw: 
 	}
 	pos += turn_model(rt, yaw, cycle(rt, t))
 	yaw += root_yaw_at(rt, t, false)
-	return
-}
-
-// Which way the body faces in a retargeted clip at a fractional keyframe, radians in
-// character space (0 = +Z, positive towards +X), before any heading. ok is false
-// without the hip and shoulder bones in `bones` (model indices: LeftUpLeg, RightUpLeg,
-// LeftArm, RightArm; see facing_bones).
-pose_facing :: proc(rt: Retarget, frame: f32, bones: [4]int) -> (yaw: f32, ok: bool) {
-	for b in bones do if b < 0 do return 0, false
-	unc := 1 / rt.correction
-	pos :: proc(rt: Retarget, frame: f32, b: int, unc: quaternion128) -> [3]f32 {
-		return rotate(unc, key_bone(rt, frame, b))
-	}
-	return facing_from(
-		pos(rt, frame, bones[0], unc), pos(rt, frame, bones[1], unc),
-		pos(rt, frame, bones[2], unc), pos(rt, frame, bones[3], unc),
-	)
-}
-
-// The model bones facing is measured on: LeftUpLeg, RightUpLeg, LeftArm, RightArm.
-facing_bones :: proc(model: rl.Model) -> (bones: [4]int) {
-	names := [4]string{"LeftUpLeg", "RightUpLeg", "LeftArm", "RightArm"}
-	for n, i in names do bones[i] = model_bone(model, n)
 	return
 }
 
