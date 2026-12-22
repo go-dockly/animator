@@ -105,6 +105,14 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 6. **Commando chains.** Prone: stand → prone → crawl (pool) → turn → arise. Crouch sneak with
    pools. Cover: to cover, sneak, peek (one clip, mirrored with `Tune.mirror` for the other side).
    Reactions and deaths keyed by hit direction (`hit_front/back/left/right` flags), each a pool.
+   *Done:* `commando_crouch`, `commando_prone`, `commando_cover` (low cover), `hit`, `death`; the
+   guard chains react to hits and kills. New: derived clips (`"from"` with `reverse`, `mirror`,
+   `trim`) for moves nobody recorded: the prone crawl forward, lying down, crouching down, the
+   right-hand peek, dying from the knees. A switch waits for the running crossfade. Not there:
+   standing cover (no idle with the back to the wall), a hit while prone, a way down to prone
+   from standing (`to_prone` is a tumble; go through the crouch), a crouched strafe outside
+   cover. Names to fix: `prone_unarmed_turn_*_90_2` turn 41 and 45 degrees,
+   `kneel_unarmed_fall_down` is a free fall in mid-air.
 7. **Paired scenes.** Start two players from one call with a relative offset and the same clock
    (attacker + victim). First the knife takedown from behind and the pipe takedown.
 8. **The surprise layer.** Rare, weighted variants (a 3% stumble on patrol, a dropped cigarette,

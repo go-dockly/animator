@@ -4,6 +4,7 @@ package anim
 // that a seed replays. Synthetic one-second clips; no files, no window.
 
 import "core:fmt"
+import "core:os"
 import "core:strings"
 import "core:testing"
 
@@ -313,4 +314,92 @@ fired_flags_do_not_outlive_their_chain :: proc(t: ^testing.T) {
 		on_patrol := set.chains[p.chain].name == "patrol"
 		testing.expectf(t, on_patrol != kept, "kept %v: in %s after 1.5 s", kept, set.chains[p.chain].name)
 	}
+}
+
+// A flag seen during a crossfade waits for it, and the crossfade hurries: two switches in
+// quick succession never cut a blend short (the pose would jump). A flag set for a single
+// step isn't lost, and an interrupt overtakes a waiting exit.
+@(test)
+switches_wait_for_the_running_crossfade :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	json := `{ "chains": { "main": { "start": "a",
+		"interrupts": [ { "to": "b", "on": "hit", "blend": 0.3 } ],
+		"states": {
+			"a": { "clip": "loop", "loop": true, "interruptible": true, "next": [ { "to": "c", "on": "go", "blend": 0.3 } ] },
+			"c": { "clip": "loop", "loop": true, "interruptible": true, "next": [ { "to": "a", "on": "halt", "blend": 0.3 } ] },
+			"b": { "clip": "b", "next": [ { "to": "done", "on": "end" } ] } } } } }`
+	set, ok := load_json(t, json, clips3())
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	rts := rts3()
+	DT :: 1.0 / 60
+	for hit in ([]bool{false, true}) {
+		p: Chain_Player
+		chain_start(&p, set, 0)
+		chain_fire(&p, "go")
+		for _ in 0 ..< 4 do chain_update(&p, rts, DT)
+		testing.expect_value(t, chain_current(&p).name, "c")
+		chain_set_flag(&p, "halt") // for one step only
+		chain_update(&p, rts, DT)
+		chain_set_flag(&p, "halt", false)
+		if hit do chain_fire(&p, "hit")
+		steps := 0
+		for chain_current(&p).name == "c" && steps < 60 {
+			before := p.blend_time
+			chain_update(&p, rts, DT)
+			steps += 1
+			testing.expect(t, chain_current(&p).name != "c" || p.from_clip < 0 || p.blend_time > before)
+			// The switch comes only once the crossfade was through.
+			if chain_current(&p).name != "c" do testing.expect(t, p.blend_time < DT * 1.5)
+		}
+		testing.expect_value(t, chain_current(&p).name, "b" if hit else "a")
+		// 0.25 s of the blend were left: a third of that, not all of it.
+		testing.expectf(t, steps >= 3 && steps <= 7, "switched after %d steps", steps)
+	}
+}
+
+// Derived clips: made from the clip as it is on disk, added to the caller's array.
+@(test)
+derived_clips :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	path :: proc(t: ^testing.T, json: string, clips: ^[dynamic]Clip) -> (^Chain_Set, bool) {
+		dir, _ := os.temp_directory(context.temp_allocator)
+		file := fmt.tprintf("%s/animator_derived_%p.json", dir, t)
+		if os.write_entire_file(file, json) != nil do return nil, false
+		defer os.remove(file)
+		return chain_load(file, clips)
+	}
+	JSON :: `{ "clips": {
+		"walk": { "turn": 180 },
+		"walk_back": { "from": "walk", "reverse": true },
+		"late": { "from": "walk", "trim": [0.5, 0] } },
+		"chains": { "main": { "start": "a", "states": { "a": { "clip": "walk_back", "next": [ { "to": "done", "on": "end" } ] } } } } }`
+	clips: [dynamic]Clip
+	append(&clips, test_clip("walk", 1, Motion{proc(f, n: int) -> [3]f32 {return {0, 1 + f32(f) / f32(n - 1), 0}}, forward_root}))
+	set, ok := path(t, JSON, &clips)
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	testing.expect_value(t, len(clips), 3)
+	late, back := clips[1], clips[2] // in name order
+	testing.expect_value(t, back.name, "walk_back")
+	last := back.frame_count - 1
+	testing.expectf(t, near3(back.root_motion[0], {}) && near3(back.root_motion[last], {0, 0, -1}), "travels %v", back.root_motion[last])
+	testing.expectf(t, near(back.frames[0].t.y, 2) && near(back.frames[last].t.y, 1), "hips %f -> %f", back.frames[0].t.y, back.frames[last].t.y)
+	testing.expectf(t, near(clip_duration(late), 0.5) && near(late.frames[0].t.y, 1.5) && near3(late.root_motion[0], {}), "late: %f s from %f", clip_duration(late), late.frames[0].t.y)
+	// The source's own option came after.
+	testing.expectf(t, near3(clips[0].root_motion[last], {0, 0, -1}), "walk turned: %v", clips[0].root_motion[last])
+
+	for bad in ([][2]string{{`"from": "walk", "reverse"`, `"from": "wlak", "reverse"`}, {`"walk_back": { "from": "walk", `, `"walk_back": { `}, {`[0.5, 0]`, `[0.5, 3]`}, {`"late": {`, `"walk": {`}}) {
+		json, _ := strings.replace(JSON, bad[0], bad[1], 1)
+		c: [dynamic]Clip
+		append(&c, test_clip("walk", 1))
+		set2, ok2 := path(t, json, &c)
+		testing.expectf(t, !ok2, "loaded with %s", bad[1])
+		chain_set_destroy(set2)
+	}
+	// A slice can't take new clips.
+	set3, ok3 := load_json(t, JSON, clips[:1])
+	testing.expect(t, !ok3)
+	chain_set_destroy(set3)
 }

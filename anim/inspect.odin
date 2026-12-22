@@ -131,8 +131,9 @@ Run :: struct {
 }
 
 // How the run fires flags: per state of the chain, the cycles a loop plays before
-// leaving and which of its flag exits it takes. The cycles count over the whole run, so
-// an idle that random exits keep leaving and coming back to still ends.
+// leaving and which of its flag exits it takes the first time (then the next one, and so
+// on, so a chain the player steers gets around). In a state with random exits the cycles
+// count over the whole run, so an idle they keep leaving and coming back to still ends.
 Run_Options :: struct {
 	chain:  int,
 	seed:   u64, // chain_start's seed: which clips the pools pick
@@ -275,6 +276,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	last_key := -1
 	// Loop cycles each state of this chain played in earlier visits, and in this one.
 	spent := make([]int, len(set.chains[chain].states), context.temp_allocator)
+	left := make(map[int]int, context.temp_allocator) // by last_key: times each state was left by a flag
 	here := 0
 	last: Chain_Player
 
@@ -295,9 +297,11 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 		key := p.chain * 1000 + p.state
 		// A new visit: another state, or this one entered again (a reroll keeps its cycles).
 		if key != last_key || (p.time < last.time && p.cycles == 0) {
-			if last_key >= 0 && last.chain == opts.chain {
-				at_end := p.last_exit >= 0 && set.chains[last.chain].states[last.state].next[p.last_exit].trigger == .Random
-				spent[last.state] += here + (1 if at_end else 0)
+			if last_key >= 0 {
+				was := &set.chains[last.chain].states[last.state]
+				took: Trigger = was.next[p.last_exit].trigger if p.last_exit >= 0 else .Clip_End
+				if was.chance > 0 && last.chain == opts.chain do spent[last.state] += here + (1 if took == .Random else 0)
+				if took == .Flag do left[last_key] += 1
 			}
 			last_key = key
 			if !scripted do p.flags = {}
@@ -311,7 +315,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 		exits := state_exits(st)
 		if len(exits) > 0 && !scripted {
 			ours := p.chain == opts.chain
-			flag := exits[clamp(opts.exit[p.state] if ours else 0, 0, len(exits) - 1)]
+			flag := exits[((opts.exit[p.state] if ours else 0) + left[key]) %% len(exits)]
 			dur := rts[p.clip].duration
 			fire := p.time >= dur
 			if st.loop {

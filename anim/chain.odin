@@ -26,6 +26,15 @@ package anim
 //     }
 //   }
 //
+// Derived clips: an entry of "clips" with "from" makes a new clip out of another one, as
+// it is on disk, to use under its own name like any other:
+//   "crawl_fwd": { "from": "prone_unarmed_crawl_back_2", "reverse": true }
+//             reverse  played backwards (clip_reverse)
+//             mirror   left and right swapped
+//             trim     [start, end], seconds of the source kept; end 0 for its end
+//             They are added to the clips, so chain_load needs the dynamic array: pass
+//             &clips, not clips[:].
+//
 // Clip options (applied to the clips when the file loads):
 //             vertical_root_motion  the root's net rise or drop moves the root, not the
 //                    body (clip_extract_vertical): ladders, climbs, stairs.
@@ -75,7 +84,9 @@ package anim
 //                    (ladder start/loop/top differ by tens of centimetres); keep "none"
 //                    or "horizontal" for ground locomotion so height doesn't drift.
 //             blend  crossfade seconds (default 0). The alignment is fed into the root
-//                    over the same time.
+//                    over the same time. A flag seen while an earlier crossfade still
+//                    runs waits for it to end, and the crossfade then runs HURRY times
+//                    as fast: cutting it short would make the pose jump.
 // Chain:      start, states, interrupts, and optionally
 //             "ladder": { "state": "climb", "rungs_per_cycle": 2 }: the chain climbs a
 //             ladder and that looping state's footholds are its rungs (rung spacing =
@@ -100,6 +111,7 @@ MAX_STATES :: 64 // per chain: the player remembers what each did last
 // Random exits, or clips in a pool, a state needs before it stops repeating the last
 // one. With fewer they would only alternate, and their weights mean nothing.
 NO_REPEAT_MIN :: 3
+HURRY :: 3 // how much faster a crossfade runs while a switch waits for it
 Flags :: bit_set[0 ..< MAX_FLAGS]
 
 Trigger :: enum u8 {
@@ -206,6 +218,9 @@ Json_Clip :: struct {
 	vertical_root_motion: bool,
 	turn_root_motion:     bool,
 	turn:                 f32, // degrees
+	from:                 string, // derived from this clip
+	reverse, mirror:      bool,
+	trim:                 [2]f32, // seconds
 }
 
 @(private)
@@ -219,7 +234,25 @@ Json_File :: struct {
 // clips here, so call this before retargeting. If known_flags is given, a flag name
 // the game doesn't know is an error too. Every problem is printed; any problem fails
 // the whole file, so a typo can't silently break a move.
-chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, allocator := context.allocator) -> (set: ^Chain_Set, ok: bool) {
+//
+// Pass &clips (the dynamic array of clip_load_folder) if the file derives clips: they are
+// appended to it. Take clips[:] for rig_make after this.
+chain_load :: proc {
+	chain_load_grow,
+	chain_load_slice,
+}
+
+chain_load_slice :: proc(path: string, clips: []Clip, known_flags: []string = nil, allocator := context.allocator) -> (set: ^Chain_Set, ok: bool) {
+	return chain_load_file(path, clips, nil, known_flags, allocator)
+}
+
+chain_load_grow :: proc(path: string, clips: ^[dynamic]Clip, known_flags: []string = nil, allocator := context.allocator) -> (set: ^Chain_Set, ok: bool) {
+	return chain_load_file(path, clips[:], clips, known_flags, allocator)
+}
+
+@(private)
+chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, known_flags: []string, allocator: mem.Allocator) -> (set: ^Chain_Set, ok: bool) {
+	clips := clips_in
 	data, read_err := os.read_entire_file_from_path(path, context.temp_allocator)
 	if read_err != nil {
 		fmt.eprintfln("chains: cannot read %s: %v", path, read_err)
@@ -257,6 +290,52 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 	clip_index :: proc(clips: []Clip, name: string) -> int {
 		for c, i in clips do if c.name == name do return i
 		return -1
+	}
+
+	// Derived clips, before any option changes what they are made from. In name order, so
+	// the clips' indices are the same every time.
+	derived := make([dynamic]string, context.temp_allocator)
+	for name, opt in file.clips {
+		if opt.from != "" do append(&derived, name)
+		else if opt.reverse || opt.mirror || opt.trim != {} do fail(&errors, "clips: %q: \"reverse\", \"mirror\" and \"trim\" need a \"from\"", name)
+	}
+	slice.sort(derived[:])
+	if len(derived) > 0 && grow == nil {
+		fail(&errors, "clips: %q is derived from another clip: pass &clips to chain_load, not clips[:]", derived[0])
+	} else {
+		on_disk := clips
+		for name in derived {
+			opt := file.clips[name]
+			i := clip_index(on_disk, opt.from)
+			if i < 0 {
+				fail(&errors, "clips: %q: no clip named %q to derive it from", name, opt.from)
+				continue
+			}
+			if clip_index(clips, name) >= 0 {
+				fail(&errors, "clips: %q: there is already a clip of that name", name)
+				continue
+			}
+			src := on_disk[i]
+			t := TUNE_DEFAULT
+			t.mirror = opt.mirror
+			if opt.trim != {} {
+				first := int(math.round(opt.trim[0] * src.fps))
+				last := int(math.round(opt.trim[1] * src.fps)) if opt.trim[1] > 0 else src.frame_count - 1
+				if first < 0 || last > src.frame_count - 1 || last - first < 2 {
+					fail(&errors, "clips: %q: \"trim\" %v doesn't fit in the %.2f s of %q", name, opt.trim, clip_duration(src), opt.from)
+					continue
+				}
+				t.trim = {first, last}
+			}
+			made := clip_tuned(src, t, nil, clip_allocator)
+			delete(made.name, clip_allocator)
+			made.name = strings.clone(name, clip_allocator)
+			made.loop = src.loop if opt.trim == {} else .Once
+			if opt.reverse do clip_reverse(&made)
+			append(grow, made)
+			clips = grow[:]
+			on_disk = clips[:len(on_disk)]
+		}
 	}
 
 	// Clip options.
@@ -577,6 +656,7 @@ Chain_Player :: struct {
 	flags:    Flags, // conditions the game keeps current (chain_set_flag); chain_start clears them
 	once:     Flags, // flags raised by chain_fire: dropped when a transition on them is taken, or on going to another chain
 	latched:  int,   // index into state.next waiting for cycle end, -1 if none
+	waiting:  int,   // a switch waiting for the running crossfade: next[waiting - 1], or interrupts[-waiting - 1]; 0 for none
 	rolled:   int,   // the last cycle of the current pick whose end rolled for a random exit
 	done:     bool,  // reached "done"; the last clip holds its final frame
 	// Per state of the current chain, plus one (0: nothing yet): the random exit it took
@@ -727,6 +807,7 @@ chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32
 	from: [3]f32
 	from_turn: f32
 	if p.from_clip >= 0 {
+		if p.waiting != 0 do p.blend_time = min(p.blend_time + dt * (HURRY - 1), p.blend_len)
 		rt_a := rts[p.from_clip]
 		t1 := p.from_time + dt * p.from_speed
 		from_turn = root_yaw_at(rt_a, t1, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
@@ -779,10 +860,20 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 		pick: ^Transition
 		exit, interrupt := -1, -1 // pick's index in st.next or the chain's interrupts
 		at := t1
-		if st.interruptible {
+		busy := p.from_clip >= 0 // still fading in: flags wait
+		if !busy && p.waiting > 0 {
+			exit = p.waiting - 1
+			pick, at = &st.next[exit], t0
+		}
+		if !busy && p.waiting < 0 {
+			interrupt = -p.waiting - 1
+			pick, at = &chain.interrupts[interrupt], t0
+		}
+		if st.interruptible && interrupt < 0 {
 			for &t, k in chain.interrupts {
 				if t.trigger == .Flag && t.flag in p.flags {
-					pick, at, interrupt = &t, t0, k
+					if busy do p.waiting = -(k + 1)
+					else do pick, at, exit, interrupt = &t, t0, -1, k
 					break
 				}
 			}
@@ -791,8 +882,11 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			for &t, k in st.next {
 				fires_now := t.trigger == .Flag && t.flag in p.flags
 				if fires_now && t.at == .Now {
-					pick, at, exit = &t, t0, k
-					break
+					if !busy {
+						pick, at, exit = &t, t0, k
+						break
+					}
+					if p.waiting == 0 do p.waiting = k + 1
 				}
 				if fires_now && t.at == .Cycle_End && p.latched < 0 do p.latched = k
 				if boundary >= 0 && (t.trigger == .Clip_End || p.latched == k) {
@@ -902,7 +996,7 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 		p.from_clip = -1
 	}
 
-	p.chain, p.state, p.clip, p.time, p.latched, p.rolled, p.cycles = t.to_chain, t.to_state, pick, 0, -1, 0, 0
+	p.chain, p.state, p.clip, p.time, p.latched, p.waiting, p.rolled, p.cycles = t.to_chain, t.to_state, pick, 0, -1, 0, 0, 0
 	return
 }
 

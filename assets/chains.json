@@ -23,7 +23,17 @@
     "stand_unarmed_turn_right_90_3":{ "turn_root_motion": true },
     "stand_unarmed_turn_right_180": { "turn_root_motion": true },
     "stand_unarmed_turn_180_quick": { "turn_root_motion": true },
-    "stand_unarmed_walk_start_turn_180": { "turn_root_motion": true }
+    "stand_unarmed_walk_start_turn_180": { "turn_root_motion": true },
+    "prone_unarmed_turn_left_90_2":  { "turn_root_motion": true }, // 41 degrees, whatever the name says
+    "prone_unarmed_turn_right_90_2": { "turn_root_motion": true }, // 45
+    "crouch_unarmed_peek_left":      { "turn": 180 }, // to have the wall behind him like the cover clips
+    // Moves nobody recorded, made from ones somebody did.
+    "stand_unarmed_ready_to_crouch": { "from": "crouch_unarmed_to_stand_2", "reverse": true },
+    "crouch_unarmed_to_prone":       { "from": "prone_unarmed_to_crouch", "reverse": true },
+    "prone_unarmed_crawl_fwd":       { "from": "prone_unarmed_crawl_back_2", "reverse": true },
+    "crouch_unarmed_peek_right":     { "from": "crouch_unarmed_peek_left", "mirror": true, "turn": 180 },
+    "crouch_unarmed_death_fwd":      { "from": "stand_unarmed_death_headshot_2", "trim": [1.2, 0] }, // from his knees on
+    "crouch_unarmed_cover_death":    { "from": "stand_unarmed_death_headshot_2", "trim": [1.2, 0], "turn": 180 }
   },
   "chains": {
     "ladder_up": {
@@ -77,9 +87,19 @@
     // game says "stop". The fidgets are loops played once, so they end as they begin.
     "guard_idle": {
       "start": "idle",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.12 }
+      ],
       "states": {
         "idle": {
-          "clip": ["stand_unarmed_idle_4", "stand_unarmed_idle_8"], "reroll": true, "chance": 0.3,
+          "clip": ["stand_unarmed_idle_4", "stand_unarmed_idle_8"], "reroll": true, "chance": 0.3, "interruptible": true,
           "next": [
             { "to": "done", "on": "stop", "at": "cycle_end" },
             { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
@@ -89,19 +109,19 @@
           ]
         },
         "look": {
-          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_idle_look_around_2", "stand_unarmed_suspicious"], "loop": false,
+          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_idle_look_around_2", "stand_unarmed_suspicious"], "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "stretch": {
-          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch"], "loop": false,
+          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch"], "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "smoke": {
-          "clip": "stand_unarmed_smoke", "loop": false,
+          "clip": "stand_unarmed_smoke", "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "drink": {
-          "clip": "stand_unarmed_guard_drink", "loop": false,
+          "clip": "stand_unarmed_guard_drink", "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         }
       }
@@ -113,6 +133,14 @@
     "guard_patrol": {
       "start": "set_off",
       "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.12 },
         { "to": "@guard_alert.alarm", "on": "saw_body", "align": "horizontal", "blend": 0.3 },
         { "to": "@guard_alert", "on": "heard_noise", "align": "horizontal", "blend": 0.3 }
       ],
@@ -172,7 +200,17 @@
     // degrees off the way he goes.
     "guard_alert": {
       "start": "startled",
-      "interrupts": [ { "to": "alarm", "on": "saw_body", "align": "horizontal", "blend": 0.4 } ],
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.12 },
+        { "to": "alarm", "on": "saw_body", "align": "horizontal", "blend": 0.4 }
+      ],
       "states": {
         "startled": {
           "clip": "stand_unarmed_alarmed", "loop": false, "interruptible": true,
@@ -202,8 +240,19 @@
           ]
         },
         "crouch": {
-          "clip": "crouch_unarmed_investigate", "loop": false, "interruptible": true,
-          "next": [ { "to": "rise", "on": "end", "align": "horizontal", "blend": 0.2 } ]
+          "clip": "crouch_unarmed_investigate", "loop": false,
+          "next": [
+            { "to": "@death.low_back", "on": "kill_front", "align": "horizontal", "blend": 0.15 },
+            { "to": "@death.low_fwd", "on": "kill_back", "align": "horizontal", "blend": 0.15 },
+            { "to": "@death.low_back", "on": "kill_left", "align": "horizontal", "blend": 0.15 },
+            { "to": "@death.low_back", "on": "kill_right", "align": "horizontal", "blend": 0.15 },
+            { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.12 },
+            { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.12 },
+            { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.12 },
+            { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.12 },
+            { "to": "alarm", "on": "saw_body", "align": "horizontal", "blend": 0.4 },
+            { "to": "rise", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
         },
         "rise": {
           "clip": "crouch_unarmed_to_stand_3", "interruptible": true,
@@ -220,6 +269,305 @@
         "alarm": {
           "clip": ["stand_unarmed_raise_alarm", "stand_unarmed_raise_alarm_2"], "loop": false,
           "next": [ { "to": "done", "on": "end" } ]
+        }
+      }
+    },
+    // The commando, crouched. The game steers with chain_fire: "move" (sneak), "fast", "back" and
+    // "halt", "prone" to lie down and "stand" to get up, which ends the chain in the ready stance.
+    "commando_crouch": {
+      "start": "down",
+      "interrupts": [
+        { "to": "@death.low_back", "on": "kill_front", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_fwd", "on": "kill_back", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_back", "on": "kill_left", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_back", "on": "kill_right", "align": "horizontal", "blend": 0.15 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.2 }
+      ],
+      "states": {
+        "down": {
+          "clip": "stand_unarmed_ready_to_crouch", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "idle": {
+          "clip": "crouch_unarmed_idle_2", "interruptible": true,
+          "next": [
+            { "to": "sneak", "on": "move", "align": "horizontal", "blend": 0.25 },
+            { "to": "fast", "on": "fast", "align": "horizontal", "blend": 0.25 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.25 },
+            { "to": "@commando_prone", "on": "prone", "align": "horizontal", "blend": 0.2 },
+            { "to": "up", "on": "stand", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "sneak": {
+          "clip": ["crouch_unarmed_walk_fwd", "crouch_unarmed_walk_fwd_cautious"], "reroll": true, "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "fast", "on": "fast", "at": "cycle_end", "align": "horizontal", "blend": 0.25 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "fast": {
+          "clip": "crouch_unarmed_sneak_fwd_1", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.35 },
+            { "to": "sneak", "on": "move", "at": "cycle_end", "align": "horizontal", "blend": 0.25 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "back": {
+          "clip": "crouch_unarmed_walk_back", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "sneak", "on": "move", "align": "horizontal", "blend": 0.35 },
+            { "to": "fast", "on": "fast", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "up": {
+          "clip": "crouch_unarmed_to_stand_2", "interruptible": true,
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        }
+      }
+    },
+    // On his belly: "move" and "back" crawl, "halt" stops, "turn_left" and "turn_right" turn him about
+    // 45 degrees, "throw" throws a grenade, "crouch" brings him up.
+    "commando_prone": {
+      "start": "down",
+      "interrupts": [
+        { "to": "dead", "on": "kill_front", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_back", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_left", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_right", "align": "horizontal", "blend": 0.15 }
+      ],
+      "states": {
+        "down": {
+          "clip": "crouch_unarmed_to_prone", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "idle": {
+          "clip": "prone_sniper_fire", "interruptible": true,
+          "next": [
+            { "to": "crawl", "on": "move", "align": "horizontal", "blend": 0.3 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "turn_left", "on": "turn_left", "align": "horizontal", "blend": 0.15 },
+            { "to": "turn_right", "on": "turn_right", "align": "horizontal", "blend": 0.15 },
+            { "to": "throw", "on": "throw", "align": "horizontal", "blend": 0.15 },
+            { "to": "up", "on": "crouch", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "crawl": {
+          "clip": "prone_unarmed_crawl_fwd", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.35 },
+            { "to": "back", "on": "back", "at": "cycle_end", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "back": {
+          "clip": "prone_unarmed_crawl_back_2", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.35 },
+            { "to": "crawl", "on": "move", "at": "cycle_end", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "turn_left": {
+          "clip": "prone_unarmed_turn_left_90_2", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "turn_right": {
+          "clip": "prone_unarmed_turn_right_90_2", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "throw": {
+          "clip": "prone_unarmed_throw_grenade", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "up": {
+          "clip": "prone_unarmed_to_crouch", "interruptible": true,
+          "next": [
+            { "to": "@commando_crouch.idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "dead": {
+          "clip": "prone_unarmed_death",
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        }
+      }
+    },
+    // Behind low cover. Start it standing a metre from the wall and facing it: he slips up to it,
+    // turns his back to it and crouches. "move_left" and "move_right" (his left and right) and
+    // "halt" (first, before going the other way), "peek_left", "peek_right", and "leave". The clips face away from the wall while the
+    // character's heading stays towards it, so he comes out of it facing the way he went in.
+    "commando_cover": {
+      "start": "enter",
+      "interrupts": [
+        { "to": "dead", "on": "kill_front", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_back", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_left", "align": "horizontal", "blend": 0.15 },
+        { "to": "dead", "on": "kill_right", "align": "horizontal", "blend": 0.15 }
+      ],
+      "states": {
+        "enter": {
+          "clip": "stand_unarmed_to_cover_crouch", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "idle": {
+          "clip": "crouch_unarmed_idle", "interruptible": true,
+          "next": [
+            { "to": "left", "on": "move_left", "align": "horizontal", "blend": 0.25 },
+            { "to": "right", "on": "move_right", "align": "horizontal", "blend": 0.25 },
+            { "to": "peek_left", "on": "peek_left", "align": "horizontal", "blend": 0.25 },
+            { "to": "peek_right", "on": "peek_right", "align": "horizontal", "blend": 0.25 },
+            { "to": "leave", "on": "leave", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "left": {
+          "clip": "crouch_unarmed_sneak_left", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "peek_left", "on": "peek_left", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "right": {
+          "clip": "crouch_unarmed_sneak_right", "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "peek_right", "on": "peek_right", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "peek_left": {
+          "clip": "crouch_unarmed_peek_left", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.25 }
+          ]
+        },
+        "peek_right": {
+          "clip": "crouch_unarmed_peek_right", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.25 }
+          ]
+        },
+        "leave": {
+          "clip": "crouch_unarmed_cover_to_stand_left",
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "dead": {
+          "clip": "crouch_unarmed_cover_death",
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        }
+      }
+    },
+    // Hit and still alive, by the side it came from. Every chain above comes here by itself on
+    // "hit_front", "hit_back", "hit_left", "hit_right". Then he stands ready, and the game says how
+    // it goes on: "alert" (a guard shouts), "crouch" (the commando ducks), "recovered" (done).
+    "hit": {
+      "start": "front",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.12 }
+      ],
+      "states": {
+        "front": {
+          "clip": ["stand_unarmed_hit_front", "stand_unarmed_hit_front_2"], "loop": false, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "back": {
+          "clip": ["stand_unarmed_hit_back_2", "stand_unarmed_hit_back_3"], "loop": false, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "left": {
+          "clip": ["stand_unarmed_hit_left", "stand_unarmed_hit_left_2"], "loop": false, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "right": {
+          "clip": ["stand_unarmed_hit_right", "stand_unarmed_hit_right_3"], "loop": false, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "ready": {
+          "clip": "stand_unarmed_fight_idle_3", "interruptible": true,
+          "next": [
+            { "to": "done", "on": "recovered" },
+            { "to": "@guard_alert.alarm", "on": "alert", "align": "horizontal", "blend": 0.3 },
+            { "to": "@commando_crouch", "on": "crouch", "align": "horizontal", "blend": 0.25 }
+          ]
+        }
+      }
+    },
+    // Dead, by the side the shot came from: from the front he falls on his back, from his left to
+    // his right. "low_back" and "low_fwd" are for someone crouched. The last pose holds.
+    "death": {
+      "start": "front",
+      "states": {
+        "front": {
+          "clip": ["stand_unarmed_death_back_1", "stand_unarmed_death_back_3", "stand_unarmed_death_back_5", "stand_unarmed_death_back_6"],
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "back": {
+          "clip": ["stand_unarmed_death_fwd_1", "stand_unarmed_death_fwd_3", "stand_unarmed_death_fwd_4", "stand_unarmed_death_headshot_2"],
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "left": {
+          "clip": ["stand_unarmed_death_right", "stand_unarmed_death_stumble_right"],
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "right": {
+          "clip": ["stand_unarmed_death_left", "stand_unarmed_death_left_2"],
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "low_back": {
+          "clip": "kneel_rifle_hit_fall_back",
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
+        },
+        "low_fwd": {
+          "clip": "crouch_unarmed_death_fwd",
+          "next": [
+            { "to": "done", "on": "end" }
+          ]
         }
       }
     },

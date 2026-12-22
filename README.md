@@ -125,7 +125,7 @@ the model's own units and axes stay inside the Rig.
 import "anim"
 
 clips := anim.clip_load_folder("assets/anims")                       // once
-chains, _ := anim.chain_load("assets/chains.json", clips[:])        // before rig_make
+chains, _ := anim.chain_load("assets/chains.json", &clips)          // before rig_make
 rig, _ := anim.rig_make(soldier_model, clips[:], units_per_metre = 100)
 at_top := anim.chain_flag_id(chains, "at_top")                      // look flags up once
 idle := anim.rig_clip(&rig, "idle")
@@ -258,6 +258,19 @@ Try it in the sandbox with the Events section (fires a flag where the timeline s
 `odin run . -- -chain=guard_patrol -seed=16 -fire=heard_noise@7,all_clear@32,turn_back@49,saw_body@54`.
 From `search` on he holds a pistol, and he smokes and drinks: attach the props per state.
 
+The commando is steered the same way, by `chain_fire`:
+
+| chain | flags |
+|---|---|
+| `commando_crouch` | `move` (sneak), `fast`, `back`, `halt`, `prone`, `stand` (ends the chain) |
+| `commando_prone` | `move`, `back`, `halt`, `turn_left`, `turn_right`, `throw`, `crouch` |
+| `commando_cover` | `move_left`, `move_right`, `halt`, `peek_left`, `peek_right`, `leave` (ends the chain) |
+
+Everyone, guards too, reacts to `hit_front`, `hit_back`, `hit_left`, `hit_right` (chain `hit`:
+he reels, then stands ready until `alert`, `crouch` or `recovered`) and to `kill_front`,
+`kill_back`, `kill_left`, `kill_right` (chain `death`), named after the side it comes from as
+he stands. In cover and prone there are only deaths, no hits.
+
 More on the file:
 
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
@@ -266,6 +279,8 @@ More on the file:
   instead. Clips from different sources start at different heights (the ladder
   loop starts 33 cm above where the ladder start ends), so use `"full"` there;
   keep `"none"` or `"horizontal"` for ground locomotion so height doesn't drift.
+- A flag that comes while an earlier crossfade still runs waits for it, and the crossfade
+  runs three times as fast: tapping move, halt, move never makes the pose jump.
 - `"blend"` crossfades (smoothstep). The outgoing clip keeps playing, and root
   motion is blended by the same weight, so speed eases from one clip to the next.
 - `"to"` is a state, `"done"` (the game takes over) or `"@chain"` / `"@chain.state"`.
@@ -288,6 +303,11 @@ More on the file:
   `"turn": 180` faces a whole clip round (degrees, about the hips' start) for clips
   recorded facing another way than the clips around them.
 
+  An entry with `"from"` makes a new clip out of another: `"reverse": true` plays it
+  backwards, `"mirror": true` swaps left and right, `"trim": [1.2, 0]` keeps a part
+  (seconds). The crawl forward is the crawl back reversed, the peek to the right a mirrored
+  one. chain_load adds these to the clips, so it takes `&clips`.
+
   Ladder clips have to share a ladder as well as a facing: hands and feet on one
   upright plane. `ladder_unarmed_climb_up_2` and `_slow` climb a leaning ladder (their
   feet trail the hands by 26 - 30 cm), so between upright clips they put the body
@@ -298,7 +318,7 @@ flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.
 
 ```odin
 clips := anim.clip_load_folder("assets/anims")
-chains, ok := anim.chain_load("assets/chains.json", clips[:])   // before retargeting
+chains, ok := anim.chain_load("assets/chains.json", &clips)     // before retargeting
 rts := ...                                               // anim.retarget per clip, same order
 
 p: anim.Chain_Player

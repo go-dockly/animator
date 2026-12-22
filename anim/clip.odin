@@ -4,6 +4,7 @@ package anim
 
 import "core:fmt"
 import "core:math"
+import "core:slice"
 import "core:strings"
 import rl "vendor:raylib"
 
@@ -242,5 +243,25 @@ clip_extract_vertical :: proc(clip: ^Clip) {
 		dy := rise * f32(f) / f32(nf - 1)
 		clip.root_motion[f].y += dy
 		for i in 0 ..< nb do clip.frames[f * nb + i].t.y -= dy
+	}
+}
+
+// Play the clip backwards: the last frame first, travelling and turning the other way. A
+// crawl back becomes a crawl forward, getting up becomes lying down. Fine for slow moves
+// without weight behind them; a jump or a fall backwards looks like film run in reverse.
+clip_reverse :: proc(clip: ^Clip) {
+	nb, nf := len(clip.bones), clip.frame_count
+	if nf < 2 do return
+	for f in 0 ..< nf / 2 {
+		a, b := clip.frames[f * nb:(f + 1) * nb], clip.frames[(nf - 1 - f) * nb:(nf - f) * nb]
+		for i in 0 ..< nb do a[i], b[i] = b[i], a[i]
+	}
+	end := clip.root_motion[nf - 1]
+	slice.reverse(clip.root_motion)
+	for &m in clip.root_motion do m -= end
+	if clip.root_yaw != nil {
+		turned := clip.root_yaw[nf - 1]
+		slice.reverse(clip.root_yaw)
+		for &y in clip.root_yaw do y -= turned
 	}
 }

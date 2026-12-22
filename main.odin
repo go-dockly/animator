@@ -221,7 +221,8 @@ main :: proc() {
 		}
 	} else {
 		// Chains before retargeting: the file's clip options (vertical root motion) change the clips.
-		chains, chains_ok := anim.chain_load(CHAINS_PATH, s.clips)
+		chains, chains_ok := anim.chain_load(CHAINS_PATH, &clips)
+		s.clips = clips[:] // the file may have derived some
 		if chains_ok do s.chains = chains
 		else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 
