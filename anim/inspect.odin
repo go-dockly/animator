@@ -25,6 +25,7 @@ package anim
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
+import "core:slice"
 import "core:strings"
 import rl "vendor:raylib"
 
@@ -90,6 +91,7 @@ Run_Segment :: struct {
 	cost:         f32,    // centimetres: the join's pose mismatch, desc_cost of the last clip where it left off against the next one's start
 	facing_ok:    bool,   // false if the model lacks a descriptor bone (desc_bones): no facing or cost
 	exit:         int,    // which of the previous state's "next" led here, -1 for a reroll, an interrupt or the first segment
+	interrupt:    int,    // which of the previous chain's interrupts led here, -1 for none
 }
 
 Run_Contact :: struct {
@@ -136,10 +138,20 @@ Run_Options :: struct {
 	seed:   u64, // chain_start's seed: which clips the pools pick
 	cycles: [dynamic]int,
 	exit:   [dynamic]int,
+	// A script instead: these flags are fired (chain_fire) at their times, in seconds,
+	// and none of the above.
+	script: [dynamic]Run_Event,
+	limit:  f32, // seconds after which the run is cut, 0 for RUN_MAX_STEPS
+}
+
+Run_Event :: struct {
+	time: f32,
+	flag: int, // Chain_Set.flags index
 }
 
 run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 	o.chain = chain
+	clear(&o.script)
 	if o.seed == 0 do o.seed = 1
 	n := len(set.chains[chain].states)
 	resize(&o.cycles, n)
@@ -155,6 +167,7 @@ run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 run_options_destroy :: proc(o: ^Run_Options) {
 	delete(o.cycles)
 	delete(o.exit)
+	delete(o.script)
 }
 
 run_destroy :: proc(r: ^Run) {
@@ -212,6 +225,27 @@ transition_target :: proc(set: ^Chain_Set, chain: int, t: Transition) -> string 
 	return fmt.tprintf("@%s.%s", set.chains[t.to_chain].name, name)
 }
 
+// The flags a run of this chain can react to: its own exits' and interrupts', and those of
+// the chains it goes on to.
+chain_flags :: proc(set: ^Chain_Set, chain: int, allocator := context.temp_allocator) -> []int {
+	seen := make([]bool, len(set.chains), context.temp_allocator)
+	out := make([dynamic]int, allocator)
+	visit :: proc(set: ^Chain_Set, chain: int, seen: []bool, out: ^[dynamic]int) {
+		if seen[chain] do return
+		seen[chain] = true
+		c := &set.chains[chain]
+		note :: proc(t: Transition, out: ^[dynamic]int) {
+			if t.trigger == .Flag && !slice.contains(out[:], t.flag) do append(out, t.flag)
+		}
+		for st in c.states do for t in st.next do note(t, out)
+		for t in c.interrupts do note(t, out)
+		for st in c.states do for t in st.next do visit(set, t.to_chain, seen, out)
+		for t in c.interrupts do visit(set, t.to_chain, seen, out)
+	}
+	visit(set, chain, seen, &out)
+	return out[:]
+}
+
 // A facing jump at a seam, degrees, that reads as the character spinning round. Below
 // it, a crossfade hides the difference (a bladed stance against a square one).
 TURN_BAD :: 30
@@ -244,11 +278,14 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	here := 0
 	last: Chain_Player
 
-	for step in 0 ..< RUN_MAX_STEPS {
+	max_steps := RUN_MAX_STEPS
+	if opts.limit > 0 do max_steps = min(max_steps, int(opts.limit / RUN_DT))
+	scripted := len(opts.script) > 0
+	for step in 0 ..< max_steps {
 		append(&r.steps, Run_Step{player = p, root = root, yaw = yaw})
 		append(&r.hips, rig_to_world(rig, root + turn_model(rts[0], yaw, pose_bone(&p, rts, rts[0].hips))))
 		if p.done && p.from_clip < 0 do break
-		if step == RUN_MAX_STEPS - 1 {
+		if step == max_steps - 1 {
 			r.cut = true
 			break
 		}
@@ -263,12 +300,16 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 				spent[last.state] += here + (1 if at_end else 0)
 			}
 			last_key = key
-			p.flags = {}
+			if !scripted do p.flags = {}
 		}
 		here = chain_cycles(&p, rts) if st.loop else 0
 		last = p
+		if scripted {
+			t := f32(step) * RUN_DT
+			for e in opts.script do if e.time >= t - RUN_DT * 0.5 && e.time < t + RUN_DT * 0.5 do chain_fire_id(&p, e.flag)
+		}
 		exits := state_exits(st)
-		if len(exits) > 0 {
+		if len(exits) > 0 && !scripted {
 			ours := p.chain == opts.chain
 			flag := exits[clamp(opts.exit[p.state] if ours else 0, 0, len(exits) - 1)]
 			dur := rts[p.clip].duration
@@ -448,9 +489,9 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				continue
 			}
 		}
-		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1, exit = -1}
+		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1, exit = -1, interrupt = -1}
 		if i > 0 {
-			seg.exit = p.last_exit
+			seg.exit, seg.interrupt = p.last_exit, p.last_interrupt
 			seg.jump = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_jump))
 			seg.align = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_align))
 			if p.from_clip >= 0 do seg.blend = 1

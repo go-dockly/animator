@@ -22,7 +22,8 @@
     "stand_unarmed_turn_right_90_2":{ "turn_root_motion": true },
     "stand_unarmed_turn_right_90_3":{ "turn_root_motion": true },
     "stand_unarmed_turn_right_180": { "turn_root_motion": true },
-    "stand_unarmed_turn_180_quick": { "turn_root_motion": true }
+    "stand_unarmed_turn_180_quick": { "turn_root_motion": true },
+    "stand_unarmed_walk_start_turn_180": { "turn_root_motion": true }
   },
   "chains": {
     "ladder_up": {
@@ -88,7 +89,7 @@
           ]
         },
         "look": {
-          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_gesture_look"], "loop": false,
+          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_idle_look_around_2", "stand_unarmed_suspicious"], "loop": false,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "stretch": {
@@ -102,6 +103,123 @@
         "drink": {
           "clip": "stand_unarmed_guard_drink", "loop": false,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        }
+      }
+    },
+    // A guard on his round: walks, stops now and then to stand about and fidget, walks on.
+    // The game steers with "turn_back" (fire it at the end of the route: he turns round and
+    // walks back) and "stop" (hand over to the game), and breaks it off with "heard_noise" or
+    // "saw_body". Fire these with chain_fire, so they are gone once he has reacted.
+    "guard_patrol": {
+      "start": "set_off",
+      "interrupts": [
+        { "to": "@guard_alert.alarm", "on": "saw_body", "align": "horizontal", "blend": 0.3 },
+        { "to": "@guard_alert", "on": "heard_noise", "align": "horizontal", "blend": 0.3 }
+      ],
+      "states": {
+        "set_off": {
+          "clip": "stand_unarmed_walk_start_2", "interruptible": true,
+          "next": [ { "to": "walk", "on": "end", "align": "horizontal", "blend": 0.25 } ]
+        },
+        "walk": {
+          "clip": ["stand_unarmed_walk_fwd_1", "stand_unarmed_walk_fwd_2", "stand_unarmed_walk_fwd_3"],
+          "reroll": true, "chance": 0.12, "interruptible": true,
+          "next": [
+            { "to": "done", "on": "stop", "at": "cycle_end" },
+            { "to": "turn_back", "on": "turn_back", "at": "cycle_end", "align": "horizontal", "blend": 0.35 },
+            { "to": "stand", "on": "random", "align": "horizontal", "blend": 0.4 }
+          ]
+        },
+        "turn_back": {
+          "clip": "stand_unarmed_walk_start_turn_180", "interruptible": true,
+          "next": [ { "to": "walk", "on": "end", "align": "horizontal", "blend": 0.25 } ]
+        },
+        "stand": {
+          "clip": ["stand_unarmed_idle_4", "stand_unarmed_idle_8"], "reroll": true, "chance": 0.6, "interruptible": true,
+          "next": [
+            { "to": "done", "on": "stop", "at": "cycle_end" },
+            { "to": "turn_back", "on": "turn_back", "align": "horizontal", "blend": 0.3 },
+            { "to": "set_off", "on": "random", "weight": 5, "align": "horizontal", "blend": 0.3 },
+            { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
+            { "to": "stretch", "on": "random", "weight": 2, "align": "horizontal", "blend": 0.3 },
+            { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "look": {
+          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_idle_look_around_2", "stand_unarmed_suspicious"], "loop": false, "interruptible": true,
+          "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "stretch": {
+          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch"], "loop": false, "interruptible": true,
+          "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "smoke": {
+          "clip": "stand_unarmed_smoke", "loop": false, "interruptible": true,
+          "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "drink": {
+          "clip": "stand_unarmed_guard_drink", "loop": false, "interruptible": true,
+          "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        }
+      }
+    },
+    // Something is wrong: he starts, listens, then draws his pistol and searches, standing,
+    // creeping forward and crouching, for as long as the game likes. "all_clear" sends him
+    // back to his round, once he stands still (it can take a clip or two: he finishes his
+    // sweep, and rises if he crouches), "saw_body" makes him shout and ends the chain (the game takes over).
+    // From "search" on he holds a pistol: those clips are one set, aiming, facing about 30
+    // degrees off the way he goes.
+    "guard_alert": {
+      "start": "startled",
+      "interrupts": [ { "to": "alarm", "on": "saw_body", "align": "horizontal", "blend": 0.4 } ],
+      "states": {
+        "startled": {
+          "clip": "stand_unarmed_alarmed", "loop": false, "interruptible": true,
+          "next": [ { "to": "listen", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "listen": {
+          "clip": ["stand_unarmed_suspicious", "stand_unarmed_look_around_nervous", "stand_unarmed_look_back"],
+          "loop": false, "interruptible": true,
+          "next": [
+            { "to": "relax", "on": "all_clear", "at": "cycle_end", "align": "horizontal", "blend": 0.3 },
+            { "to": "search", "on": "end", "align": "horizontal", "blend": 0.4 }
+          ]
+        },
+        "search": {
+          "clip": "stand_unarmed_suspicious_2", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "relax", "on": "all_clear", "at": "cycle_end", "align": "horizontal", "blend": 0.4 },
+            { "to": "approach", "on": "random", "weight": 2, "align": "horizontal", "blend": 0.35 },
+            { "to": "crouch", "on": "random", "align": "horizontal", "blend": 0.45 }
+          ]
+        },
+        "approach": {
+          "clip": "crouch_unarmed_walk_fwd_cautious", "chance": 0.3, "interruptible": true,
+          "next": [
+            { "to": "search", "on": "random", "align": "horizontal", "blend": 0.35 },
+            { "to": "crouch", "on": "random", "align": "horizontal", "blend": 0.4 }
+          ]
+        },
+        "crouch": {
+          "clip": "crouch_unarmed_investigate", "loop": false, "interruptible": true,
+          "next": [ { "to": "rise", "on": "end", "align": "horizontal", "blend": 0.2 } ]
+        },
+        "rise": {
+          "clip": "crouch_unarmed_to_stand_3", "interruptible": true,
+          "next": [
+            { "to": "relax", "on": "all_clear", "at": "cycle_end", "align": "horizontal", "blend": 0.4 },
+            { "to": "search", "on": "random", "align": "horizontal", "blend": 0.2 },
+            { "to": "approach", "on": "random", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "relax": {
+          "clip": ["stand_unarmed_gesture_shrug", "stand_unarmed_gesture_shake_head"], "loop": false, "interruptible": true,
+          "next": [ { "to": "@guard_patrol.stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "alarm": {
+          "clip": ["stand_unarmed_raise_alarm", "stand_unarmed_raise_alarm_2"], "loop": false,
+          "next": [ { "to": "done", "on": "end" } ]
         }
       }
     },

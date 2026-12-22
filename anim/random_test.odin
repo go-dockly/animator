@@ -247,3 +247,70 @@ pools_remember_their_last_clip :: proc(t: ^testing.T) {
 	}
 	testing.expectf(t, visits > 40, "only %d visits", visits)
 }
+
+// chain_fire is for events: the flag is gone once a transition on it was taken, while a
+// flag set with chain_set_flag stays. Fired while the state can't react, it waits.
+@(test)
+fired_flags_are_used_once :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	json := `{ "chains": { "main": { "start": "a",
+		"interrupts": [ { "to": "b", "on": "hit" } ],
+		"states": {
+			"a": { "clip": "a", "next": [ { "to": "idle", "on": "end" } ] },
+			"idle": { "clip": "loop", "loop": true, "interruptible": true, "next": [ { "to": "done", "on": "stop" } ] },
+			"b": { "clip": "b", "next": [ { "to": "idle", "on": "end" } ] } } } } }`
+	set, ok := load_json(t, json, clips3())
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	rts := rts3()
+	hits :: proc(p: ^Chain_Player, rts: []Retarget, seconds: f32) -> (n: int) {
+		// Hit again on the way back, "b" can follow "b" within a step: watch the clip's time.
+		prev, time := p.state, p.time
+		for _ in 0 ..< int(seconds * 60) {
+			chain_update(p, rts, 1.0 / 60)
+			if chain_current(p).name == "b" && (p.state != prev || p.time < time) do n += 1
+			prev, time = p.state, p.time
+		}
+		return
+	}
+	p: Chain_Player
+	chain_start(&p, set, 0)
+	chain_fire(&p, "hit") // during "a", which can't be interrupted
+	run_until(&p, rts, 3, proc(p: ^Chain_Player) -> bool {return chain_current(p).name == "b"})
+	testing.expect_value(t, chain_current(&p).name, "b")
+	testing.expect_value(t, p.last_interrupt, 0)
+	testing.expect_value(t, hits(&p, rts, 6), 0) // used up
+	chain_fire(&p, "hit")
+	testing.expect_value(t, hits(&p, rts, 6), 1)
+	chain_set_flag(&p, "hit") // kept by the game: again after every return
+	testing.expect(t, hits(&p, rts, 6) > 2)
+	chain_fire(&p, "hit")
+	chain_set_flag(&p, "hit", false) // taken back
+	run_until(&p, rts, 3, proc(p: ^Chain_Player) -> bool {return chain_current(p).name == "idle"})
+	testing.expect_value(t, hits(&p, rts, 3), 0)
+}
+
+// An event nothing reacted to doesn't follow the player into another chain; a condition
+// the game keeps does.
+@(test)
+fired_flags_do_not_outlive_their_chain :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	json := `{ "chains": {
+		"alert": { "start": "s", "states": {
+			"s": { "clip": "a", "next": [ { "to": "@patrol", "on": "end" } ] } } },
+		"patrol": { "start": "p", "interrupts": [ { "to": "@alert", "on": "noise" } ], "states": {
+			"p": { "clip": "loop", "loop": true, "interruptible": true, "next": [ { "to": "done", "on": "stop" } ] } } } } }`
+	set, ok := load_json(t, json, clips3())
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	rts := rts3()
+	for kept in ([]bool{false, true}) {
+		p: Chain_Player
+		chain_start(&p, set, chain_find(set, "alert"))
+		if kept do chain_set_flag(&p, "noise")
+		else do chain_fire(&p, "noise")
+		for _ in 0 ..< 90 do chain_update(&p, rts, 1.0 / 60)
+		on_patrol := set.chains[p.chain].name == "patrol"
+		testing.expectf(t, on_patrol != kept, "kept %v: in %s after 1.5 s", kept, set.chains[p.chain].name)
+	}
+}

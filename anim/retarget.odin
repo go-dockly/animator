@@ -185,6 +185,20 @@ clip_pos :: proc(name: string, user: rawptr) -> ([3]f32, bool) {
 	return {}, false
 }
 
+// The clip's frame with its up set to +Y. Clip space is Y-up by definition, but the up
+// measured from the rest pose's legs is off by as much as they lean: 0.8 degrees in
+// Meshy's skeleton, which tilted the whole clip and let a walk sink 2.5 cm every 1.8 m. A
+// rest pose that is not standing at all (UPRIGHT_MAX) keeps what was measured.
+UPRIGHT_MAX :: 10 // degrees
+upright :: proc(f: Body_Frame) -> Body_Frame {
+	if !f.ok || f.up.y < math.cos(math.to_radians(f32(UPRIGHT_MAX))) do return f
+	r := f
+	r.up = {0, 1, 0}
+	r.left = normalize3({f.left.x, 0, f.left.z})
+	r.fwd = linalg.cross(r.left, r.up)
+	return r
+}
+
 // Builds the model's version of a clip. Free with retarget_destroy.
 retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) -> (rt: Retarget, ok: bool) {
 	context.allocator = allocator
@@ -212,7 +226,7 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 
 	// C: clip space -> model space.
 	ft := body_frame(model_pos, &look)
-	fs := body_frame(clip_pos, &look)
+	fs := upright(body_frame(clip_pos, &look))
 	C: quaternion128 = 1
 	if ft.ok && fs.ok {
 		// C = Ft * transpose(Fs); column c of C is sum_k Ft_k * Fs_k[c].

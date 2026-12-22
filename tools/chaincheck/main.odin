@@ -20,14 +20,15 @@
 // again with seeds 2..SEEDS to find the worst seam any pick produces. A state whose
 // "loop" is true though the converter measured a one-shot gets a note.
 //
-// For states with random exits it walks every branch: the seeds above count which exits
-// they took, and an exit they all missed is played from its own state with even odds.
-// Each branch prints how often it comes up (anim.exit_share) and its worst seam, and
-// fails by the same limits.
+// Then it walks every way out of every state (random exits, "end", each flag, each
+// interrupt), started at the state, with several picks from its pools and the flags fired
+// at different moments, and prints each one's worst seam. They fail by the same limits;
+// an interrupt may turn the body further (CUT_IN_TURN_BAD), as it cuts in anywhere.
 //
 // Exit status 1 if the file doesn't load, a chain doesn't finish, a seam pops more
 // than anim.POP_BAD under any seed, a seam turns the body more than anim.TURN_BAD,
-// the body goes through a ladder by more than anim.THROUGH_BAD, a rerolling pool has a
+// the body goes through a ladder by more than anim.THROUGH_BAD, a loop on the ground
+// rises or sinks by more than CREEP_BAD a cycle, a way out never comes up, a rerolling pool has a
 // take pair that pops, or a ladder pool's takes climb different heights; with -strict
 // also if a hold misses the ladder by more than anim.HOLD_BAD, or IK can't reach a rung
 // by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
@@ -44,7 +45,11 @@ import rl "vendor:raylib"
 import anim "../../anim"
 
 SEEDS :: u64(16) // runs per chain with pools or random exits: seed 1 (printed above) and 2 ..= SEEDS
-BRANCH_SEEDS :: u64(256) // tries to reach a random exit the seeds above never took, starting at its state
+BRANCH_SEEDS :: u64(256) // tries at walking a state's random exits, starting there
+// An interrupt cuts in anywhere, also while the body looks over its shoulder, so more
+// turning is fair; this much is still a spin.
+CUT_IN_TURN_BAD :: 120
+CREEP_BAD :: f32(0.003) // metres a loop on the ground may rise or sink per cycle
 
 // One pool: for a loop, the seam between every ordered pair of its takes as a reroll
 // would make it (so you can tell whether "reroll": true is safe); for a ladder's
@@ -99,95 +104,142 @@ check_pool :: proc(rig: ^anim.Rig, clips: []anim.Clip, c: anim.Chain, st: ^anim.
 	}
 }
 
-// One random exit over the runs that took it: how often, and its worst seam.
+// One way out of a state: an exit of its "next", or one of the chain's interrupts (over
+// every state it may cut into). How often the seeded runs took it, and its worst seam
+// over them and the runs made to take it.
 Branch :: struct {
-	state, exit: int,
-	taken:       int,
-	forced:      bool, // only came up when the run started at its state
+	state, exit: int, // exit into the state's next; state -1: exit into the chain's interrupts
+	taken:       int, // by the seeded runs
+	walked:      int, // by the runs made to
 	pop:         f32,
 	facing:      f32, // the largest either way, signed
 	cost:        f32,
+	pop_at:      string, // clip -> clip
+	facing_at:   string,
 }
 
-// Count the random exits a run took and keep each one's worst seam.
-branches_add :: proc(branches: []Branch, r: ^anim.Run, chain: int, forced := false) {
-	note :: proc(branches: []Branch, state, exit: int, seg: ^anim.Run_Segment, forced: bool) {
+chain_branches :: proc(c: ^anim.Chain) -> []Branch {
+	out := make([dynamic]Branch, context.temp_allocator)
+	for st, si in c.states do for _, k in st.next do append(&out, Branch{state = si, exit = k})
+	for _, k in c.interrupts do append(&out, Branch{state = -1, exit = k})
+	return out[:]
+}
+
+// Count the exits a run took and keep each one's worst seam.
+branches_add :: proc(branches: []Branch, r: ^anim.Run, chain: int, clips: []anim.Clip, made := false) {
+	note :: proc(branches: []Branch, state, exit: int, seg: ^anim.Run_Segment, at: string, made: bool) {
 		for &b in branches do if b.state == state && b.exit == exit {
-			if b.taken == 0 do b.forced = forced
-			b.taken += 1
+			if made do b.walked += 1
+			else do b.taken += 1
 			if seg == nil do return
-			b.pop = max(b.pop, seg.pop)
 			b.cost = max(b.cost, seg.cost)
-			if abs(seg.facing) > abs(b.facing) do b.facing = seg.facing
+			if seg.pop > b.pop do b.pop, b.pop_at = seg.pop, at
+			if abs(seg.facing) > abs(b.facing) do b.facing, b.facing_at = seg.facing, at
 		}
 	}
 	for &seg, k in r.segments {
-		if k == 0 || seg.exit < 0 || r.segments[k - 1].chain != chain do continue
-		note(branches, r.segments[k - 1].state, seg.exit, &seg, forced)
+		if k == 0 || r.segments[k - 1].chain != chain do continue
+		at := fmt.tprintf("%s -> %s", clips[r.segments[k - 1].clip].name, clips[seg.clip].name)
+		if seg.exit >= 0 do note(branches, r.segments[k - 1].state, seg.exit, &seg, at, made)
+		if seg.interrupt >= 0 do note(branches, -1, seg.interrupt, &seg, at, made)
 	}
 	// An exit to "done" starts no segment.
 	end := &r.steps[len(r.steps) - 1].player
-	if end.done && end.last_exit >= 0 && end.chain == chain do note(branches, end.state, end.last_exit, nil, forced)
+	if end.done && end.chain == chain {
+		if end.last_exit >= 0 do note(branches, end.state, end.last_exit, nil, "", made)
+		if end.last_interrupt >= 0 do note(branches, -1, end.last_interrupt, nil, "", made)
+	}
 }
 
-// Walk every random exit of the chain and judge its seam. `branches` has what the
-// seeded runs took; an exit they missed is played from its own state, with even odds,
-// until it comes up.
-check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, ci: int, branches: []Branch, problems: ^[dynamic]string) {
+// Walk every way out of every state and judge its seam: WALKS runs for each, started at
+// the state, with other picks from the pools each time. Random exits come up with even
+// odds; flags and interrupts are fired a third, two thirds or a whole way through the clip.
+check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip, ci: int, branches: []Branch, problems: ^[dynamic]string) {
+	WALKS :: 12
 	c := &set.chains[ci]
-	for &b in branches {
-		if b.taken > 0 do continue
-		st := &c.states[b.state]
+
+	// One run from `state`, firing `flag` (-1 for none) at `part` of its first clip.
+	walk :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip, ci, state, flag: int, seed: u64, branches: []Branch) {
+		c := &set.chains[ci]
+		st := &c.states[state]
 		start, chance := c.start, st.chance
 		weights := make([]f32, len(st.next), context.temp_allocator)
 		for &t, k in st.next do weights[k], t.weight = t.weight, 1
-		c.start, st.chance = b.state, 1
-		for seed in u64(1) ..= BRANCH_SEEDS {
-			o: anim.Run_Options
-			o.seed = seed
-			anim.run_options_reset(&o, set, ci)
-			r: anim.Run
-			anim.run_record(&r, set, ci, &o, rig)
-			branches_add(branches, &r, ci, forced = true)
-			anim.run_destroy(&r)
-			anim.run_options_destroy(&o)
-			if b.taken > 0 do break
+		c.start = state
+		st.chance = 1 if chance > 0 && flag < 0 else 0
+		o: anim.Run_Options
+		o.seed = seed
+		anim.run_options_reset(&o, set, ci)
+		p: anim.Chain_Player
+		anim.chain_start(&p, set, ci, seed)
+		dur := rig.rts[p.clip].duration / st.speed
+		if flag >= 0 {
+			parts := [3]f32{0.33, 0.66, 0.97}
+			append(&o.script, anim.Run_Event{dur * parts[seed % 3], flag})
 		}
+		o.limit = dur + 2 // the exit, and its crossfade
+		r: anim.Run
+		anim.run_record(&r, set, ci, &o, rig)
+		// Only the first exit was asked for.
+		if len(r.segments) > 2 do resize(&r.segments, 2)
+		branches_add(branches, &r, ci, clips, made = true)
+		anim.run_destroy(&r)
+		anim.run_options_destroy(&o)
 		c.start, st.chance = start, chance
 		for &t, k in st.next do t.weight = weights[k]
 	}
 
 	for &st, si in c.states {
-		if st.chance <= 0 do continue
-		if st.loop {
-			fmt.printfln("  random from %s: %.0f%% a cycle, after %.1f cycles on average", st.name, st.chance * 100, 1 / st.chance)
-		} else {
-			fmt.printfln("  random from %s, when it ends:", st.name)
-		}
-		for b in branches {
-			if b.state != si do continue
-			t := st.next[b.exit]
-			to := anim.transition_target(set, ci, t)
-			fmt.printf("    %3.0f%% -> %-12s", anim.exit_share(&st, b.exit) * 100, to)
-			if b.taken == 0 {
-				fmt.println(" never taken  <-- UNWALKED")
-				append(problems, fmt.tprintf("random exit %s -> %s never came up", st.name, to))
-				continue
+		if st.chance > 0 || len(st.next) > 0 && st.next[0].trigger == .Clip_End {
+			// Random and "end" exits: until each came up often enough.
+			for seed in u64(1) ..= BRANCH_SEEDS {
+				walk(rig, set, clips, ci, si, -1, seed, branches)
+				enough := true
+				for b in branches do if b.state == si && st.next[b.exit].trigger != .Flag && b.walked < WALKS do enough = false
+				if enough do break
 			}
-			fmt.printf(" taken %d times%s", b.taken, " (only when started there)" if b.forced else "")
-			if t.to_state != anim.DONE {
-				fmt.printf("   worst: seam pop %.1f cm   facing %+.0f deg   join %.0f cm", b.pop * 100, b.facing, b.cost)
-				if b.pop >= anim.POP_BAD {
-					fmt.print("  <-- POP")
-					append(problems, fmt.tprintf("random exit %s -> %s pops %.1f cm", st.name, to, b.pop * 100))
-				}
-				if abs(b.facing) >= anim.TURN_BAD {
-					fmt.print("  <-- TURN")
-					append(problems, fmt.tprintf("random exit %s -> %s turns the body %.0f deg", st.name, to, b.facing))
-				}
-			}
-			fmt.println()
 		}
+		for t in st.next do if t.trigger == .Flag do for seed in u64(1) ..= WALKS do walk(rig, set, clips, ci, si, t.flag, seed, branches)
+		if st.interruptible do for t in c.interrupts do for seed in u64(1) ..= WALKS do walk(rig, set, clips, ci, si, t.flag, seed, branches)
+	}
+
+	print :: proc(set: ^anim.Chain_Set, ci: int, b: Branch, t: anim.Transition, from: string, odds: string, turn_limit: f32, problems: ^[dynamic]string) {
+		to := anim.transition_target(set, ci, t)
+		why := set.flags[t.flag] if t.trigger == .Flag else "end" if t.trigger == .Clip_End else odds
+		fmt.printf("    %-10s -> %-22s %-12s", from, to, why)
+		if b.taken + b.walked == 0 {
+			fmt.println("  <-- NEVER TAKEN")
+			append(problems, fmt.tprintf("%s -> %s on %s never came up", from, to, why))
+			return
+		}
+		if t.to_state != anim.DONE {
+			fmt.printf(" pop %3.1f cm   facing %+4.0f deg   join %2.0f cm", b.pop * 100, b.facing, b.cost)
+			if b.pop >= anim.POP_BAD {
+				fmt.printf("  <-- POP (%s)", b.pop_at)
+				append(problems, fmt.tprintf("%s -> %s pops %.1f cm (%s)", from, to, b.pop * 100, b.pop_at))
+			}
+			if abs(b.facing) >= turn_limit {
+				fmt.printf("  <-- TURN (%s)", b.facing_at)
+				append(problems, fmt.tprintf("%s -> %s turns the body %.0f deg (%s)", from, to, b.facing, b.facing_at))
+			}
+		}
+		fmt.println()
+	}
+
+	fmt.println("  every way out, worst seam of each:")
+	for b in branches {
+		if b.state < 0 {
+			any := false
+			for st in c.states do if st.interruptible do any = true
+			if !any do continue
+			print(set, ci, b, c.interrupts[b.exit], "(cuts in)", "", CUT_IN_TURN_BAD, problems)
+			continue
+		}
+		st := &c.states[b.state]
+		print(set, ci, b, st.next[b.exit], st.name, fmt.tprintf("random %.0f%%", anim.exit_share(st, b.exit) * 100), anim.TURN_BAD, problems)
+	}
+	for st in c.states do if st.loop && st.chance > 0 {
+		fmt.printfln("    %s takes a random exit at %.0f%% of its cycle ends, after %.1f on average", st.name, st.chance * 100, 1 / st.chance)
 	}
 }
 
@@ -278,9 +330,8 @@ main :: proc() {
 			if random do fmt.println("  note: cut off after a minute; random exits kept it going")
 			else do append(&problems, "did not finish within a minute")
 		}
-		branches := make([dynamic]Branch, context.temp_allocator)
-		for st, si in c.states do for t, k in st.next do if t.trigger == .Random do append(&branches, Branch{state = si, exit = k})
-		branches_add(branches[:], &r, ci)
+		branches := chain_branches(&set.chains[ci])
+		branches_add(branches, &r, ci, clips[:])
 
 		// Pools: how their takes join, and the chain's seams under other picks.
 		pooled := false
@@ -290,6 +341,14 @@ main :: proc() {
 				// The other way round, a loop played once, is fine: it ends where it starts.
 				if st.loop && measured == .Once {
 					fmt.printfln("  note: %s has \"loop\": true but %s is a one-shot (renamed or mis-sorted?)", st.name, clips[k].name)
+				}
+			}
+			// A loop on the ground that rises or sinks a little: ladders and stairs climb
+			// much more for the ground they cover.
+			if st.loop do for k in st.clips {
+				m := anim.rig_to_world(&rig, rig.rts[k].root_motion[len(rig.rts[k].root_motion) - 1])
+				if abs(m.y) > CREEP_BAD && abs(m.y) < max(0.1, 0.2 * math.sqrt(m.x * m.x + m.z * m.z)) {
+					append(&problems, fmt.tprintf("%s: %s %s %.1f cm every cycle", st.name, clips[k].name, "climbs" if m.y > 0 else "sinks", abs(m.y) * 100))
 				}
 			}
 			if len(st.clips) < 2 do continue
@@ -307,7 +366,7 @@ main :: proc() {
 				r2: anim.Run
 				anim.run_record(&r2, set, ci, &o2, &rig)
 				if r2.cut && !random do unfinished += 1
-				branches_add(branches[:], &r2, ci)
+				branches_add(branches, &r2, ci, clips[:])
 				for seg, k in r2.segments {
 					if k > 0 && abs(seg.facing) > abs(worst_turn) {
 						worst_turn = seg.facing
@@ -334,7 +393,7 @@ main :: proc() {
 			if unfinished > 0 do append(&problems, fmt.tprintf("%d seeds did not finish within a minute", unfinished))
 		}
 
-		if random do check_branches(&rig, set, ci, branches[:], &problems)
+		check_branches(&rig, set, clips[:], ci, branches, &problems)
 
 		// Feet locked on their plants by IK, as the sandbox plays them.
 		lr := anim.run_lock_report(&r, &rig, &ik)

@@ -94,6 +94,14 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    suspicious → crouch investigate → search → return, or raise the alarm (game flags:
    `heard_noise`, `saw_body`, `all_clear`). Variation comes from pools and random exits, intent
    from flags.
+   *Done:* `guard_patrol` (walk pool, stands about and fidgets at random, `turn_back`, `stop`)
+   and `guard_alert` (startled → listen → search → approach / crouch / rise, `all_clear` →
+   relax → patrol, `saw_body` → alarm). New: `chain_fire` for one-off events, scripted runs
+   (`-fire=flag@seconds`, Events in the sandbox), and chaincheck walks every exit and
+   interrupt. Retargeting takes a clip's up from clip space, not from its rest pose's legs:
+   99 Meshy clips were tilted 0.8° and their loops sank or climbed. Missing clips: an unarmed
+   walk stop (the patrol blends from walk to idle in 0.4 s), a yawn, a chat needs two actors
+   (step 7), and `search_area` is a file cabinet, `gesture_look` a pointing hand (renames).
 6. **Commando chains.** Prone: stand → prone → crawl (pool) → turn → arise. Crouch sneak with
    pools. Cover: to cover, sneak, peek (one clip, mirrored with `Tune.mirror` for the other side).
    Reactions and deaths keyed by hit direction (`hit_front/back/left/right` flags), each a pool.

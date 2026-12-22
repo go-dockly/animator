@@ -665,6 +665,33 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 	}
 
+	// The game's side: fire a flag where the timeline stands. With any event the run goes by
+	// them alone, not by the settings above.
+	flags := anim.chain_flags(set, s.chain)
+	if len(flags) > 0 && .ACTIVE in mu.header(ctx, "Events", {.EXPANDED}) {
+		mu.layout_row(ctx, {-1})
+		coloured(ctx, fmt.tprintf("fire at %.1f s:", s.t), COL_DIM)
+		w := i32(UI_RIGHT_W - 40) / 3
+		mu.layout_row(ctx, {w, w, w})
+		for f in flags do if .SUBMIT in mu.button(ctx, set.flags[f]) {
+			append(&s.opts.script, anim.Run_Event{s.t, f})
+			s.run_dirty = true
+		}
+		remove := -1
+		for e, k in s.opts.script {
+			mu.push_id(ctx, uintptr(k))
+			mu.layout_row(ctx, {30, 60, -1})
+			if .SUBMIT in mu.button(ctx, "x") do remove = k
+			if .SUBMIT in mu.button(ctx, fmt.tprintf("%.1f s", e.time)) do seek(s, e.time)
+			mu.label(ctx, set.flags[e.flag])
+			mu.pop_id(ctx)
+		}
+		if remove >= 0 {
+			ordered_remove(&s.opts.script, remove)
+			s.run_dirty = true
+		}
+	}
+
 	if len(r.segments) > 1 && .ACTIVE in mu.header(ctx, "Seams", {.EXPANDED}) {
 		mu.layout_row(ctx, {-1})
 		coloured(ctx, "pop: sudden change of the hips' movement, cm", COL_DIM)

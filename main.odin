@@ -19,6 +19,8 @@
 // opens that chain (or -clip=NAME, or -file=PART: the first FBX file whose path
 // contains PART) at that time, saves one frame and quits. -seed=N plays the chain with
 // the pool picks and random exits of that seed, as chaincheck names them.
+// -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
+// Events section does the same with buttons.
 package main
 
 import "core:fmt"
@@ -144,6 +146,7 @@ Args :: struct {
 	at:                     f32,
 	has_at:                 bool,
 	seed:                   u64,
+	fire:                   string,
 }
 
 parse_args :: proc() -> (a: Args) {
@@ -157,8 +160,9 @@ parse_args :: proc() -> (a: Args) {
 		case "-cam":   a.cam = value
 		case "-shot":  a.shot = value
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
+		case "-fire":  a.fire = value
 		case "-seed":  a.seed, _ = strconv.parse_u64(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -seed= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -seed= -fire= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
 		}
 	}
 	return
@@ -248,8 +252,10 @@ main :: proc() {
 	}
 	if args.chain != "" && s.chains != nil {
 		s.opts.seed = args.seed // 0 (not given) becomes 1
-		if i := anim.chain_find(s.chains, args.chain); i >= 0 do select_chain(&s, i)
-		else do fmt.eprintfln("no chain %s", args.chain)
+		if i := anim.chain_find(s.chains, args.chain); i >= 0 {
+			select_chain(&s, i)
+			script_events(&s, args.fire)
+		} else do fmt.eprintfln("no chain %s", args.chain)
 	}
 	switch args.cam {
 	case "front": s.yaw, s.pitch = 0, 0.12
@@ -366,6 +372,22 @@ select_chain :: proc(s: ^Sandbox, i: int) {
 	s.playing = true
 	// Record now, not at the next frame: the panels drawn after this in the same
 	// frame must never see the previous chain's run with this chain selected.
+	record_run(s)
+}
+
+// Script the selected chain's run from "flag@seconds,flag@seconds" (-fire).
+script_events :: proc(s: ^Sandbox, list: string) {
+	if list == "" do return
+	for part in strings.split(list, ",", context.temp_allocator) {
+		name, _, at := strings.partition(part, "@")
+		t, ok := strconv.parse_f32(at)
+		flag := anim.chain_flag_id(s.chains, name)
+		if !ok || flag < 0 {
+			fmt.eprintfln("-fire: %q is not flag@seconds with a flag of the chain file (%v)", part, s.chains.flags)
+			continue
+		}
+		append(&s.opts.script, anim.Run_Event{t, flag})
+	}
 	record_run(s)
 }
 

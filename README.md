@@ -237,7 +237,29 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
   Flags win over random exits, wherever they are listed, so the game's intent is never
   lost to a roll. Rolls come from the same seed as pool picks: same seed, same flags,
   same run. A state can't mix `"random"` with `"end"`; give that exit a weight too.
-  chaincheck walks every branch and judges its seam.
+  chaincheck walks every way out of every state (random, `"end"`, flags, interrupts, the
+  latter fired at different moments) and judges each seam.
+- Flags are conditions the game keeps current with `chain_set_flag`, or events it reports
+  once with `chain_fire`: a fired flag drops by itself when a transition on it is taken,
+  and waits if the state can't react yet, but not into another chain. Use it for `hit`, `heard_noise`, `turn_back`.
+
+`guard_patrol` and `guard_alert` are a guard's behaviour in two chains. The game only
+reports events; what he does about them, and all the variation, is in the file:
+
+| fire | what he does |
+|---|---|
+| `turn_back` | turns round and walks the other way (at the end of the cycle) |
+| `heard_noise` | on patrol: starts, listens, draws his pistol and searches until told otherwise |
+| `all_clear` | once he stands still: shrugs and goes back to his round |
+| `saw_body` | at once: shouts; the chain is done and the game takes over |
+| `stop` | patrol only: done, the game takes over |
+
+Try it in the sandbox with the Events section (fires a flag where the timeline stands), or
+`odin run . -- -chain=guard_patrol -seed=16 -fire=heard_noise@7,all_clear@32,turn_back@49,saw_body@54`.
+From `search` on he holds a pistol, and he smokes and drinks: attach the props per state.
+
+More on the file:
+
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
   loop cycle, so hands and feet are where the next clip expects them.
 - `"align"` keeps the hips where they are at the seam and moves the root

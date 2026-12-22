@@ -575,6 +575,7 @@ Chain_Player :: struct {
 	time:     f32,   // seconds into the current state's clip (playback speed applied)
 	cycles:   int,   // loop cycles finished in this state before the current pick (rerolls)
 	flags:    Flags, // conditions the game keeps current (chain_set_flag); chain_start clears them
+	once:     Flags, // flags raised by chain_fire: dropped when a transition on them is taken, or on going to another chain
 	latched:  int,   // index into state.next waiting for cycle end, -1 if none
 	rolled:   int,   // the last cycle of the current pick whose end rolled for a random exit
 	done:     bool,  // reached "done"; the last clip holds its final frame
@@ -602,15 +603,17 @@ Chain_Player :: struct {
 	last_from:      int,
 	last_from_time: f32,
 	last_from_loop: bool,
-	// and which of the state's "next" it took, -1 for a reroll or an interrupt. Set when
-	// the chain finishes ("done") too.
+	// and which of the state's "next" it took, -1 for a reroll or an interrupt, and which
+	// of the chain's interrupts, -1 for the others. Set when the chain finishes ("done")
+	// too.
 	last_exit:      int,
+	last_interrupt: int,
 }
 
 // Start a chain. `seed` decides every pick from a pool in this run: the same seed
 // and the same flags give the same clips.
 chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int, seed: u64 = 1) {
-	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1, last_from = -1, last_exit = -1}
+	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1, last_from = -1, last_exit = -1, last_interrupt = -1}
 	p.rng = seed
 	p.clip = chain_pick(p, chain_current(p), -1)
 	p.clip_memory[p.state] = i32(p.clip + 1)
@@ -682,10 +685,26 @@ chain_set_flag_id :: proc(p: ^Chain_Player, id: int, on := true) {
 	if id < 0 || id >= MAX_FLAGS do return
 	if on do p.flags += {id}
 	else do p.flags -= {id}
+	p.once -= {id}
 }
 
 chain_set_flag :: proc(p: ^Chain_Player, name: string, on := true) {
 	chain_set_flag_id(p, chain_flag_id(p.set, name), on)
+}
+
+// Tell the chain that something happened: like chain_set_flag, but the flag drops by
+// itself once a transition on it is taken. For events (a noise heard, a hit, a corner
+// reached) rather than conditions the game keeps current. It waits if the state can't
+// react yet, until the player goes to another chain: a noise heard during a search is old
+// news once the guard is back on patrol. Take it back with chain_set_flag(p, name, false).
+chain_fire :: proc(p: ^Chain_Player, name: string) {
+	chain_fire_id(p, chain_flag_id(p.set, name))
+}
+
+chain_fire_id :: proc(p: ^Chain_Player, id: int) {
+	if id < 0 || id >= MAX_FLAGS do return
+	p.flags += {id}
+	p.once += {id}
 }
 
 chain_current :: proc(p: ^Chain_Player) -> ^State {
@@ -758,12 +777,12 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 
 		// Which transition fires, and when.
 		pick: ^Transition
-		exit := -1 // pick's index in st.next, if it is one of them
+		exit, interrupt := -1, -1 // pick's index in st.next or the chain's interrupts
 		at := t1
 		if st.interruptible {
-			for &t in chain.interrupts {
+			for &t, k in chain.interrupts {
 				if t.trigger == .Flag && t.flag in p.flags {
-					pick, at = &t, t0
+					pick, at, interrupt = &t, t0, k
 					break
 				}
 			}
@@ -813,7 +832,11 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 		remaining = max(t1 - at, 0) / st.speed
 		cycles := p.cycles + int(math.floor(at / dur + 1e-4))
 		delta += turn_model(rt, turn, chain_take(p, rts, pick^))
-		p.last_exit = exit
+		p.last_exit, p.last_interrupt = exit, interrupt
+		if pick.trigger == .Flag && pick.flag in p.once {
+			p.flags -= {pick.flag}
+			p.once -= {pick.flag}
+		}
 		if reroll do p.cycles = cycles
 		if p.done || remaining <= 0 do return
 		if p.from_clip >= 0 && p.blend_time == 0 {
@@ -842,7 +865,11 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 		return
 	}
 	to := &p.set.chains[t.to_chain].states[t.to_state]
-	if t.to_chain != p.chain do p.exit_memory, p.clip_memory = {}, {}
+	if t.to_chain != p.chain {
+		p.exit_memory, p.clip_memory = {}, {}
+		p.flags -= p.once
+		p.once = {}
+	}
 	same := t.to_chain == p.chain && t.to_state == p.state
 	avoid := p.clip if same else int(p.clip_memory[t.to_state]) - 1 if len(to.clips) >= NO_REPEAT_MIN else -1
 	pick := chain_pick(p, to, avoid)
