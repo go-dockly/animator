@@ -184,11 +184,24 @@ chain_has_random :: proc(c: ^Chain) -> bool {
 	return false
 }
 
-// How likely one of a state's random exits is when the state takes one, 0 .. 1.
+// How often one of a state's random exits is taken over a long run, 0 .. 1 of all the
+// random exits the state takes. Not quite its weight: an exit that can't repeat sits out
+// the turn after its own, so the heavy ones come up less and the light ones more. With weights w summing to 1 the share works out in proportion
+// to w * (1 - w), or to w for an exit that may repeat.
 exit_share :: proc(st: ^State, exit: int) -> f32 {
-	total: f32 = 0
-	for t in st.next do if t.trigger == .Random do total += t.weight
-	return st.next[exit].weight / total if total > 0 else 0
+	sum, total: f32
+	n := 0
+	for t in st.next do if t.trigger == .Random {
+		sum += t.weight
+		n += 1
+	}
+	if n == 0 do return 0
+	share :: proc(t: Transition, sum: f32, n: int) -> f32 {
+		w := t.weight / sum
+		return w if t.repeat || n < NO_REPEAT_MIN else w * (1 - w)
+	}
+	for t in st.next do if t.trigger == .Random do total += share(t, sum, n)
+	return share(st.next[exit], sum, n) / total
 }
 
 // Where a transition goes, as the chain file writes it: "state", "done" or "@chain.state".

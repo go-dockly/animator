@@ -43,8 +43,10 @@ package anim
 //             clip   one clip name, or a pool to pick from for variation:
 //                    ["stand_unarmed_idle_1", "stand_unarmed_idle_2"] or [{ "name": "stand_unarmed_idle_1", "weight": 3 }, "stand_unarmed_idle_2"]
 //                    (weight default 1). A clip is picked each time the state is
-//                    entered, never the one that just played when the state re-enters
-//                    itself. Picks come from the player's seed, so a run replays exactly.
+//                    entered: with three or more, never the one it played last time (the
+//                    state remembers until the player goes to another chain); with two,
+//                    only a state that re-enters itself avoids the clip that just played.
+//                    Picks come from the player's seed, so a run replays exactly.
 //             loop   default: what the converter measured (every clip in the pool must
 //                    agree); false for .anim files from before it stored that.
 //             reroll a looping pool picks a new clip at every cycle end too (default
@@ -57,9 +59,12 @@ package anim
 //                    or "random": the player picks among the state's random exits by
 //                    "weight" (default 1) when the clip finishes. A looping state also
 //                    needs a "chance" (above 0, up to 1), rolled once at every cycle
-//                    end: "chance": 0.25 leaves after four cycles on average. Flags win
-//                    over random exits at the same moment, wherever they are listed. "random"
-//                    can't be mixed with "end" (give that exit a weight instead) or be
+//                    end: "chance": 0.25 leaves after four cycles on average. A state
+//                    with three or more random exits never takes the same one twice in
+//                    a row, unless that exit has "repeat": true. With two, the rule would
+//                    make them alternate whatever they weigh, so it doesn't apply. Flags
+//                    win over random exits at the same moment, wherever they are listed.
+//                    "random" can't be mixed with "end" (give that exit a weight instead) or be
 //                    an interrupt. Rolls come from the player's seed, like pool picks.
 //             at     "now" (default) or "cycle_end": once the flag is seen it stays
 //                    latched and the switch waits for the end of the current cycle, so
@@ -91,6 +96,10 @@ import "core:strings"
 import rl "vendor:raylib"
 
 MAX_FLAGS :: 64
+MAX_STATES :: 64 // per chain: the player remembers what each did last
+// Random exits, or clips in a pool, a state needs before it stops repeating the last
+// one. With fewer they would only alternate, and their weights mean nothing.
+NO_REPEAT_MIN :: 3
 Flags :: bit_set[0 ..< MAX_FLAGS]
 
 Trigger :: enum u8 {
@@ -122,6 +131,7 @@ Transition :: struct {
 	align:    Align,
 	blend:    f32,
 	weight:   f32,      // for .Random, > 0
+	repeat:   bool,     // for .Random: may be taken twice in a row though there are others (NO_REPEAT_MIN)
 }
 
 State :: struct {
@@ -161,6 +171,7 @@ Json_Transition :: struct {
 	to, on, at, align: string,
 	blend:             f32,
 	weight:            Maybe(f32),
+	repeat:            Maybe(bool),
 }
 
 @(private)
@@ -289,6 +300,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 			c.states[si].name = strings.clone(sname)
 			if sname == jc.start do c.start = si
 		}
+		if len(names) > MAX_STATES do fail(&errors, "%s: %d states, more than %d", cname, len(names), MAX_STATES)
 		if len(names) == 0 {
 			fail(&errors, "%s: no states", cname)
 		} else if c.start < 0 {
@@ -337,6 +349,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 		case "random":
 			t.trigger = .Random
 			t.weight = jt.weight.? or_else 1
+			t.repeat = jt.repeat.? or_else false
 			if t.weight <= 0 do fail(errors, "%s: weight must be above 0", where_)
 			if jt.at == "now" do fail(errors, "%s: a random exit waits for the clip or cycle to end, it can't be \"at\": \"now\"", where_)
 		case "":
@@ -354,6 +367,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 		}
 
 		if jt.weight != nil && t.trigger != .Random do fail(errors, "%s: \"weight\" is for \"on\": \"random\"", where_)
+		if jt.repeat != nil && t.trigger != .Random do fail(errors, "%s: \"repeat\" is for \"on\": \"random\"", where_)
 
 		switch jt.at {
 		case "", "now":
@@ -564,6 +578,10 @@ Chain_Player :: struct {
 	latched:  int,   // index into state.next waiting for cycle end, -1 if none
 	rolled:   int,   // the last cycle of the current pick whose end rolled for a random exit
 	done:     bool,  // reached "done"; the last clip holds its final frame
+	// Per state of the current chain, plus one (0: nothing yet): the random exit it took
+	// last and the clip it played last, so neither comes up twice in a row (NO_REPEAT_MIN).
+	exit_memory: [MAX_STATES]i16,
+	clip_memory: [MAX_STATES]i32,
 
 	// Crossfade from the previous state, which keeps playing until the blend ends.
 	from_clip:   int,
@@ -595,6 +613,7 @@ chain_start :: proc(p: ^Chain_Player, set: ^Chain_Set, chain: int, seed: u64 = 1
 	p^ = Chain_Player{set = set, chain = chain, state = set.chains[chain].start, latched = -1, from_clip = -1, last_from = -1, last_exit = -1}
 	p.rng = seed
 	p.clip = chain_pick(p, chain_current(p), -1)
+	p.clip_memory[p.state] = i32(p.clip + 1)
 }
 
 // splitmix64: small, fast, and good enough to pick clips.
@@ -626,22 +645,26 @@ chain_pick :: proc(p: ^Chain_Player, st: ^State, avoid: int) -> int {
 }
 
 // Roll for a random exit at the end of a clip or cycle: with the state's chance, one of
-// its random exits by weight, as an index into st.next; -1 to stay.
+// its random exits by weight, as an index into st.next; -1 to stay. Not the one the
+// state took last, unless it may repeat or there are fewer than NO_REPEAT_MIN.
 @(private)
 chain_roll :: proc(p: ^Chain_Player, st: ^State) -> int {
 	if st.chance <= 0 do return -1 // no random exits: leave the seed's sequence alone
 	if st.chance < 1 && chain_rand(p) >= st.chance do return -1
+	n := 0
+	for t in st.next do if t.trigger == .Random do n += 1
+	avoid := int(p.exit_memory[p.state]) - 1
+	if avoid >= 0 && (n < NO_REPEAT_MIN || st.next[avoid].repeat) do avoid = -1
 	total: f32 = 0
-	n, last := 0, -1
-	for t, k in st.next do if t.trigger == .Random {
+	last := -1
+	for t, k in st.next do if t.trigger == .Random && k != avoid {
 		total += t.weight
-		n += 1
 		last = k
 	}
 	if n < 2 do return last
 	x := chain_rand(p) * total
 	for t, k in st.next {
-		if t.trigger != .Random do continue
+		if t.trigger != .Random || k == avoid do continue
 		x -= t.weight
 		if x < 0 do return k
 	}
@@ -763,7 +786,10 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			// Once per cycle: a step that ends right on the boundary can see it twice.
 			if cycle := int(math.round(boundary / dur)); cycle > p.rolled {
 				p.rolled = cycle
-				if k := chain_roll(p, st); k >= 0 do pick, at, exit = &st.next[k], boundary, k
+				if k := chain_roll(p, st); k >= 0 {
+					pick, at, exit = &st.next[k], boundary, k
+					p.exit_memory[p.state] = i16(k + 1)
+				}
 			}
 		}
 		reroll := false
@@ -816,8 +842,11 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 		return
 	}
 	to := &p.set.chains[t.to_chain].states[t.to_state]
+	if t.to_chain != p.chain do p.exit_memory, p.clip_memory = {}, {}
 	same := t.to_chain == p.chain && t.to_state == p.state
-	pick := chain_pick(p, to, p.clip if same else -1)
+	avoid := p.clip if same else int(p.clip_memory[t.to_state]) - 1 if len(to.clips) >= NO_REPEAT_MIN else -1
+	pick := chain_pick(p, to, avoid)
+	p.clip_memory[t.to_state] = i32(pick + 1)
 	rt_b := rts[pick]
 
 	// Alignment: the jump between where A leaves the hips and where B starts them.

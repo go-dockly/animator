@@ -22,7 +22,8 @@
 //
 // For states with random exits it walks every branch: the seeds above count which exits
 // they took, and an exit they all missed is played from its own state with even odds.
-// Each branch prints its odds and its worst seam, and fails by the same limits.
+// Each branch prints how often it comes up (anim.exit_share) and its worst seam, and
+// fails by the same limits.
 //
 // Exit status 1 if the file doesn't load, a chain doesn't finish, a seam pops more
 // than anim.POP_BAD under any seed, a seam turns the body more than anim.TURN_BAD,

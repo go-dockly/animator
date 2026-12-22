@@ -58,7 +58,7 @@ random_exits_load :: proc(t: ^testing.T) {
 	testing.expect_value(t, idle.chance, 0.25)
 	testing.expect_value(t, idle.next[0].trigger, Trigger.Random)
 	testing.expect_value(t, idle.next[1].weight, 1)
-	testing.expect_value(t, exit_share(idle, 0), 0.75)
+	testing.expect_value(t, exit_share(idle, 0), 0.75) // two exits keep their weights
 	testing.expect_value(t, len(set.flags), 1) // "random" is not a flag
 }
 
@@ -74,6 +74,7 @@ rejects_bad_random_exits :: proc(t: ^testing.T) {
 		{"chance above 1", `"chance": 0.25`, `"chance": 25`},
 		{"weight 0", `"weight": 3`, `"weight": 0`},
 		{"weight on a flag", `"on": "stop"`, `"on": "stop", "weight": 2`},
+		{"repeat on a flag", `"on": "stop"`, `"on": "stop", "repeat": true`},
 		{"at now", `"on": "random", "weight": 3`, `"on": "random", "at": "now"`},
 		{"random and end", `{ "to": "b", "on": "random" }`, `{ "to": "b", "on": "end" }`},
 		{"chance on a one-shot", `"clip": "a", "next": [ { "to": "idle", "on": "end" }`, `"clip": "a", "chance": 0.5, "next": [ { "to": "idle", "on": "random" }`},
@@ -106,7 +107,8 @@ random_exits_replay :: proc(t: ^testing.T) {
 	testing.expect(t, history(set, rts, 8, 1.0 / 60, 60.5) != one)
 }
 
-// Over many cycles the idle leaves a quarter of the time, three in four of those to a.
+// Over many cycles the idle leaves a quarter of the time, three in four of those to a:
+// with only two exits they may repeat, or they would alternate whatever they weigh.
 @(test)
 random_exits_keep_their_odds :: proc(t: ^testing.T) {
 	defer free_all(context.temp_allocator)
@@ -179,4 +181,69 @@ one_shots_always_take_a_random_exit :: proc(t: ^testing.T) {
 		}
 	}
 	testing.expect(t, to_b > 8 && to_done > 8, fmt.tprintf("%d to b, %d done", to_b, to_done))
+}
+
+// The same random exit never comes twice in a row, unless it may; how often each comes
+// is what exit_share says.
+@(test)
+random_exits_do_not_repeat :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	THREE :: `{ "chains": { "main": { "start": "idle", "states": {
+		"idle": { "clip": "loop", "loop": true, "chance": 0.5, "next": [
+			{ "to": "a", "on": "random", "weight": 4 },
+			{ "to": "b", "on": "random", "weight": 2 },
+			{ "to": "c", "on": "random" },
+			{ "to": "done", "on": "stop" } ] },
+		"a": { "clip": "a", "next": [ { "to": "idle", "on": "end" } ] },
+		"b": { "clip": "b", "next": [ { "to": "idle", "on": "end" } ] },
+		"c": { "clip": "b", "next": [ { "to": "idle", "on": "end" } ] } } } } }`
+	a_may, _ := strings.replace(THREE, `"weight": 4`, `"weight": 4, "repeat": true`, 1, context.temp_allocator)
+	for json, i in ([]string{THREE, a_may}) {
+		set, ok := load_json(t, json, clips3())
+		defer chain_set_destroy(set)
+		if !testing.expect(t, ok) do return
+		run := history(set, rts3(), 5, 1.0 / 8, 20000)
+		fidgets, _ := strings.replace_all(run, "i", "", context.temp_allocator)
+		again := [3]int{}
+		count := [3]int{}
+		for k in 0 ..< len(fidgets) {
+			count[fidgets[k] - 'a'] += 1
+			if k > 0 && fidgets[k] == fidgets[k - 1] do again[fidgets[k] - 'a'] += 1
+		}
+		testing.expectf(t, (again[0] > 0) == (i == 1), "a came twice in a row %d times", again[0])
+		testing.expectf(t, again[1] == 0 && again[2] == 0, "b, c came twice in a row %d, %d times", again[1], again[2])
+		idle := &set.chains[0].states[set.chains[0].start]
+		for c, k in count {
+			got, want := f32(c) / f32(len(fidgets)), exit_share(idle, k)
+			testing.expectf(t, near(got, want, 0.02), "exit %d came up %.3f of the time, exit_share says %.3f", k, got, want)
+		}
+	}
+}
+
+// With one random exit there is nothing else to take, so it does repeat; but the state it
+// goes to doesn't play the same clip as last time.
+@(test)
+pools_remember_their_last_clip :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	json := `{ "chains": { "main": { "start": "idle", "states": {
+		"idle": { "clip": "loop", "loop": true, "chance": 1, "next": [
+			{ "to": "fidget", "on": "random" }, { "to": "done", "on": "stop" } ] },
+		"fidget": { "clip": [{ "name": "a", "weight": 9 }, "b", "loop"], "loop": false, "next": [ { "to": "idle", "on": "end" } ] } } } } }`
+	set, ok := load_json(t, json, clips3())
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	rts := rts3()
+	p: Chain_Player
+	chain_start(&p, set, 0, 1)
+	visits, last, prev := 0, -1, p.state
+	for _ in 0 ..< 100 * 8 {
+		chain_update(&p, rts, 1.0 / 8)
+		if p.state != prev && chain_current(&p).name == "fidget" {
+			testing.expectf(t, p.clip != last, "visit %d played clip %d again", visits, p.clip)
+			last = p.clip
+			visits += 1
+		}
+		prev = p.state
+	}
+	testing.expectf(t, visits > 40, "only %d visits", visits)
 }

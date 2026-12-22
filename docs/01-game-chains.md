@@ -84,7 +84,8 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 4. **Random exits.** `"on": "random"` with `weight`, and for loops a `chance` per cycle. Seeded,
    so replays stay identical. chaincheck walks every branch across seeds.
    *Done:* a state's `chance` is rolled once per cycle end, then `weight` picks the exit; flags
-   win over random exits; `random` can't mix with `end` or be an interrupt. The chain
+   win over random exits; with three or more, the same exit never comes twice in a row
+   (`"repeat": true` allows it) and pools don't replay their last visit's clip; `random` can't mix with `end` or be an interrupt. The chain
    `guard_idle` (idle pool, look / stretch / smoke / drink) shows it. chaincheck counts every
    branch over 16 seeds and plays the ones they missed from their own state; it judges facing
    under every seed now, not only seed 1. Sandbox: `-seed=N` replays a seed chaincheck names.

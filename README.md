@@ -228,6 +228,12 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
                       { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 } ] }
   ```
 
+  A state with three or more random exits never takes the same one twice in a row, so a
+  guard doesn't smoke two cigarettes back to back; `"repeat": true` on an exit allows it.
+  A pool of three or more clips likewise skips the clip from its last visit. (With two,
+  the rule would only make them alternate, whatever they weigh.) It evens the odds out a
+  little: chaincheck and the sandbox show how often each exit really comes up.
+
   Flags win over random exits, wherever they are listed, so the game's intent is never
   lost to a roll. Rolls come from the same seed as pool picks: same seed, same flags,
   same run. A state can't mix `"random"` with `"end"`; give that exit a weight too.
