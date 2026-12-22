@@ -198,7 +198,7 @@ gives the movement only.
 
 ## Chains
 
-Moves made of several clips (`stand_unarmed_to_ladder → ladder_unarmed_climb_up → ladder_unarmed_pull_up_ledge`,
+Moves made of several clips (`stand_unarmed_to_ladder → ladder_unarmed_climb_up → ladder_unarmed_to_stand_top`,
 `stand_unarmed_jump_up → air_unarmed_fall → air_unarmed_land | air_unarmed_land_roll`) are described in `chains.json` and
 played by `anim.Chain_Player`. The file holds the graph; the game owns the
 conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
@@ -211,12 +211,27 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
     "enter": { "clip": "stand_unarmed_to_ladder", "next": [ { "to": "climb", "on": "end", "align": "full", "blend": 0.15 } ] },
     "climb": { "clip": "ladder_unarmed_climb_up", "loop": true, "interruptible": true,
                "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.3 } ] },
-    "top":   { "clip": "ladder_unarmed_pull_up_ledge", "next": [ { "to": "done", "on": "end" } ] }
+    "top":   { "clip": "ladder_unarmed_to_stand_top", "next": [ { "to": "done", "on": "end" } ] }
   }
 }
 ```
 
-- `"on": "end"` switches when the clip finishes; any other value is a flag.
+- `"on": "end"` switches when the clip finishes, `"random"` leaves the choice to the
+  player (below); any other value is a flag.
+- `"on": "random"` exits are picked by `"weight"` (default 1) when the clip ends. A
+  looping state also needs a `"chance"`, rolled once at every cycle end:
+
+  ```json5
+  "idle": { "clip": "stand_unarmed_idle_4", "chance": 0.3,          // 30 % a cycle
+            "next": [ { "to": "done", "on": "stop", "at": "cycle_end" },
+                      { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
+                      { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 } ] }
+  ```
+
+  Flags win over random exits, wherever they are listed, so the game's intent is never
+  lost to a roll. Rolls come from the same seed as pool picks: same seed, same flags,
+  same run. A state can't mix `"random"` with `"end"`; give that exit a weight too.
+  chaincheck walks every branch and judges its seam.
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
   loop cycle, so hands and feet are where the next clip expects them.
 - `"align"` keeps the hips where they are at the seam and moves the root

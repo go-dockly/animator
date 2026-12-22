@@ -17,7 +17,8 @@
 // For screenshots and checks without a person at the keyboard:
 //   odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png
 // opens that chain (or -clip=NAME, or -file=PART: the first FBX file whose path
-// contains PART) at that time, saves one frame and quits.
+// contains PART) at that time, saves one frame and quits. -seed=N plays the chain with
+// the pool picks and random exits of that seed, as chaincheck names them.
 package main
 
 import "core:fmt"
@@ -142,6 +143,7 @@ Args :: struct {
 	chain, clip, file, source, cam, shot: string,
 	at:                     f32,
 	has_at:                 bool,
+	seed:                   u64,
 }
 
 parse_args :: proc() -> (a: Args) {
@@ -155,7 +157,8 @@ parse_args :: proc() -> (a: Args) {
 		case "-cam":   a.cam = value
 		case "-shot":  a.shot = value
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
+		case "-seed":  a.seed, _ = strconv.parse_u64(value)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -seed= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
 		}
 	}
 	return
@@ -244,6 +247,7 @@ main :: proc() {
 		if !found do fmt.eprintfln("no FBX file in %s/ matches %s", s.src_dir, args.file)
 	}
 	if args.chain != "" && s.chains != nil {
+		s.opts.seed = args.seed // 0 (not given) becomes 1
 		if i := anim.chain_find(s.chains, args.chain); i >= 0 do select_chain(&s, i)
 		else do fmt.eprintfln("no chain %s", args.chain)
 	}

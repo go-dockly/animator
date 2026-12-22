@@ -46,8 +46,7 @@ timeline, and the pool seed.
    the file), `ladder_unarmed_pull_up_ledge` faces +Z. Meshy's set
    (`ladder_unarmed_climb_up_2`, `ladder_unarmed_to_stand_top`) faces +Z throughout but has
    no entry clip. chaincheck doesn't catch it: it measures the hips, not facing.
-3. *No random branches.* Exits fire on flags or clip end; nothing picks among exits by weight
-   or chance (needed for fidgets and surprises).
+3. ~~*No random branches.*~~ Done (step 4).
 4. *Two-actor scenes* (knife takedown, strangle, shoulder throw: attacker + victim clips exist)
    have no way to start two players together at a fixed offset.
 5. 25 Mixamo clips fit slots but were downloaded in place (no root motion); `shotlist.md`
@@ -84,6 +83,11 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    the rungs.
 4. **Random exits.** `"on": "random"` with `weight`, and for loops a `chance` per cycle. Seeded,
    so replays stay identical. chaincheck walks every branch across seeds.
+   *Done:* a state's `chance` is rolled once per cycle end, then `weight` picks the exit; flags
+   win over random exits; `random` can't mix with `end` or be an interrupt. The chain
+   `guard_idle` (idle pool, look / stretch / smoke / drink) shows it. chaincheck counts every
+   branch over 16 seeds and plays the ones they missed from their own state; it judges facing
+   under every seed now, not only seed 1. Sandbox: `-seed=N` replays a seed chaincheck names.
 5. **Guard behaviour chains.** `guard_patrol`: walk pool with reroll, then at random a look-around,
    a stop, a fidget (smoke, drink, stretch, yawn, chat) and back. `guard_alert`: alarmed →
    suspicious → crouch investigate → search → return, or raise the alarm (game flags:

@@ -72,6 +72,39 @@
         }
       }
     },
+    // Standing about: the idle leaves for a fidget now and then and comes back, until the
+    // game says "stop". The fidgets are loops played once, so they end as they begin.
+    "guard_idle": {
+      "start": "idle",
+      "states": {
+        "idle": {
+          "clip": ["stand_unarmed_idle_4", "stand_unarmed_idle_8"], "reroll": true, "chance": 0.3,
+          "next": [
+            { "to": "done", "on": "stop", "at": "cycle_end" },
+            { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
+            { "to": "stretch", "on": "random", "weight": 2, "align": "horizontal", "blend": 0.3 },
+            { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "look": {
+          "clip": ["stand_unarmed_look_around_nervous", "stand_unarmed_look_back", "stand_unarmed_gesture_look"], "loop": false,
+          "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "stretch": {
+          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch"], "loop": false,
+          "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "smoke": {
+          "clip": "stand_unarmed_smoke", "loop": false,
+          "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "drink": {
+          "clip": "stand_unarmed_guard_drink", "loop": false,
+          "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        }
+      }
+    },
     "run_stop": {
       "start": "run",
       "states": {

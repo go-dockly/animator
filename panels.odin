@@ -595,11 +595,11 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.label(ctx, "")
 		if .CHANGE in mu.checkbox(ctx, "lock feet while they stand (IK)", &s.lock) do apply_holds(s)
 		pooled := false
-		for st in c.states do if len(st.clips) > 1 do pooled = true
+		for st in c.states do if len(st.clips) > 1 || st.chance > 0 do pooled = true
 		if pooled {
-			// Pools pick by the run's seed: step it to see other picks.
+			// Pools and random exits go by the run's seed: step it to see other picks.
 			mu.layout_row(ctx, {UI_KEY_W, 30, 30, -1})
-			coloured(ctx, "pool seed", COL_DIM)
+			coloured(ctx, "seed", COL_DIM)
 			if .SUBMIT in mu.button(ctx, "<") && s.opts.seed > 1 {
 				s.opts.seed -= 1
 				s.run_dirty = true
@@ -622,6 +622,13 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 		any := false
 		for &st, i in c.states {
+			if st.chance > 0 {
+				any = true
+				value_row(ctx, fmt.tprintf("%s random", st.name), fmt.tprintf("%.0f%% a cycle", st.chance * 100) if st.loop else "at its end")
+				for t, k in st.next do if t.trigger == .Random {
+					value_row(ctx, fmt.tprintf("  %.0f%%", anim.exit_share(&st, k) * 100), anim.transition_target(set, s.chain, t))
+				}
+			}
 			exits := anim.state_exits(&st)
 			if len(exits) == 0 do continue
 			any = true

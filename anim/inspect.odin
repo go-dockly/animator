@@ -22,6 +22,7 @@ package anim
 //             the whole contact (lock, feet), easing in and out over SNAP_RAMP steps
 //             around each contact. run_pose moves it there by IK (limbs.odin).
 
+import "core:fmt"
 import "core:math"
 import "core:math/linalg"
 import "core:strings"
@@ -88,6 +89,7 @@ Run_Segment :: struct {
 	facing:       f32,    // degrees: how far the next clip's first pose faces from the last one's (0 for the first segment)
 	cost:         f32,    // centimetres: the join's pose mismatch, desc_cost of the last clip where it left off against the next one's start
 	facing_ok:    bool,   // false if the model lacks a descriptor bone (desc_bones): no facing or cost
+	exit:         int,    // which of the previous state's "next" led here, -1 for a reroll, an interrupt or the first segment
 }
 
 Run_Contact :: struct {
@@ -127,7 +129,8 @@ Run :: struct {
 }
 
 // How the run fires flags: per state of the chain, the cycles a loop plays before
-// leaving and which of its flag exits it takes.
+// leaving and which of its flag exits it takes. The cycles count over the whole run, so
+// an idle that random exits keep leaving and coming back to still ends.
 Run_Options :: struct {
 	chain:  int,
 	seed:   u64, // chain_start's seed: which clips the pools pick
@@ -142,7 +145,9 @@ run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 	resize(&o.cycles, n)
 	resize(&o.exit, n)
 	for i in 0 ..< n {
-		o.cycles[i] = 3
+		// Long enough to see about three random exits.
+		chance := set.chains[chain].states[i].chance
+		o.cycles[i] = clamp(int(math.ceil(3 / chance)), 3, 12) if chance > 0 else 3
 		o.exit[i] = 0
 	}
 }
@@ -173,6 +178,27 @@ state_exits :: proc(st: ^State, allocator := context.temp_allocator) -> []int {
 	return out[:]
 }
 
+// Whether any state of the chain leaves by a random exit.
+chain_has_random :: proc(c: ^Chain) -> bool {
+	for s in c.states do if s.chance > 0 do return true
+	return false
+}
+
+// How likely one of a state's random exits is when the state takes one, 0 .. 1.
+exit_share :: proc(st: ^State, exit: int) -> f32 {
+	total: f32 = 0
+	for t in st.next do if t.trigger == .Random do total += t.weight
+	return st.next[exit].weight / total if total > 0 else 0
+}
+
+// Where a transition goes, as the chain file writes it: "state", "done" or "@chain.state".
+transition_target :: proc(set: ^Chain_Set, chain: int, t: Transition) -> string {
+	if t.to_state == DONE do return "done"
+	name := set.chains[t.to_chain].states[t.to_state].name
+	if t.to_chain == chain do return name
+	return fmt.tprintf("@%s.%s", set.chains[t.to_chain].name, name)
+}
+
 // A facing jump at a seam, degrees, that reads as the character spinning round. Below
 // it, a crossfade hides the difference (a bladed stance against a square one).
 TURN_BAD :: 30
@@ -200,6 +226,10 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 	root: [3]f32
 	yaw: f32
 	last_key := -1
+	// Loop cycles each state of this chain played in earlier visits, and in this one.
+	spent := make([]int, len(set.chains[chain].states), context.temp_allocator)
+	here := 0
+	last: Chain_Player
 
 	for step in 0 ..< RUN_MAX_STEPS {
 		append(&r.steps, Run_Step{player = p, root = root, yaw = yaw})
@@ -213,10 +243,17 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 		// Fire this state's exit once it has played long enough.
 		st := chain_current(&p)
 		key := p.chain * 1000 + p.state
-		if key != last_key {
+		// A new visit: another state, or this one entered again (a reroll keeps its cycles).
+		if key != last_key || (p.time < last.time && p.cycles == 0) {
+			if last_key >= 0 && last.chain == opts.chain {
+				at_end := p.last_exit >= 0 && set.chains[last.chain].states[last.state].next[p.last_exit].trigger == .Random
+				spent[last.state] += here + (1 if at_end else 0)
+			}
 			last_key = key
 			p.flags = {}
 		}
+		here = chain_cycles(&p, rts) if st.loop else 0
+		last = p
 		exits := state_exits(st)
 		if len(exits) > 0 {
 			ours := p.chain == opts.chain
@@ -227,7 +264,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 				// A loop leaves after `want` cycles. A cycle_end exit switches at the end
 				// of the cycle it was raised in, so it goes up during the last one.
 				want := opts.cycles[p.state] if ours else 3
-				done := chain_cycles(&p, rts)
+				done := here + (spent[p.state] if ours else 0)
 				waits := false
 				for tr in st.next do if tr.trigger == .Flag && tr.flag == flag do waits = tr.at == .Cycle_End
 				fire = done >= (want - 1 if waits else want)
@@ -390,7 +427,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 		p := &r.steps[i].player
 		if i > 0 {
 			q := &r.steps[i - 1].player
-			if q.chain == p.chain && q.state == p.state && q.clip == p.clip {
+			if q.chain == p.chain && q.state == p.state && q.clip == p.clip && p.time >= q.time {
 				r.segments[len(r.segments) - 1].count += 1
 				if p.from_clip >= 0 && r.segments[len(r.segments) - 1].blend == i - r.segments[len(r.segments) - 1].first {
 					r.segments[len(r.segments) - 1].blend += 1
@@ -398,8 +435,9 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				continue
 			}
 		}
-		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1}
+		seg := Run_Segment{chain = p.chain, state = p.state, clip = p.clip, first = i, count = 1, exit = -1}
 		if i > 0 {
+			seg.exit = p.last_exit
 			seg.jump = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_jump))
 			seg.align = rig_to_world(rig, turn_model(rig.rts[0], r.steps[i].yaw, p.last_align))
 			if p.from_clip >= 0 do seg.blend = 1
