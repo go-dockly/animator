@@ -191,7 +191,8 @@ looks during the turn, which matters for a guard's view cone.
 It's per clip rather than for every clip because some sets only fit together in the
 file's own frame: `stand_unarmed_to_ladder` turns 175° to face the ladder, and the
 ladder clips after it are recorded facing it, so carrying that turn would spin the
-climb round. chaincheck prints the facing jump at every seam to catch both kinds of
+climb round (ladder_up now turns that clip round with `"turn": 180` instead, to match
+the Meshy exit). chaincheck prints the facing jump at every seam to catch both kinds of
 mismatch. `anim.chain_step` returns the turn with the movement; `chain_update`
 gives the movement only.
 
@@ -241,6 +242,13 @@ conditions. JSON only names flags (`"on": "at_top"`), and the game sets them.
   on clips that only bend the legs (`kneel_unarmed_to_stand_1`); the feet must stay down.
   `"turn_root_motion": true` moves its turn into the character's heading (see
   Turns above).
+  `"turn": 180` faces a whole clip round (degrees, about the hips' start) for clips
+  recorded facing another way than the clips around them.
+
+  Ladder clips have to share a ladder as well as a facing: hands and feet on one
+  upright plane. `ladder_unarmed_climb_up_2` and `_slow` climb a leaning ladder (their
+  feet trail the hands by 26 - 30 cm), so between upright clips they put the body
+  through the rungs. chaincheck fails a chain whose body does that.
 
 Typos fail the whole file with a message naming each one (unknown clip, state,
 flag if you pass `known_flags`, bad `at`/`align`). The file may use comments.

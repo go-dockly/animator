@@ -42,7 +42,7 @@ timeline, and the pool seed.
    turn into the heading; the standing turn clips have it, `turn_left_walk` shows it. It is
    per clip because the ladder set relies on the file's frame (`stand_unarmed_to_ladder`
    turns 175°).
-2. *The ladder chain spins 180° at the top.* `ladder_unarmed_climb_up` faces the ladder (-Z in
+2. ~~*The ladder chain spins 180° at the top.*~~ Done (step 3). `ladder_unarmed_climb_up` faces the ladder (-Z in
    the file), `ladder_unarmed_pull_up_ledge` faces +Z. Meshy's set
    (`ladder_unarmed_climb_up_2`, `ladder_unarmed_to_stand_top`) faces +Z throughout but has
    no entry clip. chaincheck doesn't catch it: it measures the hips, not facing.
@@ -75,6 +75,13 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 3. **Clip option `turn` in `chains.json`** (`"clips": { "x": { "turn": 180 } }`): rotate a clip at
    load. Rebuild `ladder_up` on the Meshy set with the old entry clip turned to match. Acceptance:
    no spin; IK holds still land on the rungs.
+   *Done:* `turn` clip option (`clip_turn_by`). ladder_up = `stand_unarmed_to_ladder` (turn
+   180) → `ladder_unarmed_climb_up` (turn 180) → `ladder_unarmed_to_stand_top`. Facing +2° and
+   0° at the seams, joins 18 and 16 cm. Not the whole Meshy set as planned: its climbs
+   `_2` and `_slow` are on a leaning ladder, which put the body through the rungs between the
+   two upright clips; `_fast` is upright but doesn't loop (57 cm end to start). chaincheck now
+   fails on facing jumps past `anim.TURN_BAD` and on a body more than `anim.THROUGH_BAD` past
+   the rungs.
 4. **Random exits.** `"on": "random"` with `weight`, and for loops a `chance` per cycle. Seeded,
    so replays stay identical. chaincheck walks every branch across seeds.
 5. **Guard behaviour chains.** `guard_patrol`: walk pool with reroll, then at random a look-around,

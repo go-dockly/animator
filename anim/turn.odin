@@ -203,3 +203,22 @@ facing_from :: proc(left_hip, right_hip, left_shoulder, right_shoulder: [3]f32) 
 	// forward = up x right
 	return math.atan2(r.z, -r.x), true
 }
+
+// Turn a whole clip by `yaw` radians about +Y (chains.json's "turn" clip option): every
+// pose and the root motion, about the point under the hips at the first frame, so the
+// clip starts where it did and only faces another way. The rest pose stays: retargeting
+// measures the turn against it. For clip sets recorded facing different ways (one faces
+// the ladder at -Z, the next at +Z). Call before retarget.
+clip_turn_by :: proc(clip: ^Clip, yaw: f32) {
+	nb := len(clip.bones)
+	if nb == 0 || clip.frame_count < 1 || yaw == 0 do return
+	hips := find_clip_bone(clip^, "Hips")
+	pivot: [3]f32
+	if hips >= 0 do pivot = {clip.frames[hips].t.x, 0, clip.frames[hips].t.z}
+	q := yaw_rotation(yaw)
+	for &p in clip.frames {
+		p.t = pivot + yaw_vec(yaw, p.t - pivot)
+		p.r = q * p.r
+	}
+	for &m in clip.root_motion do m = yaw_vec(yaw, m)
+}

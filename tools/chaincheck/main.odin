@@ -9,8 +9,7 @@
 // y up, z forward), the travel per loop cycle, how much each seam pops (the largest
 // change of the hips' movement from one step to the next around the switch), how far
 // the body's facing jumps there (the next clip's first pose against the last one's:
-// a jump past anim.TURN_BAD degrees is the character spinning round; a warning for now,
-// not a failure), the join's pose cost (anim.desc_cost, centimetres, as libgraph ranks
+// a jump past anim.TURN_BAD degrees is the character spinning round, and fails), the join's pose cost (anim.desc_cost, centimetres, as libgraph ranks
 // joins: below anim.DESC_GOOD a short crossfade hides it), and for
 // ladder chains how many hand and foot holds land on the fitted ladder, and whether
 // IK can move every one of them onto its rung (anim.run_pose).
@@ -20,10 +19,12 @@
 // again with seeds 2..SEEDS to find the worst seam any pick produces. A state whose
 // "loop" disagrees with what the converter measured for its clips gets a note.
 //
-// Exit status 1 if the file doesn't load, a chain doesn't finish, or a seam pops more
-// than anim.POP_BAD under any seed, a rerolling pool has a take pair that does, or a
-// ladder pool's takes climb different heights; with -strict also if a hold misses the ladder by more than
-// anim.HOLD_BAD, or IK can't reach a rung by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
+// Exit status 1 if the file doesn't load, a chain doesn't finish, a seam pops more
+// than anim.POP_BAD under any seed, a seam turns the body more than anim.TURN_BAD,
+// the body goes through a ladder by more than anim.THROUGH_BAD, a rerolling pool has a
+// take pair that pops, or a ladder pool's takes climb different heights; with -strict
+// also if a hold misses the ladder by more than anim.HOLD_BAD, or IK can't reach a rung
+// by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
 // under xvfb-run.
 package chaincheck
 
@@ -143,7 +144,6 @@ main :: proc() {
 
 		fmt.printfln("\n== %s  (%.2f s)", c.name, anim.run_duration(&r))
 		problems := make([dynamic]string, context.temp_allocator)
-		warnings := make([dynamic]string, context.temp_allocator)
 		for seg, k in r.segments {
 			st := set.chains[seg.chain].states[seg.state]
 			root := anim.rig_to_world(&rig, r.steps[seg.first].root)
@@ -160,7 +160,7 @@ main :: proc() {
 					turn_mark := ""
 					if abs(seg.facing) >= anim.TURN_BAD {
 						turn_mark = "  <-- TURN"
-						append(&warnings, fmt.tprintf("seam into %s turns the body %.0f deg", name, seg.facing))
+						append(&problems, fmt.tprintf("seam into %s turns the body %.0f deg", name, seg.facing))
 					}
 					fmt.printf("   facing %+.0f deg%s   join %.0f cm", seg.facing, turn_mark, seg.cost)
 				}
@@ -266,9 +266,21 @@ main :: proc() {
 				fmt.print(", all reached")
 			}
 			fmt.println()
+
+			// The body has to stay on its own side of the rungs until it is over the top.
+			th := anim.run_through_report(&r, &rig, &ik)
+			fmt.printf("  body: up to %.1f cm past the rungs", th.worst * 100)
+			if th.worst > 0 {
+				s := &r.steps[th.step].player
+				fmt.printf(" (%s %s at %.2fs)", set.chains[s.chain].states[s.state].name, th.bone, f32(th.step) * anim.RUN_DT)
+			}
+			if th.worst > anim.THROUGH_BAD {
+				fmt.print("  <-- THROUGH")
+				append(&problems, fmt.tprintf("climbs through the ladder: %s %.0f cm past the rungs", th.bone, th.worst * 100))
+			}
+			fmt.println()
 		}
 
-		for w in warnings do fmt.printfln("  warning: %s", w)
 		if len(problems) > 0 {
 			failed += 1
 			for p in problems do fmt.printfln("  FAIL: %s", p)

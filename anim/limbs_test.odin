@@ -214,3 +214,15 @@ feet_stand_on_uneven_ground :: proc(t: ^testing.T) {
 	testing.expect(t, abs(st.drop + 0.1) < 1e-5) // half way after one 50 ms step at rate 10
 	testing.expect(t, abs(ik6.pose[0].translation.y - 0.85) < 1e-5)
 }
+
+// Past the rungs means the far side from the climber, between the rails, below the top.
+@(test)
+body_through_the_ladder_is_measured :: proc(t: ^testing.T) {
+	l := Run_Ladder{ok = true, x = 1, foot_z = 0.5, pitch = 0.25, top = 3, side = 1}
+	testing.expectf(t, near(ladder_through(l, {1, 1, 0.8}), 0.3), "through by %f", ladder_through(l, {1, 1, 0.8}))
+	testing.expect_value(t, ladder_through(l, {1, 1, 0.2}), 0)   // the climber's side
+	testing.expect_value(t, ladder_through(l, {1.4, 1, 0.8}), 0) // beside the rails
+	testing.expect_value(t, ladder_through(l, {1, 3.1, 0.8}), 0) // over the top
+	l.side = -1
+	testing.expectf(t, near(ladder_through(l, {1, 1, 0.2}), 0.3), "climbed from the other side: %f", ladder_through(l, {1, 1, 0.2}))
+}

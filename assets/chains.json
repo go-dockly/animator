@@ -1,7 +1,12 @@
 {
   "clips": {
-    "stand_unarmed_to_ladder": { "vertical_root_motion": true },
-    "ladder_unarmed_climb_up":       { "vertical_root_motion": true },
+    // ladder_up: the Mixamo entry and climb face the ladder at -Z, the Meshy exit at +Z, so
+    // the first two are turned round to match. All three climb an upright ladder, hands and
+    // feet on one plane; ladder_unarmed_climb_up_2 and _slow climb a leaning one (feet 26 -
+    // 30 cm behind the hands) and put the body through the rungs here.
+    "stand_unarmed_to_ladder": { "vertical_root_motion": true, "turn": 180 },
+    "ladder_unarmed_to_stand_top":   { "vertical_root_motion": true },
+    "ladder_unarmed_climb_up":       { "vertical_root_motion": true, "turn": 180 },
     "ladder_unarmed_pull_up_ledge":          { "vertical_root_motion": true },
     "stand_unarmed_turn_left_45":   { "turn_root_motion": true },
     "stand_unarmed_turn_left_45_2": { "turn_root_motion": true },
@@ -34,7 +39,7 @@
           "next": [ { "to": "top", "on": "at_top", "at": "cycle_end", "align": "full", "blend": 0.3 } ]
         },
         "top": {
-          "clip": "ladder_unarmed_pull_up_ledge",
+          "clip": "ladder_unarmed_to_stand_top",
           "next": [ { "to": "done", "on": "end" } ]
         }
       }

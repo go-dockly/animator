@@ -40,6 +40,11 @@ POP_OK   :: 0.02
 POP_BAD  :: 0.05
 HOLD_OK  :: 0.03
 HOLD_BAD :: 0.08
+// A joint this far past the rungs, on the side away from the climber and below the top,
+// is the character climbing through the ladder. Toes and fingers reach a little past
+// a rung they hold.
+THROUGH_BAD :: 0.10
+LADDER_HALF :: 0.22 // half the ladder's width, metres
 
 // Snapping holds onto the fitted ladder: only holds this close to the ladder's plane
 // are on a rung (a foot standing on the platform at the top is not), and the
@@ -106,6 +111,7 @@ Run_Ladder :: struct {
 	foot_phase:  f32, // a rung's height as the feet see it
 	hand_phase:  f32, // the same rung grid, as the hands grip it
 	top:         f32,
+	side:        f32, // which way is through the ladder from the climber: +1 or -1 along world z
 }
 
 Run :: struct {
@@ -497,6 +503,15 @@ run_fit_ladder :: proc(r: ^Run, set: ^Chain_Set, rig: ^Rig) {
 	l^ = Run_Ladder{ok = true, x = fx, foot_z = fz, hand_z = hz, pitch = pitch, foot_phase = fp, hand_phase = hp}
 	for k in r.contacts do if k.chain == r.chain && k.state == c.ladder.state do l.top = max(l.top, k.pos.y)
 	l.top += 2 * pitch
+	// The climber's side is where the hips are during the loop.
+	hips_z: f32 = 0
+	n := 0
+	for s, i in r.steps {
+		if s.player.chain != r.chain || s.player.state != c.ladder.state do continue
+		hips_z += r.hips[i].z
+		n += 1
+	}
+	l.side = 1 if n == 0 || hips_z / f32(n) < fz else -1
 
 	off :: proc(y, phase, pitch: f32) -> f32 {
 		d := y - phase
@@ -518,6 +533,44 @@ run_fit_ladder :: proc(r: ^Run, set: ^Chain_Set, rig: ^Rig) {
 // A hold that misses the fitted ladder (ladder chains only; floor holds never do).
 off_ladder :: proc(r: ^Run, c: Run_Contact) -> bool {
 	return r.ladder.ok && !c.ground && (abs(c.rung_dy) > HOLD_BAD || abs(c.plane_dz) > HOLD_BAD)
+}
+
+// How far a point of the body is past the rungs, metres: on the far side of the plane
+// the feet stand on, between the rails and below the top rung. 0 when it isn't.
+ladder_through :: proc(l: Run_Ladder, p: [3]f32) -> f32 {
+	if !l.ok || abs(p.x - l.x) > LADDER_HALF || p.y > l.top - l.pitch * 0.5 do return 0
+	return max((p.z - l.foot_z) * l.side, 0)
+}
+
+// The worst any joint goes through the ladder over a run, posed as the sandbox plays it
+// (holds snapped and feet locked by IK). Hold distances alone don't show this: a ladder
+// fitted to a loop whose feet trail its hands has every hold on it and the body inside.
+Through_Report :: struct {
+	worst: f32, // metres past the rungs
+	bone:  string,
+	step:  int,
+}
+
+THROUGH_BONES :: [?]string {
+	"Hips", "Spine2", "Head", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm", "LeftHand", "RightHand",
+	"LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase",
+}
+
+run_through_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Through_Report) {
+	if !r.ladder.ok do return
+	run_holds(r, true, true)
+	names := THROUGH_BONES
+	bones: [len(names)]int
+	for name, i in names do bones[i] = model_bone(rig.model, name)
+	for s, i in r.steps {
+		run_pose_ik(r, i, rig, ik)
+		for b, k in bones {
+			if b < 0 do continue
+			w := rig_to_world(rig, s.root + turn_model(rig.rts[0], s.yaw, ik.pose[b].translation))
+			if d := ladder_through(r.ladder, w); d > rep.worst do rep = {d, names[k], i}
+		}
+	}
+	return
 }
 
 // The step a run is at, for a time in seconds.

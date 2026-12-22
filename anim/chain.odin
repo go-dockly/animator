@@ -28,6 +28,9 @@ package anim
 // Clip options (applied to the clips when the file loads):
 //             vertical_root_motion  the root's net rise or drop moves the root, not the
 //                    body (clip_extract_vertical): ladders, climbs, stairs.
+//             turn   degrees: turn the whole clip about the hips' start (clip_turn_by), for
+//                    a clip recorded facing another way than the clips around it.
+//                    Applied first; positive turns towards +X (left), 180 faces it round.
 //             turn_root_motion      the body's turn turns the character's heading, so
 //                    what plays next carries on facing the new way (clip_extract_turn):
 //                    turns, and moves that end facing elsewhere. Leave it off for clips
@@ -177,6 +180,7 @@ Json_Chain :: struct {
 Json_Clip :: struct {
 	vertical_root_motion: bool,
 	turn_root_motion:     bool,
+	turn:                 f32, // degrees
 }
 
 @(private)
@@ -237,6 +241,7 @@ chain_load :: proc(path: string, clips: []Clip, known_flags: []string = nil, all
 			fail(&errors, "clips: no clip named %q", name)
 			continue
 		}
+		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
 		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
 		if opt.turn_root_motion && clips[i].root_yaw == nil do clip_extract_turn(&clips[i], clip_allocator)
 	}

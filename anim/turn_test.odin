@@ -216,3 +216,17 @@ tuned_clips_keep_their_turn :: proc(t: ^testing.T) {
 	testing.expectf(t, near(m.root_yaw[m.frame_count - 1], want), "mirrored track ends at %f, want %f", m.root_yaw[m.frame_count - 1], want)
 	testing.expect(t, net > 0 && want < 0)
 }
+
+// The "turn" clip option faces a clip round about the hips' start: the first pose stays
+// where it was, facing and travel turn with it.
+@(test)
+turn_by_faces_a_clip_round :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	c := test_body("step", 1, no_turn, forward_root)
+	for f in 0 ..< c.frame_count do for i in 0 ..< 5 do c.frames[f * 5 + i].t.x += 0.3 // hips off the origin
+	clip_turn_by(&c, math.PI)
+	y, _ := clip_facing(c, 0)
+	testing.expectf(t, near(abs(y), math.PI, 1e-4), "faces %f", y)
+	testing.expectf(t, near3(c.frames[0].t, {0.3, 1, 0}), "hips start at %v", c.frames[0].t)
+	testing.expectf(t, near3(c.root_motion[c.frame_count - 1], {0, 0, -1}), "travels %v", c.root_motion[c.frame_count - 1])
+}

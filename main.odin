@@ -525,10 +525,9 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 draw_ladder :: proc(l: anim.Run_Ladder) {
 	RAIL :: rl.Color{150, 118, 80, 255}
 	RUNG :: rl.Color{186, 150, 104, 255}
-	HALF :: 0.22
 	// Rungs sit where the feet stand; the rails run just behind them.
 	z := l.foot_z
-	left, right := l.x - HALF, l.x + HALF
+	left, right := l.x - anim.LADDER_HALF, l.x + anim.LADDER_HALF
 	rl.DrawCylinderEx({left, 0, z}, {left, l.top, z}, 0.025, 0.025, 6, RAIL)
 	rl.DrawCylinderEx({right, 0, z}, {right, l.top, z}, 0.025, 0.025, 6, RAIL)
 	first := l.foot_phase - math.floor(l.foot_phase / l.pitch) * l.pitch
