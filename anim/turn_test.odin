@@ -6,7 +6,6 @@ package anim
 import "core:math"
 import "core:strings"
 import "core:testing"
-import rl "vendor:raylib"
 
 // The body at rest, facing +Z (its left is +X): hips, LeftUpLeg, RightUpLeg, LeftArm, RightArm.
 @(private = "file")
@@ -46,12 +45,11 @@ test_body :: proc(name: string, seconds: f32, yaw: proc(f, n: int) -> f32, root:
 test_body_rt :: proc(c: Clip) -> Retarget {
 	n, nb := c.frame_count, len(c.bones)
 	rt := test_rt(c)
-	rt._all = make([]rl.Transform, n * nb, context.temp_allocator)
+	rt._all = make([]Transform, n * nb, context.temp_allocator)
 	for f in 0 ..< n {
 		for i in 0 ..< nb do rt._all[f * nb + i] = {translation = c.frames[f * nb + i].t, rotation = c.frames[f * nb + i].r, scale = 1}
-		rt._poses[f] = &rt._all[f * nb]
+		rt.poses[f] = rt._all[f * nb:(f + 1) * nb]
 	}
-	rt.animation.boneCount = u32(nb)
 	if c.root_yaw != nil {
 		rt.root_yaw = make([]f32, n, context.temp_allocator)
 		copy(rt.root_yaw, c.root_yaw)

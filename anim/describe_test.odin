@@ -5,7 +5,6 @@ package anim
 
 import "core:math"
 import "core:testing"
-import rl "vendor:raylib"
 
 // Standing, facing +Z, its left at +X; feet on the floor, hips at 1 m.
 @(private = "file")
@@ -33,18 +32,15 @@ body_rt :: proc(yaw: f32, speed: f32) -> (rt: Retarget, bones: Desc_Bones) {
 		duration    = 1,
 		correction  = 1,
 		scale       = 1,
-		_all        = make([]rl.Transform, n * nb, context.temp_allocator),
-		_poses      = make([][^]rl.Transform, n, context.temp_allocator),
+		_all        = make([]Transform, n * nb, context.temp_allocator),
+		poses       = make([][]Transform, n, context.temp_allocator),
 	}
 	for b in Desc_Bone do bones[b] = int(b)
 	for f in 0 ..< n {
 		for p, b in STAND do rt._all[f * nb + int(b)] = {translation = yaw_vec(yaw, p), rotation = 1, scale = 1}
-		rt._poses[f] = &rt._all[f * nb]
+		rt.poses[f] = rt._all[f * nb:(f + 1) * nb]
 		rt.root_motion[f] = {0, 0, speed * f32(f) / FPS}
 	}
-	rt.animation.boneCount = u32(nb)
-	rt.animation.keyframeCount = i32(n)
-	rt.animation.keyframePoses = raw_data(rt._poses)
 	return
 }
 

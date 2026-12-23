@@ -1,6 +1,7 @@
 # animator
 
-Sandbox for sharing one animation library across many characters in raylib + Odin.
+Sandbox for sharing one animation library across many characters in Odin, drawn with WebGPU
+([owgpu](https://github.com/go-dockly/owgpu), checked out beside this repo).
 
 Mixamo and Meshy hand out animations as FBX, one file per clip, each baked onto
 their own sample character. Instead of re-rigging every clip onto every
@@ -14,6 +15,14 @@ assets/game_ready/*.fbx  --(tools/fbx2anim, once)-->  assets/anims/*.anim  --(an
 ```
 
 ## Run
+
+Odin (at its pinned commit), wgpu-native and GLFW as
+[owgpu's README](https://github.com/go-dockly/owgpu#toolchain) says, owgpu itself beside
+this repo, and Odin's glTF reader, which does not come built:
+
+```sh
+sh "$(odin root)/vendor/cgltf/src/build_cgltf.sh"
+```
 
 ```sh
 odin run tools/fbx2anim -- assets/game_ready assets/anims   # convert every clip in assets/game_ready/ (re-run when you add clips)
@@ -115,18 +124,23 @@ odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png   # or -clip=N
 
 ## Using it in a game
 
-A game needs two things from `anim`: one **Rig** per character model (every clip
+A game needs two things from `anim`, which knows nothing of windows or graphics: one **Rig** per character model (every clip
 retargeted onto it once, shared by all soldiers on that model) and one
 **Animator** per character. An Animator plays a chain or a plain clip, moves the
 character by the root motion, and reports everything in world metres with Y up;
 the model's own units and axes stay inside the Rig.
 
 ```odin
-import "anim"
+import "../animator/anim"
+import "../animator/model"
+import "../animator/skin"
 
-clips := anim.clip_load_folder("assets/anims")                       // once
+soldier, _ := model.load("assets/soldier.glb")                       // once
+clips := anim.clip_load_folder("assets/anims")
 chains, _ := anim.chain_load("assets/chains.json", &clips)          // before rig_make
-rig, _ := anim.rig_make(soldier_model, clips[:], units_per_metre = 100)
+rig, _ := anim.rig_make(soldier.skeleton, clips[:], units_per_metre = 100)
+skins, _ := skin.init(g)                                             // g: owgpu's device
+mesh := skin.mesh_make(g, &skins, &soldier)
 at_top := anim.chain_flag_id(chains, "at_top")                      // look flags up once
 idle := anim.rig_clip(&rig, "idle")
 
@@ -137,13 +151,20 @@ anim.animator_play_chain(&a, anim.chain_find(chains, "ladder_up"))
 anim.animator_set_flag(&a, at_top, soldier_reached_top)
 anim.animator_update(&a, dt)                 // moves a.position by the root motion, turns a.yaw
 if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
-anim.animator_draw(&a)                       // poses the shared model, draws it here
+skin.add(&skins, &mesh, anim.animator_pose(&a), anim.animator_place(&a))
+
+// once, inside the frame's pass (with depth)
+skin.draw_all(g, &skins, pass, view_proj)
 ```
+
+`animator_pose` is a transform per bone in the model's space and `animator_place` the
+matrix from there to the world, so a game with a renderer of its own can do without
+`skin`: `model.skin_matrices` makes the matrices for the vertices.
 
 `yaw` turns the character about Y (0 faces +Z). `animator_hips` gives the hips in
 world metres, for cameras, picking or line of sight. Underneath, `anim.retarget`
-gives one clip on one model as a plain `rl.ModelAnimation` in the model's own bone
-order, if you want to drive raylib directly.
+gives one clip on one model as plain poses in the model's own bone order
+(`anim.sample_pose` blends between two of them).
 
 ### What retargeting does
 
@@ -345,7 +366,7 @@ anim.chain_start(&p, chains, anim.chain_find(chains, "ladder_up"))
 // every frame
 anim.chain_set_flag(&p, "at_top", soldier_at_top_of_ladder)
 root += anim.chain_update(&p, rts, dt)       // model space, like root_motion_at
-anim.chain_apply(&p, model, rts)
+anim.chain_sample(&p, rts, pose)              // a transform per bone
 if p.done { /* back to locomotion */ }
 ```
 
@@ -362,15 +383,16 @@ rises 0.46 m per cycle plus about 2.26 m for start and top.
 
 ```sh
 odin test anim                                   # synthetic clips: no files, window or GPU
-xvfb-run -a odin run tools/chaincheck            # every chain on the real clips (headless)
+odin test model                                  # the character loader, on player.glb
+odin run tools/chaincheck                        # every chain on the real clips, no window either
 ```
 
 The tests build one-bone clips whose motion they know exactly, and check the
 chain file's validation, transition timing (clip end, cycle-end latching,
 interrupts), root motion across cycle ends, seam alignment with and without
 crossfades, the Rig's units and axes, the Animator, and `run_record`. CI
-(`.github/workflows/tests.yml`) runs vet on every package, the tests, the sandbox
-build and chaincheck on every push to main and every pull request.
+(`.github/workflows/tests.yml`) runs vet on every package, the tests, chaincheck and
+the sandbox (one picture) on every push to main and every pull request.
 
 ### Checking a ladder
 
@@ -404,12 +426,12 @@ locked by IK"); on `player.glb` the slides it takes out are about a centimetre.
 
 **In a game**, `anim.animator_hold(&animator, .Left_Hand, rung_world_point, weight)`
 does the same with the game's own ladders, ledges or steps: the limb bends to put
-the hand or foot on the point when the character is drawn; ease `weight` from 0 to
+the hand or foot on the point when the character is posed; ease `weight` from 0 to
 1 and back, and 0 releases it.
 
 **Uneven ground.** Clips are recorded on a flat floor. Set `animator.ground` to a
 function returning the ground's height at a world x, z (and `ground_user` for its
-data) and the character fits the ground when drawn (`anim.limb_ground`), by how much
+data) and the character fits the ground when posed (`anim.limb_ground`), by how much
 it is lying (from its hips' height over the floor):
 
 - standing or crouching: each foot is raised or lowered by how far the ground under
@@ -437,7 +459,8 @@ the exact fit.
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK, upload |
-| `anim/retarget.odin` | retargeting onto a raylib model |
+| `anim/skeleton.odin` | a character's bones and poses, as plain data |
+| `anim/retarget.odin` | retargeting onto a skeleton |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
 | `anim/animator.odin` | Rig (per model) and Animator (per character): the game's API |
 | `anim/inspect.odin` | playing a chain through: per-frame snapshots, seams, holds, fitted ladder |
@@ -445,11 +468,14 @@ the exact fit.
 | `assets/chains.json` | ladder, fall and run-stop chains |
 | `tools/chaincheck/` | plays every chain, reports seams and holds, fails on pops |
 | `tools/libgraph/` | which clips can follow which across whole libraries: stances, the connected core, dead ends, clips to fix |
-| `main.odin` | sandbox: loading, playback, scene drawing |
+| `model/` | a character's `.glb`: skeleton, mesh, materials; no window or GPU |
+| `skin/` | draws characters with WebGPU, bent to their poses on the GPU |
+| `main.odin` | sandbox: loading, playback, what is in the scene |
+| `view.odin` | sandbox: the camera and the passes of a frame |
 | `panels.odin` | sandbox panels: library, inspector, timeline |
 | `sources.odin` | sandbox Files: listing a folder of FBX files, loading the selected one, rename / trash / undo |
 | `tune.odin` | sandbox Tune: tuning the selection, saving it as .anim |
-| `gui/`, `assets/fonts/` | microui on raylib (from sandtable), JetBrains Mono (OFL) |
+| `gui/` | microui on owgpu's canvas (from sandtable) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib`; `ufbx/c/` is the C source, to rebuild it |
 | `assets/game_ready/` | the clips the game uses, converted into `assets/anims/` (generated, not committed) |
 | `assets/CMU/`, `assets/rokoko/` | mocap datasets, archived once `tools/libsort` has built the library (see `assets/README.md`) |

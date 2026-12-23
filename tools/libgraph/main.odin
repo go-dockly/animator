@@ -31,10 +31,10 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:time"
-import rl "vendor:raylib"
 
 import anim "../../anim"
 import "../../fbxclip"
+import "../../model"
 
 // The descriptor, its bones, stances and the join cost live in package anim
 // (describe.odin), shared with chaincheck's seam check.
@@ -102,16 +102,13 @@ main :: proc() {
 		os.exit(2)
 	}
 
-	rl.SetTraceLogLevel(.WARNING)
-	rl.SetConfigFlags({.WINDOW_HIDDEN})
-	rl.InitWindow(64, 64, "libgraph")
-	defer rl.CloseWindow()
-	model := rl.LoadModel(strings.clone_to_cstring(model_path))
-	if model.skeleton.boneCount == 0 {
-		fmt.eprintfln("%s: no skeleton", model_path)
+	character, model_err := model.load(model_path)
+	if model_err != "" {
+		fmt.eprintfln("%s: %s", model_path, model_err)
 		os.exit(1)
 	}
-	bones, missing := anim.desc_bones(model)
+	skel := character.skeleton
+	bones, missing := anim.desc_bones(skel)
 	if missing != "" {
 		fmt.eprintfln("%s: no bone %s", model_path, missing)
 		os.exit(1)
@@ -123,12 +120,7 @@ main :: proc() {
 	t0 := time.now()
 	files_seen := 0
 	for root in roots {
-		files := rl.LoadDirectoryFilesEx(strings.clone_to_cstring(root, context.temp_allocator), ".fbx", true)
-		paths := make([]string, files.count)
-		for i in 0 ..< files.count do paths[i] = strings.clone(string(files.paths[i]))
-		rl.UnloadDirectoryFiles(files)
-		slice.sort(paths)
-		for path in paths {
+		for path in anim.files_list(root, ".fbx", true) {
 			if max_files >= 0 && files_seen >= max_files do break
 			files_seen += 1
 			rel := path[len(root):]
@@ -147,13 +139,13 @@ main :: proc() {
 				}
 				defer anim.clip_destroy(&clip)
 				if info.still || clip.frame_count < 2 do continue
-				rt, rt_ok := anim.retarget(model, clip)
+				rt, rt_ok := anim.retarget(skel, clip)
 				if !rt_ok {
 					append(&failures, Failure{path = strings.clone(path), err = "cannot retarget"})
 					continue
 				}
 				defer anim.retarget_destroy(&rt)
-				if stand_h == 0 do stand_h = anim.bind_hips_height(model, rt, bones, units)
+				if stand_h == 0 do stand_h = anim.bind_hips_height(skel, rt, bones, units)
 				ci := describe(rt, bones, units, stand_h)
 				ci.id = id
 				ci.source = root
@@ -185,7 +177,7 @@ main :: proc() {
 // --- describing a clip ------------------------------------------------------------
 
 describe :: proc(rt: anim.Retarget, bones: anim.Desc_Bones, units: f32, stand_h: f32) -> (ci: Clip_Info) {
-	n := int(rt.animation.keyframeCount)
+	n := len(rt.poses)
 	ci.duration = rt.duration
 	if len(rt.root_motion) > 0 {
 		root :: proc(rt: anim.Retarget, f: int, units: f32) -> [3]f32 {return linalg.mul(1 / rt.correction, rt.root_motion[f]) / units}

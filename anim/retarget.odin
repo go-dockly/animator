@@ -3,12 +3,9 @@ package anim
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
-import "core:strings"
-import rl "vendor:raylib"
 
-// A clip retargeted onto one model: a ready-to-play rl.ModelAnimation whose
-// keyframe poses follow the model's own bone order, plus the clip's root motion
-// converted to that model's space and size.
+// A clip retargeted onto one model: keyframe poses in the model's own bone order, plus
+// the clip's root motion converted to that model's space and size.
 //
 // How it works, per bone matched by name:
 //   - Only rotations transfer, as a change from the rest pose measured in world
@@ -32,7 +29,7 @@ import rl "vendor:raylib"
 //     shorter character takes shorter steps and its feet don't slide.
 //   - Model bones missing from the clip keep their rest pose relative to their parent.
 Retarget :: struct {
-	animation:   rl.ModelAnimation, // pass to rl.UpdateModelAnimation
+	poses:       [][]Transform,     // per frame, one Transform per bone, model space (sample_pose blends them)
 	root_motion: [][3]f32,          // per frame, model space and units
 	root_yaw:    []f32,             // per frame, heading turned since frame 0, radians (Clip.root_yaw); nil: the clip doesn't turn
 	facing:      []f32,             // per frame, which way the body faces against the heading, radians (rig_make); nil: not measured
@@ -45,8 +42,7 @@ Retarget :: struct {
 	max_align:   f32,               // the largest of those swings, degrees
 	hips:        int,               // model bone index of Hips, -1 if the model has none
 
-	_poses: [][^]rl.Transform,
-	_all:   []rl.Transform,
+	_all: []Transform, // what poses are slices of
 }
 
 ALIGN_MIN_DEGREES       :: 3
@@ -86,16 +82,6 @@ swing :: proc(a, b: [3]f32) -> quaternion128 {
 	}
 	c := linalg.cross(a, b)
 	return linalg.normalize(quaternion(w = 1 + d, x = c.x, y = c.y, z = c.z))
-}
-
-@(private)
-bone_name :: proc(model: rl.Model, i: int) -> string {
-	b := &model.skeleton.bones[i]
-	name := strings.truncate_to_byte(string(b.name[:]), 0)
-	if k := strings.last_index_byte(name, ':'); k >= 0 {
-		name = name[k + 1:]
-	}
-	return name
 }
 
 @(private)
@@ -165,17 +151,14 @@ body_frame :: proc(pos: proc(name: string, user: rawptr) -> ([3]f32, bool), user
 
 @(private)
 Lookup :: struct {
-	model: rl.Model,
+	skel: Skeleton,
 	clip:  Clip,
-	bind:  []rl.Transform,
 }
 
 @(private)
 model_pos :: proc(name: string, user: rawptr) -> ([3]f32, bool) {
 	l := (^Lookup)(user)
-	for i in 0 ..< len(l.bind) {
-		if bone_name(l.model, i) == name do return l.bind[i].translation, true
-	}
+	if i := model_bone(l.skel, name); i >= 0 do return l.skel.rest[i].translation, true
 	return {}, false
 }
 
@@ -201,29 +184,29 @@ upright :: proc(f: Body_Frame) -> Body_Frame {
 }
 
 // Builds the model's version of a clip. Free with retarget_destroy.
-retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) -> (rt: Retarget, ok: bool) {
+retarget :: proc(skel: Skeleton, clip: Clip, allocator := context.allocator) -> (rt: Retarget, ok: bool) {
 	context.allocator = allocator
-	nb := int(model.skeleton.boneCount)
-	if nb == 0 || model.skeleton.bones == nil || model.skeleton.bindPose == nil {
+	nb := len(skel.bones)
+	if nb == 0 || len(skel.rest) != nb {
 		fmt.eprintln("anim: model has no skeleton")
 		return {}, false
 	}
-	bind := model.skeleton.bindPose[:nb]
+	bind := skel.rest
 
 	// Match bones by name.
 	src := make([]int, nb, context.temp_allocator)
 	parent := make([]int, nb, context.temp_allocator)
 	rt.hips = -1
 	for i in 0 ..< nb {
-		if bone_name(model, i) == "Hips" do rt.hips = i
-		src[i] = find_clip_bone(clip, bone_name(model, i))
-		parent[i] = int(model.skeleton.bones[i].parent)
+		if bone_name(skel, i) == "Hips" do rt.hips = i
+		src[i] = find_clip_bone(clip, bone_name(skel, i))
+		parent[i] = skel.bones[i].parent
 		if parent[i] >= nb do parent[i] = -1
 		if src[i] < 0 do rt.missing += 1
 	}
 
 	// Rest-pose positions by name, for the body frames and heights.
-	look := Lookup{model, clip, bind}
+	look := Lookup{skel, clip}
 
 	// C: clip space -> model space.
 	ft := body_frame(model_pos, &look)
@@ -286,17 +269,13 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 		if p := parent[i]; p >= 0 do align[i] = align[p]
 		j := src[i]
 		if j < 0 do continue
-		name := bone_name(model, i)
+		name := bone_name(skel, i)
 		if name == "Hips" do continue // the body's orientation is C's job
 		for next in aim_bones(name) {
 			if next == "" do break
 			jn := find_clip_bone(clip, next)
 			if jn < 0 do continue
-			in_model := -1
-			for m in 0 ..< nb do if bone_name(model, m) == next {
-				in_model = m
-				break
-			}
+			in_model := model_bone(skel, next)
 			if in_model < 0 do continue
 			dt := normalize3(bind[in_model].translation - bind[i].translation)
 			ds := normalize3(rotate(C, clip.bones[jn].rest.t - clip.bones[j].rest.t))
@@ -325,14 +304,14 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 	}
 
 	nf := clip.frame_count
-	rt._all = make([]rl.Transform, nf * nb)
-	rt._poses = make([][^]rl.Transform, nf)
+	rt._all = make([]Transform, nf * nb)
+	rt.poses = make([][]Transform, nf)
 	rt.root_motion = make([][3]f32, nf)
 	cb := len(clip.bones)
 
 	for f in 0 ..< nf {
 		out := rt._all[f * nb:(f + 1) * nb]
-		rt._poses[f] = raw_data(out)
+		rt.poses[f] = out
 		frame := clip.frames[f * cb:(f + 1) * cb]
 		for i in order {
 			j, p := src[i], parent[i]
@@ -355,7 +334,7 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 			} else {
 				pos = out[p].translation + rotate(out[p].rotation, offset[i])
 			}
-			out[i] = rl.Transform{translation = pos, rotation = q, scale = bind[i].scale}
+			out[i] = Transform{translation = pos, rotation = q, scale = bind[i].scale}
 		}
 		rt.root_motion[f] = rotate(C, clip.root_motion[f]) * k
 	}
@@ -365,10 +344,6 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 		copy(rt.root_yaw, clip.root_yaw)
 	}
 
-	rt.animation.boneCount = u32(nb)
-	rt.animation.keyframeCount = i32(nf)
-	rt.animation.keyframePoses = raw_data(rt._poses)
-	copy(rt.animation.name[:31], clip.name)
 	rt.fps = clip.fps
 	rt.duration = clip_duration(clip)
 	rt.correction = C
@@ -379,17 +354,17 @@ retarget :: proc(model: rl.Model, clip: Clip, allocator := context.allocator) ->
 retarget_destroy :: proc(rt: ^Retarget, allocator := context.allocator) {
 	context.allocator = allocator
 	delete(rt._all)
-	delete(rt._poses)
+	delete(rt.poses)
 	delete(rt.root_motion)
 	delete(rt.root_yaw)
 	delete(rt.facing)
 	rt^ = {}
 }
 
-// Keyframe for a time in seconds, for rl.UpdateModelAnimation. Looping wraps;
+// Keyframe for a time in seconds, for sample_pose. Looping wraps;
 // otherwise the last frame holds.
 frame_at :: proc(rt: Retarget, time: f32, loop: bool) -> f32 {
-	last := f32(rt.animation.keyframeCount - 1)
+	last := f32(len(rt.poses) - 1)
 	f := time * rt.fps
 	if loop {
 		return f - last * math.floor(f / last)
@@ -400,7 +375,7 @@ frame_at :: proc(rt: Retarget, time: f32, loop: bool) -> f32 {
 // Root-motion travel since time 0, in model space and units. Looping clips keep
 // adding one cycle's travel per loop.
 root_motion_at :: proc(rt: Retarget, time: f32, loop: bool) -> [3]f32 {
-	last := rt.animation.keyframeCount - 1
+	last := len(rt.poses) - 1
 	f := time * rt.fps
 	cycles: f32 = 0
 	if loop {
@@ -420,10 +395,10 @@ root_motion_at :: proc(rt: Retarget, time: f32, loop: bool) -> [3]f32 {
 hips_at :: proc(rt: Retarget, time: f32, loop: bool) -> [3]f32 {
 	if rt.hips < 0 do return {}
 	f := frame_at(rt, time, loop)
-	last := int(rt.animation.keyframeCount) - 1
+	last := len(rt.poses) - 1
 	i := clamp(int(f), 0, last)
 	j := min(i + 1, last)
-	a := rt._poses[i][rt.hips].translation
-	b := rt._poses[j][rt.hips].translation
+	a := rt.poses[i][rt.hips].translation
+	b := rt.poses[j][rt.hips].translation
 	return a + (b - a) * (f - f32(i))
 }

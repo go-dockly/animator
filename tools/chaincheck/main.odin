@@ -36,8 +36,7 @@
 // rises or sinks by more than CREEP_BAD a cycle, a way out never comes up, a rerolling pool has a
 // take pair that pops, or a ladder pool's takes climb different heights; with -strict
 // also if a hold misses the ladder by more than anim.HOLD_BAD, or IK can't reach a rung
-// by anim.HOLD_OK. Needs a window (raylib loads the model's meshes): headless, run it
-// under xvfb-run.
+// by anim.HOLD_OK. Needs no window.
 package chaincheck
 
 import "core:fmt"
@@ -47,9 +46,9 @@ import "core:os"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
-import rl "vendor:raylib"
 
 import anim "../../anim"
+import "../../model"
 
 SEEDS :: u64(16) // runs per chain with pools or random exits: seed 1 (printed above) and 2 ..= SEEDS
 BRANCH_SEEDS :: u64(256) // tries at walking a state's random exits, starting there
@@ -334,7 +333,7 @@ check_scene :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, ik: ^anim.Lim
 			if t < c.from || t > c.to do continue
 			both := &r.steps[i]
 			mine, other := &both[c.role], &both[.Victim if c.role == .Attacker else .Attacker]
-			d := anim.animator_bone(mine, anim.model_bone(rig.model, anim.LIMB_END_BONES[c.limb])) - anim.animator_bone(other, anim.model_bone(rig.model, c.on))
+			d := anim.animator_bone(mine, anim.model_bone(rig.skel, anim.LIMB_END_BONES[c.limb])) - anim.animator_bone(other, anim.model_bone(rig.skel, c.on))
 			if l := math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z); l > apart do apart, at = l, t
 			anim.chain_sample(&mine.player, rig.rts, ik.pose)
 			h := mine.holds[c.limb]
@@ -381,11 +380,6 @@ main :: proc() {
 		}
 	}
 
-	rl.SetTraceLogLevel(.WARNING)
-	rl.SetConfigFlags({.WINDOW_HIDDEN})
-	rl.InitWindow(64, 64, "chaincheck")
-	defer rl.CloseWindow()
-
 	clips := anim.clip_load_folder(anims_dir)
 	if len(clips) == 0 {
 		fmt.eprintfln("no clips in %s", anims_dir)
@@ -393,15 +387,19 @@ main :: proc() {
 	}
 	set, ok := anim.chain_load(chains_path, &clips)
 	if !ok do os.exit(1)
-	model := rl.LoadModel(strings.clone_to_cstring(model_path))
-	rig, rig_ok := anim.rig_make(model, clips[:], units)
+	character, model_err := model.load(model_path)
+	if model_err != "" {
+		fmt.eprintfln("%s: %s", model_path, model_err)
+		os.exit(1)
+	}
+	rig, rig_ok := anim.rig_make(character.skeleton, clips[:], units)
 	if !rig_ok {
 		fmt.eprintfln("%s: cannot retarget onto this model", model_path)
 		os.exit(1)
 	}
 	fmt.printfln("%s: %d chains, flags %v", chains_path, len(set.chains), set.flags)
 
-	ik := anim.limb_ik_make(model)
+	ik := anim.limb_ik_make(character.skeleton)
 	defer anim.limb_ik_destroy(&ik)
 
 	failed := 0
@@ -468,7 +466,7 @@ main :: proc() {
 					append(&problems, fmt.tprintf("%s: %s %s %.1f cm every cycle", st.name, clips[k].name, "climbs" if m.y > 0 else "sinks", abs(m.y) * 100))
 				}
 			}
-			for k in st.clips do if dead := anim.clip_dead_joints(rig.rts[k], rig.model); len(dead) > 0 {
+			for k in st.clips do if dead := anim.clip_dead_joints(rig.rts[k], rig.skel); len(dead) > 0 {
 				append(&problems, fmt.tprintf("%s: %s: %v never leaves the rest pose: lost in the capture (\"legs\" can replace legs)", st.name, clips[k].name, dead))
 			}
 			if len(st.clips) < 2 do continue

@@ -9,7 +9,6 @@ import "core:fmt"
 import "core:os"
 import "core:slice"
 import "core:strings"
-import rl "vendor:raylib"
 
 import "anim"
 import "fbxclip"
@@ -39,13 +38,10 @@ Source_Clip :: struct {
 // Every .fbx under dir, sorted by path, folders first-come grouped.
 list_sources :: proc(dir: string) -> [dynamic]Source_File {
 	rows := make([dynamic]Source_File)
-	cdir := strings.clone_to_cstring(dir, context.temp_allocator)
-	if !rl.DirectoryExists(cdir) do return rows
-	files := rl.LoadDirectoryFilesEx(cdir, ".fbx", true)
-	defer rl.UnloadDirectoryFiles(files)
+	files := anim.files_list(dir, ".fbx", true)
+	defer anim.files_destroy(files)
 	prefix := strings.trim_right(dir, "/\\")
-	for i in 0 ..< files.count {
-		full := string(files.paths[i])
+	for full in files {
 		rel := full
 		if strings.has_prefix(rel, prefix) do rel = strings.trim_left(rel[len(prefix):], "/\\")
 		if strings.has_prefix(rel, TRASH_DIR + "/") || strings.has_prefix(rel, TRASH_DIR + "\\") do continue
@@ -108,7 +104,7 @@ select_file :: proc(s: ^Sandbox, i: int) {
 	}
 	src.clip, src.info = clip, info
 	src.take = strings.clone(info.take_name)
-	rt, rt_ok := anim.retarget(s.model, src.clip)
+	rt, rt_ok := anim.retarget(s.model.skeleton, src.clip)
 	if !rt_ok {
 		anim.clip_destroy(&src.clip)
 		src.err = strings.clone("could not retarget onto the model")

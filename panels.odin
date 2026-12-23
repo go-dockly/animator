@@ -16,10 +16,11 @@ import "core:fmt"
 import "core:math"
 import "core:slice"
 import "core:strings"
+import "core:time"
 
 import mu "vendor:microui"
-import rl "vendor:raylib"
 
+import "../owgpu/window"
 import "anim"
 import "gui"
 
@@ -87,7 +88,8 @@ group_clips :: proc(clips: []anim.Clip) -> []Clip_Group {
 panels :: proc(ui: ^gui.Ui, s: ^Sandbox) {
 	if !ui.visible do return
 	ctx := ui.ctx
-	w, h := rl.GetScreenWidth(), rl.GetScreenHeight()
+	size := window.size()
+	w, h := i32(size.x), i32(size.y)
 	body_h := h - UI_TIMELINE_H - 3 * UI_MARGIN
 	opts := mu.Options{.NO_CLOSE, .NO_RESIZE}
 
@@ -352,7 +354,7 @@ file_edit :: proc(ctx: ^mu.Context, s: ^Sandbox, r: Source_File) {
 		file_rename(s, string(s.rename[:s.rename_len]))
 		return // the rows changed
 	}
-	if ctx.focus_id == id && rl.IsKeyPressed(.ESCAPE) {
+	if ctx.focus_id == id && window.pressed(.ESCAPE) {
 		mu.set_focus(ctx, 0)
 		s.rename_row = -1 // refill with the current name
 	}
@@ -383,20 +385,18 @@ file_edit :: proc(ctx: ^mu.Context, s: ^Sandbox, r: Source_File) {
 // a single click drops the selection. (microui's own text box has no selection.)
 @(private = "file")
 name_box :: proc(ctx: ^mu.Context, s: ^Sandbox, buf: []u8, n: ^int, all: ^bool) -> mu.Result_Set {
-	@(static) last_click: f64
+	@(static) last_click: time.Tick
 	@(static) last_id: mu.Id
 	id := mu.get_id(ctx, uintptr(&buf[0]))
 	r := mu.layout_next(ctx)
 	over := mu.rect_overlaps_vec2(r, ctx.mouse_pos)
 	if .LEFT in ctx.mouse_pressed_bits && over {
-		now := rl.GetTime()
-		all^ = last_id == id && now - last_click < 0.35
+		now := time.tick_now()
+		all^ = last_id == id && time.duration_seconds(time.tick_diff(last_click, now)) < 0.35
 		last_click, last_id = now, id
 	}
 	if ctx.focus_id == id {
-		mods := rl.IsKeyDown(.LEFT_SHIFT) || rl.IsKeyDown(.RIGHT_SHIFT) || rl.IsKeyDown(.LEFT_SUPER) ||
-			rl.IsKeyDown(.RIGHT_SUPER) || rl.IsKeyDown(.LEFT_CONTROL) || rl.IsKeyDown(.RIGHT_CONTROL)
-		if mods && rl.IsKeyPressed(.A) {
+		if (window.shift_down() || window.cmd_down()) && window.pressed(.A) {
 			all^ = true
 			strings.builder_reset(&ctx.text_input) // not an 'A' in the name
 		}
@@ -882,7 +882,7 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		status = fmt.tprintf("attacker %s   victim %s", a, v)
 	} else if rt := current_rt(s); rt != nil {
 		name := s.clips[s.clip].name if s.mode == .Clip else s.files[s.file].rel
-		status = fmt.tprintf("%s   frame %.1f / %d", name, anim.frame_at(rt^, s.t, s.loop), rt.animation.keyframeCount - 1)
+		status = fmt.tprintf("%s   frame %.1f / %d", name, anim.frame_at(rt^, s.t, s.loop), len(rt.poses) - 1)
 	}
 	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if plays_run(s) else math.mod(s.t, max(total, 1e-4)), total, status))
 
@@ -962,8 +962,8 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	} else if rt := current_rt(s); rt != nil {
 		mu.draw_rect(ctx, {r.x, r.y, r.w, r.h - 12}, STATE_COLORS[0])
 		// A tick every keyframe when they fit, else every 10.
-		every := 1 if f32(r.w) / f32(rt.animation.keyframeCount) > 6 else 10
-		for f := 0; f < int(rt.animation.keyframeCount); f += every {
+		every := 1 if f32(r.w) / f32(len(rt.poses)) > 6 else 10
+		for f := 0; f < len(rt.poses); f += every {
 			x := x_of(r, f32(f) / rt.fps, total)
 			mu.draw_rect(ctx, {x, r.y + r.h - 12, 1, 4 if f % (every * 5) != 0 else 8}, {150, 154, 165, 160})
 		}

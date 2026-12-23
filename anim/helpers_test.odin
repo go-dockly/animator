@@ -7,7 +7,6 @@ package anim
 import "core:fmt"
 import "core:os"
 import "core:testing"
-import rl "vendor:raylib"
 
 FPS :: 30
 
@@ -53,17 +52,14 @@ test_rt :: proc(c: Clip) -> Retarget {
 		correction  = 1,
 		scale       = 1,
 		hips        = 0,
-		_all        = make([]rl.Transform, n, context.temp_allocator),
-		_poses      = make([][^]rl.Transform, n, context.temp_allocator),
+		_all        = make([]Transform, n, context.temp_allocator),
+		poses       = make([][]Transform, n, context.temp_allocator),
 	}
 	for f in 0 ..< n {
 		rt._all[f] = {translation = c.frames[f].t, rotation = 1, scale = 1}
-		rt._poses[f] = &rt._all[f]
+		rt.poses[f] = rt._all[f:f + 1]
 		rt.root_motion[f] = c.root_motion[f]
 	}
-	rt.animation.boneCount = 1
-	rt.animation.keyframeCount = i32(n)
-	rt.animation.keyframePoses = raw_data(rt._poses)
 	return rt
 }
 

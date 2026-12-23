@@ -5,18 +5,15 @@ package anim
 
 import "core:strings"
 import "core:testing"
-import rl "vendor:raylib"
 
 @(private = "file")
-four_bones :: proc() -> (m: rl.Model) {
+four_bones :: proc() -> (skel: Skeleton) {
 	NAMES := [4]string{"Hips", "LeftUpLeg", "RightUpLeg", "Spine"}
-	bones := make([]rl.BoneInfo, 4, context.temp_allocator)
+	bones := make([]Bone, 4, context.temp_allocator)
 	for n, i in NAMES {
-		copy(bones[i].name[:], n)
-		bones[i].parent = -1 if i == 0 else 0
+		bones[i] = {n, -1 if i == 0 else 0}
 	}
-	m.skeleton.boneCount = 4
-	m.skeleton.bones = raw_data(bones)
+	skel.bones = bones
 	return
 }
 
@@ -25,30 +22,27 @@ four_bones :: proc() -> (m: rl.Model) {
 four_rt :: proc(frames: int, at: proc(f: int) -> [3]f32, legs, spine, walk: f32) -> Retarget {
 	HEIGHTS := [4]f32{1, 0.9, 0.9, 1.1}
 	rt := Retarget{fps = FPS, duration = f32(frames - 1) / FPS, correction = 1, scale = 1, hips = 0}
-	rt._all = make([]rl.Transform, frames * 4, context.temp_allocator)
-	rt._poses = make([][^]rl.Transform, frames, context.temp_allocator)
+	rt._all = make([]Transform, frames * 4, context.temp_allocator)
+	rt.poses = make([][]Transform, frames, context.temp_allocator)
 	rt.root_motion = make([][3]f32, frames, context.temp_allocator)
 	for f in 0 ..< frames {
 		for b in 0 ..< 4 do rt._all[f * 4 + b] = {translation = {0, HEIGHTS[b], 0} + at(f), rotation = yaw_rotation(spine if b == 3 else legs), scale = 1}
-		rt._poses[f] = &rt._all[f * 4]
+		rt.poses[f] = rt._all[f * 4:(f + 1) * 4]
 		rt.root_motion[f] = {0, 0, walk * f32(f)}
 	}
-	rt.animation.boneCount = 4
-	rt.animation.keyframeCount = i32(frames)
-	rt.animation.keyframePoses = raw_data(rt._poses)
 	return rt
 }
 
 @(test)
 legs_come_from_the_other_clip :: proc(t: ^testing.T) {
 	defer free_all(context.temp_allocator)
-	model := four_bones()
+	skel := four_bones()
 	// A gesture leaning 20 cm aside; legs that walk 1 cm a frame and bob, and loop after 10.
 	gesture := four_rt(31, proc(f: int) -> [3]f32 {return {0.2, 0, 0}}, 0.3, 0.8, 0)
 	walk := four_rt(11, proc(f: int) -> [3]f32 {return {0, 0.01 * f32(f % 10), 0}}, -0.4, 0.1, 0.01)
-	clip_legs(&gesture, walk, true, model, context.temp_allocator)
+	clip_legs(&gesture, walk, true, skel, context.temp_allocator)
 	for f in 0 ..< 31 {
-		p := gesture._poses[f]
+		p := gesture.poses[f]
 		bob := 0.01 * f32(f % 10)
 		testing.expectf(t, near3(p[0].translation, {0, 1 + bob, 0}, 1e-3) && near3(p[1].translation, {0, 0.9 + bob, 0}, 1e-3), "frame %d: hips %v, thigh %v", f, p[0].translation, p[1].translation)
 		testing.expectf(t, near3(p[3].translation, {0, 1.1 + bob, 0}, 1e-3), "frame %d: the spine is at %v, off the hips", f, p[3].translation)

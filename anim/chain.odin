@@ -115,7 +115,6 @@ import "core:mem/virtual"
 import "core:os"
 import "core:slice"
 import "core:strings"
-import rl "vendor:raylib"
 
 MAX_FLAGS :: 64
 MAX_STATES :: 64 // per chain: the player remembers what each did last
@@ -1213,25 +1212,6 @@ chain_pose :: proc(p: ^Chain_Player, rts: []Retarget) -> (a: int, fa: f32, b: in
 		w = blend_weight(p.blend_time, p.blend_len)
 	}
 	return
-}
-
-// Pose the model for the current state, blending if a crossfade is running.
-chain_apply :: proc(p: ^Chain_Player, model: rl.Model, rts: []Retarget) {
-	a, fa, b, fb, w := chain_pose(p, rts)
-	if w >= 1 {
-		rl.UpdateModelAnimation(model, rts[b].animation, fb)
-	} else if p.from_yaw == 0 {
-		rl.UpdateModelAnimationEx(model, rts[a].animation, fa, rts[b].animation, fb, w)
-	} else {
-		// The outgoing pose turned, as an animation of one frame.
-		pose := make([]rl.Transform, rts[a].animation.boneCount)
-		defer delete(pose)
-		sample_pose(rts[a], fa, pose)
-		turn_pose(rts[a], p.from_yaw, pose)
-		frames := [1][^]rl.Transform{raw_data(pose)}
-		one := rl.ModelAnimation{boneCount = rts[a].animation.boneCount, keyframeCount = 1, keyframePoses = raw_data(frames[:])}
-		rl.UpdateModelAnimationEx(model, one, 0, rts[b].animation, fb, w)
-	}
 }
 
 // Crossfade weight: smoothstep, so the weight starts and stops changing gently and the

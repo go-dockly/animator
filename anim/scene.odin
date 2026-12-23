@@ -257,10 +257,10 @@ contact_weight :: proc(c: Scene_Contact, time: f32) -> f32 {
 // comes from. World metres.
 scene_target :: proc(play: ^Scene_Play, c: Scene_Contact) -> (target: [3]f32, ok: bool) {
 	mine, other := play.actors[c.role], play.actors[.Victim if c.role == .Attacker else .Attacker]
-	on := model_bone(other.rig.model, c.on)
+	on := model_bone(other.rig.skel, c.on)
 	if on < 0 do return {}, false
 	bone := animator_bone(other, on)
-	d := animator_bone(mine, model_bone(mine.rig.model, LIMB_END_BONES[c.limb])) - bone
+	d := animator_bone(mine, model_bone(mine.rig.skel, LIMB_END_BONES[c.limb])) - bone
 	l := linalg.length(d)
 	if l < 1e-4 do return bone, true
 	return bone + d * (min(l, c.gap) / l), true

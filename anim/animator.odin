@@ -2,7 +2,7 @@ package anim
 
 // What a game uses: one Rig per character model, one Animator per character.
 //
-//   rig, _ := anim.rig_make(soldier_model, clips[:], units_per_metre = 100)
+//   rig, _ := anim.rig_make(soldier.skeleton, clips[:], units_per_metre = 100)
 //   at_top := anim.chain_flag_id(chains, "at_top")
 //
 //   a := anim.Animator{rig = &rig, chains = chains, position = {4, 0, 2}}
@@ -12,19 +12,20 @@ package anim
 //   anim.animator_set_flag(&a, at_top, soldier_reached_top)
 //   anim.animator_update(&a, dt)          // moves a.position by the root motion, turns a.yaw
 //   if anim.animator_finished(&a) do anim.animator_play_clip(&a, idle)
-//   anim.animator_draw(&a)                // poses the shared model and draws it
+//   pose  := anim.animator_pose(&a)       // a Transform per bone, for whatever draws him
+//   place := anim.animator_place(&a)      // and where he stands
+//   skin.add(&skins, &soldier, pose, place)
 //
 // Everything an Animator reports is in world metres with Y up; `yaw` turns the
 // character about Y (0 faces +Z). The model's own units and axes stay inside the Rig.
 
 import "core:math"
 import "core:math/linalg"
-import rl "vendor:raylib"
 
 // Shared by every character drawn with the same model: the clips retargeted onto it
 // once. Several soldiers on one model share one Rig.
 Rig :: struct {
-	model:    rl.Model,
+	skel:     Skeleton,     // not owned
 	clips:    []Clip,       // not owned; the slice the rig was made from
 	rts:      []Retarget,   // one per clip, same order
 	to_world: quaternion128, // model space -> character space (Y up, facing +Z)
@@ -34,22 +35,22 @@ Rig :: struct {
 
 // Retarget every clip onto the model. Load chains (chain_load) before this: its clip
 // options change the clips.
-rig_make :: proc(model: rl.Model, clips: []Clip, units_per_metre: f32 = 1, allocator := context.allocator) -> (rig: Rig, ok: bool) {
+rig_make :: proc(skel: Skeleton, clips: []Clip, units_per_metre: f32 = 1, allocator := context.allocator) -> (rig: Rig, ok: bool) {
 	if len(clips) == 0 do return {}, false
-	rig.model = model
+	rig.skel = skel
 	rig.clips = clips
 	rig.scale = 1 / units_per_metre
 	rig.rts = make([]Retarget, len(clips), allocator)
 	for c, i in clips {
-		rt, rt_ok := retarget(model, c, allocator)
+		rt, rt_ok := retarget(skel, c, allocator)
 		if !rt_ok {
 			rig_destroy(&rig, allocator)
 			return {}, false
 		}
 		rig.rts[i] = rt
 	}
-	for c, i in clips do if c.legs > 0 do clip_legs(&rig.rts[i], rig.rts[c.legs - 1], clips[c.legs - 1].loop != .Once, model, allocator)
-	if bones, missing := desc_bones(model); missing == "" {
+	for c, i in clips do if c.legs > 0 do clip_legs(&rig.rts[i], rig.rts[c.legs - 1], clips[c.legs - 1].loop != .Once, skel, allocator)
+	if bones, missing := desc_bones(skel); missing == "" {
 		for &rt in rig.rts do rt.facing = clip_facings(rt, bones, allocator)
 	}
 	rig.to_world = 1 / rig.rts[0].correction
@@ -185,46 +186,38 @@ animator_step :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 	return
 }
 
-// Pose the rig's model for this character and set its transform. The model is shared,
-// so call this right before drawing this character (animator_draw does both).
-animator_pose :: proc(a: ^Animator) {
-	held := a.ground != nil
-	for h in a.holds do if h.weight > 0 do held = true
-	if !held {
-		if a.in_chain {
-			chain_apply(&a.player, a.rig.model, a.rig.rts)
-		} else {
-			rt := a.rig.rts[a.clip]
-			rl.UpdateModelAnimation(a.rig.model, rt.animation, frame_at(rt, a.time, a.loop))
-		}
+// The character's pose now, a Transform per bone in the model's space. It is the rig's
+// own memory, good until the next pose of a character with the same rig.
+animator_pose :: proc(a: ^Animator) -> []Transform {
+	ik := &a.rig.ik
+	if !ik.ready do ik^ = limb_ik_make(a.rig.skel)
+	if a.in_chain {
+		chain_sample(&a.player, a.rig.rts, ik.pose)
 	} else {
-		ik := &a.rig.ik
-		if !ik.ready do ik^ = limb_ik_make(a.rig.model)
-		if a.in_chain {
-			chain_sample(&a.player, a.rig.rts, ik.pose)
-		} else {
-			rt := a.rig.rts[a.clip]
-			sample_pose(rt, frame_at(rt, a.time, a.loop), ik.pose)
-		}
-		// Ground first, so held hands and feet still go where they're held.
-		if a.ground != nil {
-			limb_ground(ik, a.rig, a.ground, a.ground_user, a.position, yaw_rotation(a.yaw), &a.ground_state, a.last_dt)
-		}
-		// World target -> relative to the character, unturned, in model space.
-		unturn := 1 / yaw_rotation(a.yaw)
-		for h, limb in a.holds {
-			if h.weight <= 0 do continue
-			local := linalg.mul(unturn, h.target - a.position)
-			limb_reach(ik, limb, rig_from_world(a.rig, local), h.weight)
-		}
-		limb_ik_upload(ik, a.rig.model)
+		rt := a.rig.rts[a.clip]
+		sample_pose(rt, frame_at(rt, a.time, a.loop), ik.pose)
 	}
-	a.rig.model.transform = rl.QuaternionToMatrix(yaw_rotation(a.yaw) * a.rig.to_world)
+	// Ground first, so held hands and feet still go where they're held.
+	if a.ground != nil {
+		limb_ground(ik, a.rig, a.ground, a.ground_user, a.position, yaw_rotation(a.yaw), &a.ground_state, a.last_dt)
+	}
+	// World target -> relative to the character, unturned, in model space.
+	unturn := 1 / yaw_rotation(a.yaw)
+	for h, limb in a.holds {
+		if h.weight <= 0 do continue
+		local := linalg.mul(unturn, h.target - a.position)
+		limb_reach(ik, limb, rig_from_world(a.rig, local), h.weight)
+	}
+	return ik.pose
 }
 
-animator_draw :: proc(a: ^Animator, tint := rl.WHITE) {
-	animator_pose(a)
-	rl.DrawModel(a.rig.model, a.position, a.rig.scale, tint)
+// The model's space -> the world, for a character standing at `position` with `turn`.
+rig_place :: proc(rig: ^Rig, position: [3]f32, turn: quaternion128) -> matrix[4, 4]f32 {
+	return linalg.matrix4_from_trs(position, turn * rig.to_world, [3]f32{rig.scale, rig.scale, rig.scale})
+}
+
+animator_place :: proc(a: ^Animator) -> matrix[4, 4]f32 {
+	return rig_place(a.rig, a.position, yaw_rotation(a.yaw))
 }
 
 // The hips in world metres (for cameras, picking, line of sight).
@@ -274,7 +267,7 @@ yaw_rotation :: proc(yaw: f32) -> quaternion128 {
 	return quaternion128(linalg.quaternion_angle_axis_f32(yaw, {0, 1, 0}))
 }
 
-// A bone's model-space position in a chain player's pose, blended the way chain_apply
+// A bone's model-space position in a chain player's pose, blended the way chain_sample
 // blends.
 pose_bone :: proc(p: ^Chain_Player, rts: []Retarget, bone: int) -> [3]f32 {
 	if bone < 0 do return {}
@@ -287,10 +280,10 @@ pose_bone :: proc(p: ^Chain_Player, rts: []Retarget, bone: int) -> [3]f32 {
 
 // A bone's model-space position at a fractional keyframe.
 key_bone :: proc(rt: Retarget, frame: f32, bone: int) -> [3]f32 {
-	last := int(rt.animation.keyframeCount) - 1
+	last := len(rt.poses) - 1
 	i := clamp(int(frame), 0, last)
 	j := min(i + 1, last)
-	a := rt.animation.keyframePoses[i][bone].translation
-	b := rt.animation.keyframePoses[j][bone].translation
+	a := rt.poses[i][bone].translation
+	b := rt.poses[j][bone].translation
 	return a + (b - a) * (frame - math.floor(frame) if i < last else 0)
 }

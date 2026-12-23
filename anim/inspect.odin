@@ -26,8 +26,6 @@ import "core:fmt"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
-import "core:strings"
-import rl "vendor:raylib"
 
 RUN_DT        :: f32(1.0 / 60)
 RUN_MAX_STEPS :: 60 * 60 // a chain that hasn't finished after a minute is cut there
@@ -253,23 +251,13 @@ chain_flags :: proc(set: ^Chain_Set, chain: int, allocator := context.temp_alloc
 // it, a crossfade hides the difference (a bladed stance against a square one).
 TURN_BAD :: 30
 
-// A model bone by name, ignoring "mixamorig:"-style prefixes; -1 if missing.
-model_bone :: proc(model: rl.Model, name: string) -> int {
-	for i in 0 ..< int(model.skeleton.boneCount) {
-		n := strings.truncate_to_byte(string(model.skeleton.bones[i].name[:]), 0)
-		if k := strings.last_index_byte(n, ':'); k >= 0 do n = n[k + 1:]
-		if n == name do return i
-	}
-	return -1
-}
-
 run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig: ^Rig) {
 	run_destroy(r)
 	r.chain = chain
 	rts := rig.rts
 
 	bones: [Limb]int
-	for name, l in LIMB_BONES do bones[l] = model_bone(rig.model, name)
+	for name, l in LIMB_BONES do bones[l] = model_bone(rig.skel, name)
 
 	p: Chain_Player
 	chain_start(&p, set, chain, opts.seed)
@@ -410,7 +398,7 @@ run_lock_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Lock_Report) 
 		miss: f32 = 0
 		for i in k.first ..= k.last {
 			rep.largest = max(rep.largest, linalg.length(r.limbs[i][k.limb] - k.pos))
-			miss = max(miss, run_pose_ik(r, i, rig, ik)[k.limb])
+			miss = max(miss, run_pose(r, i, rig, ik)[k.limb])
 		}
 		if miss > HOLD_OK {
 			rep.out_of_reach += 1
@@ -420,24 +408,11 @@ run_lock_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Lock_Report) 
 	return
 }
 
-// Pose the model at a step of the run, with the holds (run_holds) applied by IK when
-// `use_holds` is set. Returns, per limb, how far it stays from where it should be
-// (world metres; 0 when reached).
-run_pose :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK, use_holds: bool) -> (missed: [Limb]f32) {
-	held := false
-	if use_holds && step < len(r.holds) do for off in r.holds[step] do if off != {} do held = true
-	if !held {
-		chain_apply(&r.steps[step].player, rig.model, rig.rts)
-		return
-	}
-	missed = run_pose_ik(r, step, rig, ik)
-	limb_ik_upload(ik, rig.model)
-	return
-}
-
-// The pose of a step with its holds snapped, into ik.pose, without posing the model.
-run_pose_ik :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK) -> (missed: [Limb]f32) {
-	if !ik.ready do ik^ = limb_ik_make(rig.model)
+// The pose of a step of the run, with its holds (run_holds) applied by IK, into ik.pose.
+// Returns, per limb, how far it stays from where it should be (world metres; 0 when
+// reached).
+run_pose :: proc(r: ^Run, step: int, rig: ^Rig, ik: ^Limb_IK) -> (missed: [Limb]f32) {
+	if !ik.ready do ik^ = limb_ik_make(rig.skel)
 	chain_sample(&r.steps[step].player, rig.rts, ik.pose)
 	if step >= len(r.holds) do return
 	for off, limb in r.holds[step] {
@@ -467,7 +442,7 @@ run_snap_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Snap_Report) 
 		rep.holds += 1
 		rep.largest = max(rep.largest, linalg.length([2]f32{k.rung_dy, k.plane_dz}))
 		miss: f32 = 0
-		for i in k.first ..= k.last do miss = max(miss, run_pose_ik(r, i, rig, ik)[k.limb])
+		for i in k.first ..= k.last do miss = max(miss, run_pose(r, i, rig, ik)[k.limb])
 		if miss > HOLD_OK {
 			rep.out_of_reach += 1
 			if miss > rep.worst_miss do rep.worst_miss, rep.worst = miss, k
@@ -479,7 +454,7 @@ run_snap_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Snap_Report) 
 @(private = "file")
 run_segments :: proc(r: ^Run, rig: ^Rig) {
 	n := len(r.steps)
-	bones, missing := desc_bones(rig.model)
+	bones, missing := desc_bones(rig.skel)
 	units := 1 / rig.scale
 	jerk := make([]f32, n, context.temp_allocator)
 	for i in 2 ..< n {
@@ -509,7 +484,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				a, b := rig.rts[p.last_from], rig.rts[p.clip]
 				// A loop left at a cycle end left its last frame, not the first it wraps to.
 				fa := frame_at(a, p.last_from_time, p.last_from_loop)
-				if p.last_from_loop && p.last_from_time > 0 && fa < 1e-3 do fa = f32(a.animation.keyframeCount - 1)
+				if p.last_from_loop && p.last_from_time > 0 && fa < 1e-3 do fa = f32(len(a.poses) - 1)
 				da := describe_at(a, bones, units, fa, clip_floor(a, bones, units))
 				db := describe_at(b, bones, units, 0, clip_floor(b, bones, units))
 				da = desc_turned(da, -p.last_turn) // as seen from the new heading
@@ -664,9 +639,9 @@ run_through_report :: proc(r: ^Run, rig: ^Rig, ik: ^Limb_IK) -> (rep: Through_Re
 	run_holds(r, true, true)
 	names := THROUGH_BONES
 	bones: [len(names)]int
-	for name, i in names do bones[i] = model_bone(rig.model, name)
+	for name, i in names do bones[i] = model_bone(rig.skel, name)
 	for s, i in r.steps {
-		run_pose_ik(r, i, rig, ik)
+		run_pose(r, i, rig, ik)
 		for b, k in bones {
 			if b < 0 do continue
 			w := rig_to_world(rig, s.root + turn_model(rig.rts[0], s.yaw, ik.pose[b].translation))

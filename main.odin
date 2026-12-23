@@ -31,11 +31,16 @@ import "core:math/linalg"
 import "core:os"
 import "core:strconv"
 import "core:strings"
-import rl "vendor:raylib"
-import rlgl "vendor:raylib/rlgl"
+
+import "vendor:glfw"
+
+import "../owgpu/draw"
+import "../owgpu/window"
 
 import "anim"
 import "gui"
+import "model"
+import "skin"
 
 MODEL_PATH            :: "assets/glb/player.glb"
 ANIM_DIR              :: "assets/anims"
@@ -83,7 +88,7 @@ plays_run :: proc(s: ^Sandbox) -> bool {
 }
 
 Sandbox :: struct {
-	model:  rl.Model,
+	model:  model.Model,
 	clips:  []anim.Clip,
 	rig:    anim.Rig, // the clips retargeted onto the model
 	heading: quaternion128, // the character's turn this frame (turn_root_motion clips), set by pose
@@ -115,7 +120,8 @@ Sandbox :: struct {
 	drag:         Drag,
 	show_pins:    bool,
 	ground:       Ground_Kind, // what the character stands on (anim.limb_ground)
-	posed_by_ik:  bool,        // this frame's pose is s.rig.ik.pose (ground, holds)
+	pose:         []anim.Transform, // this frame's, the rig's own memory: posing another man (squad, scene) takes it
+	posed_by_ik:  bool,        // it stands on the ground: not the clip's keyframe
 	ground_state: anim.Ground_State, // eases the ground's changes while playing
 	ground_t:     f32,         // the time ground_state is at
 	handles:      [anim.Limb][3]f32, // hands and feet in the world this frame
@@ -140,7 +146,6 @@ Sandbox :: struct {
 	travel:     bool,
 	held_end:   f32,
 
-	grey: []rl.MaterialMap, // the model's textures in grey, for the second character (swap_textures)
 	show_mesh, show_bones, show_trail, show_contacts, show_ladder, follow: bool,
 	snap:     bool,              // ladder holds moved onto the rungs by IK
 	lock:     bool,              // feet held on one spot while they stand, by IK
@@ -188,31 +193,31 @@ parse_args :: proc() -> (a: Args) {
 
 main :: proc() {
 	args := parse_args()
-	rl.SetConfigFlags({.MSAA_4X_HINT, .WINDOW_RESIZABLE})
-	rl.InitWindow(1600, 900, "animator sandbox")
-	rl.SetExitKey(.KEY_NULL) // ESC quits in the main loop, unless a text box has the keyboard
-	defer rl.CloseWindow()
-	rl.SetTargetFPS(60)
+	character, model_err := model.load(MODEL_PATH)
+	if model_err != "" {
+		fmt.eprintfln("%s: %s", MODEL_PATH, model_err)
+		os.exit(1)
+	}
+	defer model.destroy(&character)
+	g, open := window.open("animator sandbox", 1600, 900, {vsync = true, hidden = args.shot != ""})
+	if !open do os.exit(1)
+	defer window.close()
 
 	s := Sandbox {
 		speed = 1, loop = true, travel = true, playing = true,
 		show_mesh = true, show_trail = true, show_contacts = true, show_ladder = true, follow = true, snap = true, lock = true, show_pins = true,
 		yaw = 0.7, pitch = 0.25, distance = 5,
 	}
-	s.model = rl.LoadModel(MODEL_PATH)
-	defer rl.UnloadModel(s.model)
-	if s.model.skeleton.boneCount == 0 {
-		fmt.eprintfln("%s has no skeleton", MODEL_PATH)
-		return
-	}
+	s.model = character
+	v: View
+	defer view_destroy(&v)
+	if !view_init(&v, g, &s.model) do return
 
 	s.src_dir = args.source if args.source != "" else DEFAULT_SOURCE_DIR
 	s.files = list_sources(s.src_dir)
 	s.src.row = -1
 	s.rename_row = -1
 	defer {
-		for g in s.grey do rl.UnloadTexture(g.texture)
-		delete(s.grey)
 		sources_destroy(&s)
 		for op in s.undo {
 			delete(op.from)
@@ -232,7 +237,7 @@ main :: proc() {
 		delete(clips)
 	}
 	s.clips = clips[:]
-	s.rig = anim.Rig{model = s.model, to_world = 1, scale = 1.0 / MODEL_UNITS_PER_METRE}
+	s.rig = anim.Rig{skel = s.model.skeleton, to_world = 1, scale = 1.0 / MODEL_UNITS_PER_METRE}
 	if len(clips) == 0 {
 		fmt.eprintfln("no clips in %s/ (to convert: odin run tools/fbx2anim -- assets/game_ready %s)", ANIM_DIR, ANIM_DIR)
 		if len(s.files) == 0 {
@@ -247,7 +252,7 @@ main :: proc() {
 		else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 
 		rig_ok: bool
-		s.rig, rig_ok = anim.rig_make(s.model, s.clips, MODEL_UNITS_PER_METRE)
+		s.rig, rig_ok = anim.rig_make(s.model.skeleton, s.clips, MODEL_UNITS_PER_METRE)
 		if !rig_ok do return
 		if s.rig.rts[0].missing > 0 {
 			fmt.printfln("note: %d model bones have no match in the clips and keep their rest pose", s.rig.rts[0].missing)
@@ -299,15 +304,15 @@ main :: proc() {
 	}
 
 	ui: gui.Ui
-	gui.init(&ui)
+	gui.init(&ui, g, &v.canvas)
 	defer gui.destroy(&ui)
 
-	camera := rl.Camera3D{up = {0, 1, 0}, fovy = 45, projection = .PERSPECTIVE}
 	frames := 0
-	for !rl.WindowShouldClose() {
+	for window.poll() {
 		defer free_all(context.temp_allocator)
 		frames += 1
 
+		draw.canvas_begin(&v.canvas, window.size(), window.scale())
 		gui.begin(&ui)
 		s.typing = false
 		panels(&ui, &s)
@@ -320,74 +325,85 @@ main :: proc() {
 
 		// Keys (not while typing in a text box; ESC there leaves the box).
 		if !s.typing {
-			if rl.IsKeyPressed(.ESCAPE) do break
+			if window.pressed(.ESCAPE) do break
 			if s.mode == .File {
-				if rl.IsKeyPressed(.R) do s.focus_rename = true
-				if rl.IsKeyPressed(.DELETE) || rl.IsKeyPressed(.BACKSPACE) do file_trash(&s)
-				if rl.IsKeyPressed(.U) do file_undo(&s)
+				if window.pressed(.R) do s.focus_rename = true
+				if window.pressed(.DELETE) || window.pressed(.BACKSPACE) do file_trash(&s)
+				if window.pressed(.U) do file_undo(&s)
 			}
-			if rl.IsKeyPressed(.SPACE) do s.playing = !s.playing
-			if rl.IsKeyPressed(.HOME) do seek(&s, 0)
-			if rl.IsKeyPressed(.LEFT) || rl.IsKeyPressedRepeat(.LEFT) do step_frames(&s, -1)
-			if rl.IsKeyPressed(.RIGHT) || rl.IsKeyPressedRepeat(.RIGHT) do step_frames(&s, 1)
-			if rl.IsKeyPressed(.LEFT_BRACKET) do seek_seam(&s, -1)
-			if rl.IsKeyPressed(.RIGHT_BRACKET) do seek_seam(&s, 1)
-			if rl.IsKeyPressed(.UP) do select_next(&s, -1)
-			if rl.IsKeyPressed(.DOWN) do select_next(&s, 1)
-			if rl.IsKeyPressed(.F) do s.follow = !s.follow
-			if rl.IsKeyPressed(.B) do s.show_bones = !s.show_bones
-			if rl.IsKeyPressed(.G) do s.ground = Ground_Kind((int(s.ground) + 1) % len(Ground_Kind))
+			if window.pressed(.SPACE) do s.playing = !s.playing
+			if window.pressed(KEY_HOME) do seek(&s, 0)
+			if key_repeats(.LEFT) do step_frames(&s, -1)
+			if key_repeats(.RIGHT) do step_frames(&s, 1)
+			if window.pressed(.LEFT_BRACKET) do seek_seam(&s, -1)
+			if window.pressed(.RIGHT_BRACKET) do seek_seam(&s, 1)
+			if window.pressed(.UP) do select_next(&s, -1)
+			if window.pressed(.DOWN) do select_next(&s, 1)
+			if window.pressed(.F) do s.follow = !s.follow
+			if window.pressed(.B) do s.show_bones = !s.show_bones
+			if window.pressed(.G) do s.ground = Ground_Kind((int(s.ground) + 1) % len(Ground_Kind))
 		}
-		pinning := s.show_pins && !plays_run(&s) && (s.drag.active || !gui.has_mouse(&ui)) && pin_mouse(&s, camera, s.handles, s.have_handles)
+		pinning := s.show_pins && !plays_run(&s) && (s.drag.active || !gui.has_mouse(&ui)) && pin_mouse(&s, v.camera, s.handles, s.have_handles)
 		if !pinning && !gui.has_mouse(&ui) {
-			if rl.IsMouseButtonDown(.LEFT) {
-				d := rl.GetMouseDelta()
+			if window.button_down(.LEFT) {
+				d := window.mouse_delta()
 				s.yaw -= d.x * 0.01
 				s.pitch = clamp(s.pitch + d.y * 0.01, -1.2, 1.4)
 			}
-			s.distance = clamp(s.distance - rl.GetMouseWheelMove() * 0.4, 1.2, 25)
+			s.distance = clamp(s.distance - window.wheel().y * 0.4, 1.2, 25)
 		}
 
-		advance(&s, rl.GetFrameTime())
+		advance(&s, window.dt())
 
 		// Pose and where the character stands.
 		position, hips := pose(&s)
 		s.handles, s.have_handles = pin_handles(&s, position)
 		want := hips if s.follow else s.target
-		s.target = linalg.lerp(s.target, want, min(rl.GetFrameTime() * 8, 1)) if frames > 1 else hips
-		camera.target = s.target
-		camera.position = s.target + [3]f32{math.sin(s.yaw) * math.cos(s.pitch), math.sin(s.pitch), math.cos(s.yaw) * math.cos(s.pitch)} * (s.distance + s.apart)
+		s.target = linalg.lerp(s.target, want, min(window.dt() * 8, 1)) if frames > 1 else hips
+		eye := s.target + [3]f32{math.sin(s.yaw) * math.cos(s.pitch), math.sin(s.pitch), math.cos(s.yaw) * math.cos(s.pitch)} * (s.distance + s.apart)
+		v.camera = camera_make(eye, s.target, window.size())
 
-		rl.BeginDrawing()
-		rl.ClearBackground({30, 32, 38, 255})
-		rl.BeginMode3D(camera)
-		if s.ground == .Flat do rl.DrawGrid(40, 0.5)
-		else do draw_ground(ground_fn(s.ground), s.target)
+		if s.ground == .Flat do draw_grid(&v)
+		else do draw_ground(&v, ground_fn(s.ground), s.target)
 		if s.mode == .Chain {
-			if s.show_ladder && s.run.ladder.ok do draw_ladder(s.run.ladder)
-			if s.show_trail do draw_trail(&s)
+			if s.show_ladder && s.run.ladder.ok do draw_ladder(&v, s.run.ladder)
+			if s.show_trail do draw_trail(&v, &s)
 		}
-		if s.mode == .Scene do draw_scene(&s)
-		else if s.show_mesh do rl.DrawModel(s.model, position, s.rig.scale, rl.WHITE)
-		if s.mode == .Chain && s.squad && s.show_mesh do draw_squad(&s)
-		if s.mode == .Chain && s.show_contacts do draw_contacts(&s)
-		if !plays_run(&s) && s.show_pins && s.have_handles do draw_pin_handles(&s)
-		if s.show_bones && s.mode != .Scene {
-			rlgl.DrawRenderBatchActive()
-			rlgl.DisableDepthTest()
-			draw_bones(s.model, s.heading * s.rig.to_world, position, s.rig.scale)
-			rlgl.DrawRenderBatchActive()
-			rlgl.EnableDepthTest()
+		if s.mode != .Scene && s.pose != nil {
+			place := anim.rig_place(&s.rig, position, s.heading)
+			if s.show_mesh do skin.add(&v.skins, &v.man, s.pose, place)
+			if s.show_bones do draw_bones(&v, s.model.skeleton, s.pose, place)
 		}
-		rl.EndMode3D()
+		if s.mode == .Scene do draw_scene(&v, &s)
+		if s.mode == .Chain && s.squad && s.show_mesh do draw_squad(&v, &s)
+		if s.mode == .Chain && s.show_contacts do draw_contacts(&v, &s)
+		if !plays_run(&s) && s.show_pins && s.have_handles do draw_pin_handles(&v, &s)
 		gui.end(&ui)
-		rl.EndDrawing()
 
-		if args.shot != "" && frames == 3 {
-			rl.TakeScreenshot(strings.clone_to_cstring(args.shot, context.temp_allocator))
-			break
-		}
+		if args.shot != "" && frames == 3 do window.capture(args.shot)
+		f := window.frame_begin() or_continue
+		view_draw(&v, f)
+		if !window.frame_end(f) do os.exit(1)
+		if args.shot != "" && frames == 3 do break
 	}
+}
+
+KEY_HOME :: window.Key(glfw.KEY_HOME) // not among owgpu's names
+
+// Pressed, or held down long enough to repeat.
+key_repeats :: proc(k: window.Key) -> bool {
+	DELAY :: 0.4
+	EVERY :: 0.035 // seconds
+	@(static) held: f32
+	if window.pressed(k) {
+		held = 0
+		return true
+	}
+	if !window.down(k) do return false
+	held += window.dt()
+	if held < DELAY do return false
+	held -= EVERY
+	return true
 }
 
 // ---------------------------------------------------------------------------
@@ -458,28 +474,8 @@ scene_step :: proc(s: ^Sandbox) -> ^[anim.Role]anim.Animator {
 	return &s.scene_run.steps[clamp(int(s.t / anim.RUN_DT + 0.5), 0, n - 1)]
 }
 
-// The victim is drawn with a grey copy of the model's texture, so the tint shows as it is.
-VICTIM_TINT :: rl.Color{255, 165, 95, 255}
-
-// Swaps the model's textures (and plain colours) with their grey copies, made the first time.
-swap_textures :: proc(s: ^Sandbox) {
-	if s.grey == nil {
-		s.grey = make([]rl.MaterialMap, s.model.materialCount)
-		for &g, i in s.grey {
-			m := s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO]
-			image := rl.LoadImageFromTexture(m.texture)
-			defer rl.UnloadImage(image)
-			rl.ImageColorTint(&image, m.color)
-			rl.ImageColorGrayscale(&image)
-			rl.ImageFormat(&image, .UNCOMPRESSED_R8G8B8A8)
-			rl.ImageColorBrightness(&image, 90)
-			g = m
-			g.texture = rl.LoadTextureFromImage(image)
-			g.color = rl.WHITE
-		}
-	}
-	for &g, i in s.grey do g, s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO] = s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO], g
-}
+// On the grey copy of the model (View.victim).
+VICTIM_TINT :: [4]f32{1, 165.0 / 255, 95.0 / 255, 1}
 
 HIGH_CAMERA :: [3]f32{0.7, 0.9, 12} // yaw, pitch, distance: about how a game of this kind looks down
 
@@ -509,25 +505,23 @@ record_squad :: proc(s: ^Sandbox) {
 	}
 }
 
-draw_squad :: proc(s: ^Sandbox) {
+draw_squad :: proc(v: ^View, s: ^Sandbox) {
 	if len(s.squad_steps) == 0 do return
 	men := s.squad_steps[clamp(anim.run_step_at(&s.run, s.t), 0, len(s.squad_steps) - 1)]
-	kept := s.model.transform
-	for &a in men do anim.animator_draw(&a)
-	s.model.transform = kept
+	for &a in men do skin.add(&v.skins, &v.man, anim.animator_pose(&a), anim.animator_place(&a))
 }
 
-draw_scene :: proc(s: ^Sandbox) {
+draw_scene :: proc(v: ^View, s: ^Sandbox) {
 	both := scene_step(s)
 	if both == nil do return
 	for role in anim.Role {
 		a := both[role] // a copy: posing keeps ground state
 		if s.show_mesh {
-			if role == .Victim do swap_textures(s)
-			anim.animator_draw(&a, VICTIM_TINT if role == .Victim else rl.WHITE)
-			if role == .Victim do swap_textures(s)
+			pose, place := anim.animator_pose(&a), anim.animator_place(&a)
+			if role == .Victim do skin.add(&v.skins, &v.victim, pose, place, VICTIM_TINT)
+			else do skin.add(&v.skins, &v.man, pose, place)
 		}
-		if s.show_contacts do for h in a.holds do if h.weight > 0 do rl.DrawSphere(h.target, 0.03, {235, 205, 110, 255})
+		if s.show_contacts do for h in a.holds do if h.weight > 0 do view_ball(v, h.target, 0.03, {235, 205, 110, 255})
 	}
 }
 
@@ -619,13 +613,14 @@ advance :: proc(s: ^Sandbox, dt: f32) {
 	if s.held_end >= REPLAY_PAUSE do seek(s, 0)
 }
 
-// Pose the model for the current time; returns the root's and the hips' world
-// positions in metres.
+// The pose for the current time, into s.pose (nil with nothing to show, or two men);
+// returns the root's and the hips' world positions in metres.
 pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 	s.heading = 1
-	defer s.model.transform = rl.QuaternionToMatrix(s.heading * s.rig.to_world)
+	s.pose = nil
 	ground := ground_fn(s.ground)
 	ik := &s.rig.ik
+	if !ik.ready do ik^ = anim.limb_ik_make(s.model.skeleton)
 	s.posed_by_ik = ground != nil
 	s.apart = 0
 	if s.mode == .Scene {
@@ -642,11 +637,7 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 		position, hips = anim.rig_to_world(&s.rig, s.run.steps[k].root), s.run.hips[k]
 		s.heading = anim.yaw_rotation(s.run.steps[k].yaw)
 		if s.squad do s.apart = SQUAD_GAP * SQUAD * 0.8 // all of them in the picture
-		if ground == nil {
-			anim.run_pose(&s.run, k, &s.rig, ik, s.snap || s.lock)
-			return
-		}
-		anim.run_pose_ik(&s.run, k, &s.rig, ik) // with the holds, if any
+		anim.run_pose(&s.run, k, &s.rig, ik) // with the holds, if any
 	} else {
 		rtp := current_rt(s)
 		if rtp == nil do return
@@ -663,13 +654,10 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 			}
 		}
 		hips = position + linalg.mul(s.heading, anim.rig_to_world(&s.rig, anim.hips_at(rt, s.t, s.loop)))
-		if ground == nil {
-			rl.UpdateModelAnimation(s.model, rt.animation, anim.frame_at(rt, s.t, s.loop))
-			return
-		}
-		if !ik.ready do ik^ = anim.limb_ik_make(s.model)
 		anim.sample_pose(rt, anim.frame_at(rt, s.t, s.loop), ik.pose)
 	}
+	s.pose = ik.pose
+	if ground == nil do return
 	// Stand on the ground: the character's floor is the ground under it.
 	if y, ok := ground(position.x, position.z, nil); ok {
 		position.y += y
@@ -680,7 +668,6 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 	s.ground_t = s.t
 	if !s.playing || dt <= 0 || dt > 0.25 do s.ground_state.ready = false
 	anim.limb_ground(ik, &s.rig, ground, nil, position, s.heading, state = &s.ground_state, dt = dt)
-	anim.limb_ik_upload(ik, s.model)
 	return
 }
 
@@ -688,81 +675,91 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 // Scene drawing
 // ---------------------------------------------------------------------------
 
-draw_ladder :: proc(l: anim.Run_Ladder) {
-	RAIL :: rl.Color{150, 118, 80, 255}
-	RUNG :: rl.Color{186, 150, 104, 255}
+// Twenty metres each way, a line every half metre.
+draw_grid :: proc(v: ^View) {
+	N :: 20
+	STEP :: 0.5
+	for i in -N ..= N {
+		col := [4]u8{127, 127, 127, 255} if i == 0 else [4]u8{191, 191, 191, 255}
+		at := f32(i) * STEP
+		view_line(v, {at, 0, -N * STEP}, {at, 0, N * STEP}, col)
+		view_line(v, {-N * STEP, 0, at}, {N * STEP, 0, at}, col)
+	}
+}
+
+draw_ladder :: proc(v: ^View, l: anim.Run_Ladder) {
+	RAIL :: [4]u8{150, 118, 80, 255}
+	RUNG :: [4]u8{186, 150, 104, 255}
 	// Rungs sit where the feet stand; the rails run just behind them.
 	z := l.foot_z
 	left, right := l.x - anim.LADDER_HALF, l.x + anim.LADDER_HALF
-	rl.DrawCylinderEx({left, 0, z}, {left, l.top, z}, 0.025, 0.025, 6, RAIL)
-	rl.DrawCylinderEx({right, 0, z}, {right, l.top, z}, 0.025, 0.025, 6, RAIL)
+	draw.shape_cylinder(&v.solid, {left, 0, z}, {left, l.top, z}, 0.025, 6, RAIL)
+	draw.shape_cylinder(&v.solid, {right, 0, z}, {right, l.top, z}, 0.025, 6, RAIL)
 	first := l.foot_phase - math.floor(l.foot_phase / l.pitch) * l.pitch
 	if first < 0.1 do first += l.pitch
 	for y := first; y < l.top; y += l.pitch {
-		rl.DrawCylinderEx({left, y, z}, {right, y, z}, 0.016, 0.016, 6, RUNG)
+		draw.shape_cylinder(&v.solid, {left, y, z}, {right, y, z}, 0.016, 6, RUNG)
 	}
 	// Where the hands grip on the same rungs: a faint line per rung.
 	for y := l.hand_phase - math.floor(l.hand_phase / l.pitch) * l.pitch; y < l.top; y += l.pitch {
-		rl.DrawLine3D({left, y, l.hand_z}, {right, y, l.hand_z}, {235, 205, 110, 70})
+		view_line(v, {left, y, l.hand_z}, {right, y, l.hand_z}, {235, 205, 110, 70})
 	}
 }
 
-draw_trail :: proc(s: ^Sandbox) {
+draw_trail :: proc(v: ^View, s: ^Sandbox) {
 	r := &s.run
 	now := anim.run_step_at(r, s.t)
 	for i in 1 ..< len(r.hips) {
-		col := rl.Color{120, 170, 240, 220} if i <= now else rl.Color{120, 170, 240, 60}
-		rl.DrawLine3D(r.hips[i - 1], r.hips[i], col)
+		col := [4]u8{120, 170, 240, 220} if i <= now else [4]u8{120, 170, 240, 60}
+		view_line(v, r.hips[i - 1], r.hips[i], col)
 	}
 }
 
-draw_contacts :: proc(s: ^Sandbox) {
+draw_contacts :: proc(v: ^View, s: ^Sandbox) {
 	r := &s.run
 	now := anim.run_step_at(r, s.t)
 	for c in r.contacts {
-		col := rl.Color{110, 200, 230, 255} if anim.is_foot(c.limb) else rl.Color{235, 205, 110, 255}
+		col := [4]u8{110, 200, 230, 255} if anim.is_foot(c.limb) else [4]u8{235, 205, 110, 255}
 		if anim.off_ladder(r, c) do col = {235, 110, 95, 255}
 		if c.first > now do col.a = 70
 		size: f32 = 0.035 if now >= c.first && now <= c.last else 0.022
-		rl.DrawSphere(c.pos, size, col)
+		view_ball(v, c.pos, size, col)
 	}
 }
 
-draw_bones :: proc(model: rl.Model, to_world: quaternion128, position: [3]f32, scale: f32) {
-	world :: proc(p: [3]f32, to_world: quaternion128, position: [3]f32, scale: f32) -> [3]f32 {
-		return position + linalg.mul(to_world, p) * scale
+draw_bones :: proc(v: ^View, skel: anim.Skeleton, pose: []anim.Transform, place: draw.Mat4) {
+	at :: proc(place: draw.Mat4, t: anim.Transform) -> [3]f32 {
+		return (place * [4]f32{t.translation.x, t.translation.y, t.translation.z, 1}).xyz
 	}
-	for i in 0 ..< int(model.skeleton.boneCount) {
-		p := world(model.currentPose[i].translation, to_world, position, scale)
-		rl.DrawSphere(p, 0.012, rl.GOLD)
-		if parent := int(model.skeleton.bones[i].parent); parent >= 0 {
-			rl.DrawLine3D(world(model.currentPose[parent].translation, to_world, position, scale), p, rl.ORANGE)
-		}
+	for b, i in skel.bones {
+		p := at(place, pose[i])
+		draw.shape_sphere(&v.overlay, p, 0.012, {255, 203, 0, 255}, 8, 8)
+		if b.parent >= 0 do draw.shape_line(&v.overlay, at(place, pose[b.parent]), p, {255, 161, 0, 255})
 	}
 }
 
-// Hands and feet as handles to drag (pins), with depth testing off so they show
-// through the body; a pinned limb at its pin's frames gets a ring.
-draw_pin_handles :: proc(s: ^Sandbox) {
-	rlgl.DrawRenderBatchActive()
-	rlgl.DisableDepthTest()
+// Hands and feet as handles to drag (pins), over the scene so they show through the
+// body; a pinned limb at its pin's frames gets a ring.
+draw_pin_handles :: proc(v: ^View, s: ^Sandbox) {
 	frame := 0
 	if rt := current_rt(s); rt != nil do frame = int(anim.frame_at(rt^, s.t, s.loop) + 0.5)
 	for w, limb in s.handles {
-		col := rl.Color{240, 200, 80, 220} if !anim.is_foot(limb) else rl.Color{110, 190, 250, 220}
-		if s.drag.active && s.pins[s.drag.pin].limb == limb do col = rl.Color{255, 120, 90, 255}
-		rl.DrawSphere(w, 0.035, col)
+		col := [4]u8{240, 200, 80, 220} if !anim.is_foot(limb) else [4]u8{110, 190, 250, 220}
+		if s.drag.active && s.pins[s.drag.pin].limb == limb do col = [4]u8{255, 120, 90, 255}
+		draw.shape_sphere(&v.overlay, w, 0.035, col)
 		for p in s.pins {
 			if p.limb != limb || frame < p.first || frame > p.last do continue
-			rl.DrawCircle3D(w, 0.07, {0, 1, 0}, math.to_degrees(s.yaw), rl.Color{255, 255, 255, 200}) // facing the camera
+			ring :: proc(centre: [3]f32, yaw: f32, i: int) -> [3]f32 { // facing the camera
+				sn, cs := math.sincos(2 * math.PI * f32(i) / 36)
+				return centre + 0.07 * [3]f32{cs * math.cos(yaw), sn, -cs * math.sin(yaw)}
+			}
+			for i in 0 ..< 36 do draw.shape_line(&v.overlay, ring(w, s.yaw, i), ring(w, s.yaw, i + 1), {255, 255, 255, 200})
 		}
 	}
-	rlgl.DrawRenderBatchActive()
-	rlgl.EnableDepthTest()
 }
 
 // The test ground around a point: a shaded surface over 5 x 5 m with grid lines.
-draw_ground :: proc(ground: anim.Ground, around: [3]f32) {
+draw_ground :: proc(v: ^View, ground: anim.Ground, around: [3]f32) {
 	CELL :: 0.1
 	N :: 25 // cells each side
 	cx := math.round(around.x / CELL) * CELL
@@ -777,11 +774,10 @@ draw_ground :: proc(ground: anim.Ground, around: [3]f32) {
 			a, b := at(ground, x0, z0), at(ground, x0 + CELL, z0)
 			c, d := at(ground, x0 + CELL, z0 + CELL), at(ground, x0, z0 + CELL)
 			shade := u8(52 + 10 * ((i + j) & 1))
-			col := rl.Color{shade, shade + 4, shade + 12, 255}
-			rl.DrawTriangle3D(a, d, c, col)
-			rl.DrawTriangle3D(a, c, b, col)
-			if (i % 5) == 0 do rl.DrawLine3D(a + {0, 0.002, 0}, d + {0, 0.002, 0}, rl.Color{120, 125, 140, 255})
-			if (j % 5) == 0 do rl.DrawLine3D(a + {0, 0.002, 0}, b + {0, 0.002, 0}, rl.Color{120, 125, 140, 255})
+			col := [4]u8{shade, shade + 4, shade + 12, 255}
+			draw.shape_quad(&v.solid, a, d, c, b, col)
+			if (i % 5) == 0 do view_line(v, a + {0, 0.002, 0}, d + {0, 0.002, 0}, [4]u8{120, 125, 140, 255})
+			if (j % 5) == 0 do view_line(v, a + {0, 0.002, 0}, b + {0, 0.002, 0}, [4]u8{120, 125, 140, 255})
 		}
 	}
 }

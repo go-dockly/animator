@@ -1,12 +1,12 @@
 // Package anim loads `.anim` clips (made by tools/fbx2anim) and retargets them
-// onto any raylib model whose skeleton uses the same bone names.
+// onto any model whose skeleton uses the same bone names.
 package anim
 
 import "core:fmt"
+import "core:os"
 import "core:math"
 import "core:slice"
 import "core:strings"
-import rl "vendor:raylib"
 
 FORMAT_VERSION :: 1
 
@@ -93,18 +93,15 @@ read_pose :: proc(r: ^Reader) -> Pose {
 // Loads one .anim file. Free with clip_destroy.
 clip_load :: proc(path: string, allocator := context.allocator) -> (clip: Clip, ok: bool) {
 	context.allocator = allocator
-	cpath := strings.clone_to_cstring(path, context.temp_allocator)
-
-	size: i32
-	data := rl.LoadFileData(cpath, &size)
-	if data == nil {
-		fmt.eprintfln("anim: cannot read %s", path)
+	data, err := os.read_entire_file(path, allocator)
+	if err != nil {
+		fmt.eprintfln("anim: cannot read %s: %v", path, err)
 		return {}, false
 	}
-	defer rl.UnloadFileData(data)
+	defer delete(data)
 
-	r := Reader{data = data[:size], ok = true}
-	if size < 24 || string(r.data[:4]) != "ANIM" {
+	r := Reader{data = data, ok = true}
+	if len(data) < 24 || string(r.data[:4]) != "ANIM" {
 		fmt.eprintfln("anim: %s is not an .anim file", path)
 		return {}, false
 	}
@@ -126,7 +123,7 @@ clip_load :: proc(path: string, allocator := context.allocator) -> (clip: Clip, 
 		return {}, false
 	}
 
-	clip.name = strings.clone(string(rl.GetFileNameWithoutExt(cpath)))
+	clip.name = strings.clone(os.stem(path))
 	clip.bones = make([]Clip_Bone, nb)
 	for &b in clip.bones {
 		name := strings.truncate_to_byte(string(r.data[r.off:r.off + 32]), 0)
@@ -186,8 +183,8 @@ clip_save :: proc(clip: Clip, path: string) -> bool {
 	for m in clip.root_motion do for c in m do put_f32(&buf, c)
 	for p in clip.frames do put_pose(&buf, p)
 
-	if !rl.SaveFileData(strings.clone_to_cstring(path, context.temp_allocator), raw_data(buf), i32(len(buf))) {
-		fmt.eprintfln("anim: cannot write %s", path)
+	if err := os.write_entire_file(path, buf[:]); err != nil {
+		fmt.eprintfln("anim: cannot write %s: %v", path, err)
 		return false
 	}
 	return true
@@ -207,10 +204,10 @@ clip_destroy :: proc(clip: ^Clip, allocator := context.allocator) {
 // Loads every .anim in a folder, sorted by name.
 clip_load_folder :: proc(folder: string, allocator := context.allocator) -> [dynamic]Clip {
 	clips := make([dynamic]Clip, allocator)
-	files := rl.LoadDirectoryFilesEx(strings.clone_to_cstring(folder, context.temp_allocator), ".anim", false)
-	defer rl.UnloadDirectoryFiles(files)
-	for i in 0 ..< files.count {
-		if c, ok := clip_load(string(files.paths[i]), allocator); ok {
+	files := files_list(folder, ".anim")
+	defer files_destroy(files)
+	for path in files {
+		if c, ok := clip_load(path, allocator); ok {
 			append(&clips, c)
 		}
 	}

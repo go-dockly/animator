@@ -2,7 +2,6 @@ package anim
 
 import "core:math/linalg"
 import "core:testing"
-import rl "vendor:raylib"
 
 // A Limb_IK for a bare leg (hip, knee, ankle, toe), without a model.
 @(private = "file")
@@ -10,7 +9,7 @@ leg_ik :: proc() -> Limb_IK {
 	ik: Limb_IK
 	parents := []int{-1, 0, 1, 2}
 	pts := [][3]f32{{0, 0.9, 0}, {0, 0.5, 0.05}, {0, 0.1, 0}, {0, 0.05, 0.12}}
-	ik.pose = make([]rl.Transform, 4, context.temp_allocator)
+	ik.pose = make([]Transform, 4, context.temp_allocator)
 	ik.work = make([]Pose, 4, context.temp_allocator)
 	for p, i in pts do ik.pose[i] = {translation = p, rotation = 1, scale = 1}
 	ik.limbs[.Left_Foot] = {ok = true, upper = 0, middle = 1, end = 2, under = ik_limb_map_parents(parents, 0, 1, 2)}
@@ -112,7 +111,7 @@ legs_ik :: proc() -> (ik: Limb_IK, rig: Rig) {
 		{0.1, 0.9, 0}, {0.1, 0.5, 0.05}, {0.1, 0.1, 0}, {0.1, 0.02, 0.12},
 		{-0.1, 0.9, 0}, {-0.1, 0.5, 0.05}, {-0.1, 0.1, 0}, {-0.1, 0.02, 0.12},
 	}
-	ik.pose = make([]rl.Transform, len(pts), context.temp_allocator)
+	ik.pose = make([]Transform, len(pts), context.temp_allocator)
 	ik.work = make([]Pose, len(pts), context.temp_allocator)
 	for p, i in pts do ik.pose[i] = {translation = p, rotation = 1, scale = 1}
 	ik.limbs[.Left_Foot] = {ok = true, upper = 1, middle = 2, end = 3, under = ik_limb_map_parents(parents, 1, 2, 3)}
@@ -132,7 +131,7 @@ lying_ik :: proc() -> (ik: Limb_IK, rig: Rig) {
 		{0.1, 0.12, 0.05}, {0.1, 0.2, 0.45}, {0.1, 0.1, 0.85}, {0.1, 0.2, 0.9},
 		{-0.1, 0.12, 0.05}, {-0.1, 0.2, 0.45}, {-0.1, 0.1, 0.85}, {-0.1, 0.2, 0.9},
 	}
-	ik.pose = make([]rl.Transform, len(pts), context.temp_allocator)
+	ik.pose = make([]Transform, len(pts), context.temp_allocator)
 	ik.work = make([]Pose, len(pts), context.temp_allocator)
 	for p, i in pts do ik.pose[i] = {translation = p, rotation = 1, scale = 1}
 	ik.limbs[.Left_Foot] = {ok = true, upper = 1, middle = 2, end = 3, under = ik_limb_map_parents(parents, 1, 2, 3)}
@@ -149,7 +148,7 @@ a_lying_body_lies_along_the_slope :: proc(t: ^testing.T) {
 	// Rising 20 cm per metre along the body (+Z).
 	slope :: proc(x, z: f32, user: rawptr) -> (f32, bool) {return 0.2 * z, true}
 	ik, rig := lying_ik()
-	before := make([]rl.Transform, len(ik.pose), context.temp_allocator)
+	before := make([]Transform, len(ik.pose), context.temp_allocator)
 	copy(before, ik.pose)
 	limb_ground(&ik, &rig, slope, nil, {0, 0, 0})
 	// Every bone about as high over the slope as it was over the flat floor (the
@@ -225,4 +224,14 @@ body_through_the_ladder_is_measured :: proc(t: ^testing.T) {
 	testing.expect_value(t, ladder_through(l, {1, 3.1, 0.8}), 0) // over the top
 	l.side = -1
 	testing.expectf(t, near(ladder_through(l, {1, 1, 0.2}), 0.3), "climbed from the other side: %f", ladder_through(l, {1, 1, 0.2}))
+}
+
+// q and -q are one rotation: two clips may hold a bone the same way with opposite signs.
+@(test)
+poses_blend_the_shorter_way_round :: proc(t: ^testing.T) {
+	a, b := yaw_rotation(0.2), yaw_rotation(0.6)
+	for to in ([2]quaternion128{b, -b}) {
+		mid := lerp_transform({rotation = a, scale = 1}, {rotation = to, scale = 1}, 0.5)
+		testing.expectf(t, abs(linalg.dot(mid.rotation, yaw_rotation(0.4))) > 1 - 1e-5, "halfway from 0.2 to 0.6 rad: %v", mid.rotation)
+	}
 }

@@ -154,7 +154,7 @@ clip_lead_into :: proc(clip: ^Clip, next: Clip, allocator := context.allocator) 
 // whole turn of every cycle before. 0 for clips that don't turn.
 root_yaw_at :: proc(rt: Retarget, time: f32, loop: bool) -> f32 {
 	if rt.root_yaw == nil do return 0
-	last := rt.animation.keyframeCount - 1
+	last := len(rt.poses) - 1
 	f := time * rt.fps
 	cycles: f32 = 0
 	if loop {
@@ -190,12 +190,12 @@ turn_model :: proc(rt: Retarget, yaw: f32, v: [3]f32) -> [3]f32 {
 // heading instead, which comes to the same.
 root_path_at :: proc(rt: Retarget, time: f32, loop: bool) -> (pos: [3]f32, yaw: f32) {
 	if rt.root_yaw == nil do return root_motion_at(rt, time, loop), 0
-	last := int(rt.animation.keyframeCount) - 1
+	last := len(rt.poses) - 1
 	if last < 1 do return
 	dur := f32(last) / rt.fps
 	// One cycle's travel and turn, then whole cycles, then the part of the last.
 	cycle :: proc(rt: Retarget, upto: f32) -> (pos: [3]f32) {
-		last := int(rt.animation.keyframeCount) - 1
+		last := len(rt.poses) - 1
 		f := clamp(upto * rt.fps, 0, f32(last))
 		for i in 0 ..< last {
 			if f32(i) >= f do break

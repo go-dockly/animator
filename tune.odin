@@ -11,8 +11,8 @@ import "core:fmt"
 import "core:math/linalg"
 import "core:os"
 import "core:strings"
-import rl "vendor:raylib"
 
+import "../owgpu/window"
 import "anim"
 
 // The original clip of the selection and where its retarget lives, nil in Chain mode
@@ -39,7 +39,7 @@ tune_apply :: proc(s: ^Sandbox) {
 	tuned := !anim.tune_is_default(s.tune) || len(s.pins) > 0
 	if tuned do clip = anim.clip_tuned(base^, s.tune, s.pins[:])
 	defer if tuned do anim.clip_destroy(&clip)
-	rt, ok := anim.retarget(s.model, clip)
+	rt, ok := anim.retarget(s.model.skeleton, clip)
 	if !ok do return
 	anim.retarget_destroy(rtp)
 	rtp^ = rt
@@ -123,11 +123,11 @@ pin_handles :: proc(s: ^Sandbox, position: [3]f32) -> (at: [anim.Limb][3]f32, ok
 	rt := current_rt(s)
 	if rt == nil || plays_run(s) do return
 	frame := int(anim.frame_at(rt^, s.t, s.loop) + 0.5)
-	frame = clamp(frame, 0, int(rt.animation.keyframeCount) - 1)
-	poses := rt.animation.keyframePoses[frame]
-	if s.posed_by_ik do poses = raw_data(s.rig.ik.pose) // as drawn: on the ground
+	frame = clamp(frame, 0, len(rt.poses) - 1)
+	poses := rt.poses[frame]
+	if s.posed_by_ik do poses = s.pose // as drawn: on the ground
 	for names, limb in anim.LIMB_CHAINS {
-		b := anim.model_bone(s.model, names[2])
+		b := anim.model_bone(s.model.skeleton, names[2])
 		if b < 0 do return
 		at[limb] = position + linalg.mul(s.heading, anim.rig_to_world(&s.rig, poses[b].translation))
 	}
@@ -139,7 +139,7 @@ pin_handles :: proc(s: ^Sandbox, position: [3]f32) -> (at: [anim.Limb][3]f32, ok
 pin_frame :: proc(s: ^Sandbox) -> int {
 	rt := current_rt(s)
 	if rt == nil do return 0
-	return clamp(int(anim.frame_at(rt^, s.t, s.loop) + 0.5), 0, int(rt.animation.keyframeCount) - 1)
+	return clamp(int(anim.frame_at(rt^, s.t, s.loop) + 0.5), 0, len(rt.poses) - 1)
 }
 
 // A world-space move -> clip metres, for the selection's clip.
@@ -152,28 +152,29 @@ world_to_clip :: proc(s: ^Sandbox, v: [3]f32) -> [3]f32 {
 }
 
 // Mouse handling for pins; returns true while it has the mouse (no camera orbit).
-pin_mouse :: proc(s: ^Sandbox, camera: rl.Camera3D, handles: [anim.Limb][3]f32, have: bool) -> bool {
-	mouse := rl.GetMousePosition()
+pin_mouse :: proc(s: ^Sandbox, camera: Camera, handles: [anim.Limb][3]f32, have: bool) -> bool {
+	mouse := window.mouse()
 	if s.drag.active {
-		if !rl.IsMouseButtonDown(.LEFT) {
+		if !window.button_down(.LEFT) {
 			s.drag.active = false
 			return true
 		}
-		ray := rl.GetScreenToWorldRay(mouse, camera)
-		denom := linalg.dot(ray.direction, s.drag.plane_normal)
+		from, along := camera_ray(camera, mouse)
+		denom := linalg.dot(along, s.drag.plane_normal)
 		if abs(denom) < 1e-6 do return true
-		d := linalg.dot(s.drag.plane_point - ray.position, s.drag.plane_normal) / denom
-		hit := ray.position + ray.direction * d
+		d := linalg.dot(s.drag.plane_point - from, s.drag.plane_normal) / denom
+		hit := from + along * d
 		p := &s.pins[s.drag.pin]
 		p.offset = s.drag.start_offset + world_to_clip(s, hit - s.drag.plane_point)
 		tune_apply(s)
 		return true
 	}
-	if !have || !rl.IsMouseButtonPressed(.LEFT) do return false
+	if !have || !window.button_pressed(.LEFT) do return false
 	best, best_d := anim.Limb(0), f32(PIN_HANDLE_PIXELS)
 	found := false
 	for w, limb in handles {
-		sp := rl.GetWorldToScreen(w, camera)
+		sp, seen := camera_screen(camera, w)
+		if !seen do continue
 		if d := linalg.length(sp - mouse); d < best_d {
 			best, best_d, found = limb, d, true
 		}

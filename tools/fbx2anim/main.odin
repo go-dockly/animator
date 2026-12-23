@@ -23,8 +23,6 @@ package fbx2anim
 
 import "core:fmt"
 import "core:os"
-import "core:strings"
-import rl "vendor:raylib"
 
 import "../../anim"
 import "../../fbxclip"
@@ -98,26 +96,19 @@ main :: proc() {
 		os.exit(1)
 	}
 	in_dir, out_dir := os.args[1], os.args[2]
-	rl.SetTraceLogLevel(.WARNING)
 
-	in_c := strings.clone_to_cstring(in_dir)
-	out_c := strings.clone_to_cstring(out_dir)
-	if !rl.DirectoryExists(in_c) {
+	if !os.is_dir(in_dir) {
 		fmt.eprintfln("input folder %s not found", in_dir)
 		os.exit(1)
 	}
-	if !rl.DirectoryExists(out_c) {
-		_ = rl.MakeDirectory(out_c)
-	}
+	if !os.is_dir(out_dir) do os.make_directory_all(out_dir)
 
-	files := rl.LoadDirectoryFilesEx(in_c, ".fbx", false)
-	defer rl.UnloadDirectoryFiles(files)
+	files := anim.files_list(in_dir, ".fbx")
+	defer anim.files_destroy(files)
 
 	ok, failed := 0, 0
-	for i in 0 ..< files.count {
-		path := string(files.paths[i])
-		stem := string(rl.GetFileNameWithoutExt(files.paths[i]))
-		k, f := convert(path, out_dir, stem)
+	for path in files {
+		k, f := convert(path, out_dir, os.stem(path))
 		ok += k
 		failed += f
 		free_all(context.temp_allocator)

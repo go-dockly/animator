@@ -23,7 +23,6 @@ package anim
 
 import "core:math"
 import "core:math/linalg"
-import rl "vendor:raylib"
 
 DESC_GOOD :: 25 // centimetres: a join a short crossfade with "align" hides
 
@@ -82,9 +81,9 @@ STANCE_NAMES := [Stance]string {
 }
 
 // The model's descriptor bones; `missing` names the first one it lacks ("" if none).
-desc_bones :: proc(model: rl.Model) -> (bones: Desc_Bones, missing: string) {
+desc_bones :: proc(skel: Skeleton) -> (bones: Desc_Bones, missing: string) {
 	for name, b in DESC_BONE_NAMES {
-		bones[b] = model_bone(model, name)
+		bones[b] = model_bone(skel, name)
 		if bones[b] < 0 && missing == "" do missing = name
 	}
 	return
@@ -116,20 +115,20 @@ desc_root_at :: proc(rt: Retarget, frame: f32, units: f32) -> [3]f32 {
 
 // The standing hips height of the model, metres: hips above the lower foot in its
 // bind pose. What stances are measured against.
-bind_hips_height :: proc(model: rl.Model, rt: Retarget, bones: Desc_Bones, units: f32) -> f32 {
-	at :: proc(model: rl.Model, rt: Retarget, b: int, units: f32) -> [3]f32 {
-		return linalg.mul(1 / rt.correction, model.skeleton.bindPose[b].translation) / units
+bind_hips_height :: proc(skel: Skeleton, rt: Retarget, bones: Desc_Bones, units: f32) -> f32 {
+	at :: proc(skel: Skeleton, rt: Retarget, b: int, units: f32) -> [3]f32 {
+		return linalg.mul(1 / rt.correction, skel.rest[b].translation) / units
 	}
-	hips := at(model, rt, bones[.Hips], units)
-	lf := at(model, rt, bones[.Left_Foot], units)
-	rf := at(model, rt, bones[.Right_Foot], units)
+	hips := at(skel, rt, bones[.Hips], units)
+	lf := at(skel, rt, bones[.Left_Foot], units)
+	rf := at(skel, rt, bones[.Right_Foot], units)
 	return hips.y - min(lf.y, rf.y)
 }
 
 // The clip's floor, metres: the lowest any foot, hand or the head gets.
 clip_floor :: proc(rt: Retarget, bones: Desc_Bones, units: f32) -> f32 {
 	floor := max(f32)
-	for f in 0 ..< int(rt.animation.keyframeCount) {
+	for f in 0 ..< len(rt.poses) {
 		for b in DESC_LIMBS do floor = min(floor, desc_at(rt, f32(f), bones[b], units).y)
 	}
 	return floor
@@ -138,7 +137,7 @@ clip_floor :: proc(rt: Retarget, bones: Desc_Bones, units: f32) -> f32 {
 // The descriptor at a (fractional) keyframe. Velocities are central differences over a
 // frame either side, one-sided at the clip's ends; root motion included.
 describe_at :: proc(rt: Retarget, bones: Desc_Bones, units: f32, frame: f32, floor: f32) -> (d: Desc) {
-	n := int(rt.animation.keyframeCount)
+	n := len(rt.poses)
 	last := f32(max(n - 1, 0))
 	f := clamp(frame, 0, last)
 	dt := 1 / max(rt.fps, 1)
@@ -168,7 +167,7 @@ describe_at :: proc(rt: Retarget, bones: Desc_Bones, units: f32, frame: f32, flo
 // Which way the body faces at every frame, radians; frames without a facing (lying on his
 // side) keep the last one's.
 clip_facings :: proc(rt: Retarget, bones: Desc_Bones, allocator := context.allocator) -> []f32 {
-	out := make([]f32, int(rt.animation.keyframeCount), allocator)
+	out := make([]f32, len(rt.poses), allocator)
 	for &y, f in out {
 		got, ok := facing_from(
 			desc_at(rt, f32(f), bones[.Left_Up_Leg], 1), desc_at(rt, f32(f), bones[.Right_Up_Leg], 1),

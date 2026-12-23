@@ -137,7 +137,7 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
   owner applies them with `git am`. Verify that a patch applies to a fresh clone of `main`.
 - Toolchain: Odin `dev-2026-12` (download the release), ufbx built from `ufbx/c/ufbx.c`
   (`clang -c ... && ar rcs ufbx/ufbx.a`), Go for `tools/libsort`, `tools/mixamograb`,
-  `tools/cmurename`. Sandbox and chaincheck need a display: `xvfb-run -a`.
+  `tools/cmurename`. The sandbox needs a display (`xvfb-run -a`), chaincheck does not.
 - Convert before running chains: `odin run tools/fbx2anim -- assets/game_ready assets/anims`.
 - Checks CI runs: `odin check` with `-vet -strict-style` for every package, `odin test anim`,
   `odin test fbxclip`, `odin test .`, `go vet/build/test ./tools/...`, chaincheck.
