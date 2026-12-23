@@ -1,0 +1,78 @@
+package anim
+
+// The upper body of one clip on the legs of another (chains.json's "legs" clip option).
+//
+// Done on the retargeted keyframes, where both clips are on the same skeleton whatever
+// they were captured on. Hips, legs and feet are the other clip's, and so are root motion
+// and turn, as it is the legs that travel. Everything above the hips keeps the way it is turned in the
+// world, so a level head stays level, and moves along with where the hips carry the spine.
+
+import "core:math"
+import "core:math/linalg"
+import rl "vendor:raylib"
+
+// Give `rt` the lower body of `from`, played from its start and round again if it loops.
+clip_legs :: proc(rt: ^Retarget, from: Retarget, loop: bool, model: rl.Model, allocator := context.allocator) {
+	nb := int(rt.animation.boneCount)
+	if rt.hips < 0 || from.hips != rt.hips do return
+	parent :: proc(model: rl.Model, b: int) -> int {return int(model.skeleton.bones[b].parent)}
+
+	// Lower: the hips, what is above them, and the two legs. The spine is the hips' other child.
+	lower := make([]bool, nb, context.temp_allocator)
+	for b := rt.hips; b >= 0; b = parent(model, b) do lower[b] = true
+	legs := [2]int{model_bone(model, "LeftUpLeg"), model_bone(model, "RightUpLeg")}
+	spine := -1
+	for b in 0 ..< nb {
+		for p := b; p >= 0; p = parent(model, p) do if p == legs[0] || p == legs[1] do lower[b] = true
+	}
+	for b in 0 ..< nb do if spine < 0 && !lower[b] && parent(model, b) == rt.hips do spine = b
+	if legs[0] < 0 || legs[1] < 0 || spine < 0 do return
+
+	nf := int(rt.animation.keyframeCount)
+	row := make([]rl.Transform, nb, context.temp_allocator)
+	if rt.root_yaw != nil do delete(rt.root_yaw, allocator)
+	rt.root_yaw = make([]f32, nf, allocator) if from.root_yaw != nil else nil
+	for f in 0 ..< nf {
+		time := f32(f) / rt.fps
+		sample_pose(from, frame_at(from, time, loop), row)
+		pose := rt._poses[f]
+		carried := row[spine].translation - pose[spine].translation
+		for b in 0 ..< nb {
+			if lower[b] do pose[b] = row[b]
+			else do pose[b].translation += carried
+		}
+		rt.root_motion[f] = root_motion_at(from, time, loop)
+		if rt.root_yaw != nil do rt.root_yaw[f] = root_yaw_at(from, time, loop)
+	}
+}
+
+// Joints of the arms and legs that a capture lost: they sit in the rest pose all through
+// a clip in which the rest of him moves. The model's bone names.
+DEAD_JOINT_DEGREES :: 1.5
+clip_dead_joints :: proc(rt: Retarget, model: rl.Model, allocator := context.temp_allocator) -> []string {
+	JOINTS := [?]string{
+		"LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftArm", "RightArm", "LeftForeArm", "RightForeArm",
+	}
+	turned :: proc(a, b: quaternion128) -> f32 {
+		return math.to_degrees(2 * math.acos(min(abs(linalg.dot(linalg.normalize(a), linalg.normalize(b))), 1)))
+	}
+	out := make([dynamic]string, allocator)
+	moves := false
+	bind := model.skeleton.bindPose
+	for name in JOINTS {
+		b := model_bone(model, name)
+		if b < 0 do continue
+		p := int(model.skeleton.bones[b].parent)
+		if p < 0 do continue
+		rest := (1 / bind[p].rotation) * bind[b].rotation
+		first := (1 / rt._poses[0][p].rotation) * rt._poses[0][b].rotation
+		dead := true
+		for f in 0 ..< int(rt.animation.keyframeCount) {
+			now := (1 / rt._poses[f][p].rotation) * rt._poses[f][b].rotation
+			if turned(now, rest) > DEAD_JOINT_DEGREES do dead = false
+			if turned(now, first) > DEAD_JOINT_DEGREES do moves = true
+		}
+		if dead do append(&out, name)
+	}
+	return out[:] if moves else nil
+}

@@ -30,6 +30,8 @@
     // Bigger, to be seen from a camera high above. It doesn't suit every gesture: looking round gains
     // nothing, and putting the cap on takes the hands off the head.
     "stand_unarmed_alarmed":         { "intensity": 75 },
+    // The capture lost his right leg: knee and ankle stuck, the leg stretched out aside.
+    "stand_unarmed_put_on_cap":      { "legs": "stand_unarmed_idle_4" },
     // Moves nobody recorded, made from ones somebody did.
     "stand_unarmed_ready_to_crouch": { "from": "crouch_unarmed_to_stand_2", "reverse": true },
     "crouch_unarmed_to_prone":       { "from": "prone_unarmed_to_crouch", "reverse": true },

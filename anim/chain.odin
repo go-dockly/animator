@@ -44,6 +44,9 @@ package anim
 //             intensity  0..100, 50 as recorded: how big the movements are around their
 //                    average (Tune.intensity), the feet kept where they were. 65 makes a
 //                    small gesture readable from a camera high above.
+//             legs   another clip's name: hips and legs, and the way they travel, come from
+//                    that one, the rest stays (clip_legs). A gesture whose legs were badly captured, or
+//                    one to be made while standing or walking some other way.
 //             turn_root_motion      the body's turn turns the character's heading, so
 //                    what plays next carries on facing the new way (clip_extract_turn):
 //                    turns, and moves that end facing elsewhere. Leave it off for clips
@@ -232,6 +235,7 @@ Json_Clip :: struct {
 	reverse, mirror:      bool,
 	trim:                 [2]f32, // seconds
 	intensity:            Maybe(f32), // 0 .. 100, 50 as recorded
+	legs:                 string, // hips and legs from this clip
 }
 
 @(private)
@@ -486,6 +490,15 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			clips[i] = made
 		}
 		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
+		if opt.legs != "" {
+			j := clip_index(clips, opt.legs)
+			switch {
+			case j < 0:                    fail(&errors, "clips: %q: no clip named %q to take the legs from", name, opt.legs)
+			case j == i:                   fail(&errors, "clips: %q: \"legs\" must be another clip", name)
+			case file.clips[opt.legs].legs != "": fail(&errors, "clips: %q: %q has its legs from another clip itself", name, opt.legs)
+			case:                          clips[i].legs = j + 1
+			}
+		}
 		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
 		if opt.turn_root_motion && clips[i].root_yaw == nil do clip_extract_turn(&clips[i], clip_allocator)
 	}

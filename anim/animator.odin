@@ -48,6 +48,7 @@ rig_make :: proc(model: rl.Model, clips: []Clip, units_per_metre: f32 = 1, alloc
 		}
 		rig.rts[i] = rt
 	}
+	for c, i in clips do if c.legs > 0 do clip_legs(&rig.rts[i], rig.rts[c.legs - 1], clips[c.legs - 1].loop != .Once, model, allocator)
 	if bones, missing := desc_bones(model); missing == "" {
 		for &rt in rig.rts do rt.facing = clip_facings(rt, bones, allocator)
 	}

@@ -288,6 +288,9 @@ own. In the sandbox: `-scene=pipe_takedown`.
 
 More on the file:
 
+- `"legs": "stand_unarmed_idle_4"` on a clip puts its upper body on another clip's hips and legs: for a gesture
+  whose legs the capture lost (the cap), or one to be made while walking. chaincheck fails on a clip with
+  a joint that never leaves the rest pose while the rest of him moves.
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
   loop cycle, so hands and feet are where the next clip expects them.
 - `"align"` keeps the hips where they are at the seam and moves the root

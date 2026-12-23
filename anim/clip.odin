@@ -45,6 +45,7 @@ Clip :: struct {
 	// Per frame: heading turned since frame 0, radians about +Y (positive towards +X), the
 	// turn clip_extract_turn took out of the bones. nil for clips that weren't.
 	root_yaw:    []f32,
+	legs:        int, // 1 + the index of the clip whose hips and legs this one plays on (clip_legs), 0 for its own; not saved
 }
 
 clip_duration :: proc(c: Clip) -> f32 {

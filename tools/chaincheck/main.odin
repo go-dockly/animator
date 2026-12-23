@@ -468,6 +468,9 @@ main :: proc() {
 					append(&problems, fmt.tprintf("%s: %s %s %.1f cm every cycle", st.name, clips[k].name, "climbs" if m.y > 0 else "sinks", abs(m.y) * 100))
 				}
 			}
+			for k in st.clips do if dead := anim.clip_dead_joints(rig.rts[k], rig.model); len(dead) > 0 {
+				append(&problems, fmt.tprintf("%s: %s: %v never leaves the rest pose: lost in the capture (\"legs\" can replace legs)", st.name, clips[k].name, dead))
+			}
 			if len(st.clips) < 2 do continue
 			pooled = true
 			check_pool(&rig, clips[:], c, &st, si, &problems)
