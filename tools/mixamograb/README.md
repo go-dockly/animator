@@ -1,7 +1,7 @@
 # mixamograb
 
 Bulk-downloads Mixamo animations through Mixamo's internal web API, with the export
-settings the animator expects:
+settings the converter expects:
 
 - **Without Skin** (`skin: "false"`): skeleton only
 - **30 FPS**
@@ -11,7 +11,7 @@ settings the animator expects:
 ## Usage
 
 ```bash
-# from the animator repo root
+# from the sandbox repo's root
 export MIXAMO_TOKEN=''
 
           # from the browser: Network tab -> Authorization header

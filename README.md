@@ -1,6 +1,6 @@
-# animator
+# sandbox
 
-Sandbox for sharing one animation library across many characters in Odin, drawn with WebGPU
+For sharing one animation library across many characters in Odin, drawn with WebGPU
 ([owgpu](https://github.com/go-dockly/owgpu), checked out beside this repo).
 
 Mixamo and Meshy hand out animations as FBX, one file per clip, each baked onto
@@ -131,9 +131,9 @@ character by the root motion, and reports everything in world metres with Y up;
 the model's own units and axes stay inside the Rig.
 
 ```odin
-import "../animator/anim"
-import "../animator/model"
-import "../animator/skin"
+import "../sandbox/anim"
+import "../sandbox/model"
+import "../sandbox/skin"
 
 soldier, _ := model.load("assets/soldier.glb")                       // once
 clips := anim.clip_load_folder("assets/anims")
@@ -458,7 +458,7 @@ the exact fit.
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
-| `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK, upload |
+| `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK |
 | `anim/skeleton.odin` | a character's bones and poses, as plain data |
 | `anim/retarget.odin` | retargeting onto a skeleton |
 | `anim/chain.odin` | chains: JSON loading, validation, player |
@@ -482,7 +482,7 @@ the exact fit.
 | `assets/mixamo_todo/`, `assets/meshy_todo/` | inboxes for new downloads; keepers enter `game_ready` through `assets/plan/library.tsv` |
 | `assets/plan/` | the library plan: naming grammar, `library.tsv`, slots, shot list |
 | `tools/libsort/` | builds `game_ready` from `library.tsv`: renames, copies, and rewrites `chains.json` (Go) |
-| `docs/handover/` | hand-overs for new sessions: game chains, and the motion-model track |
+| `docs/` | hand-overs for new sessions: game chains, the motion-model track, filming two people |
 | `tools/cmurename/` | sorts the numbered CMU files into named category folders (Go; `plan.tsv` is the mapping) |
 | `tools/mixamograb/` | bulk Mixamo download (Go) |
 
@@ -513,5 +513,5 @@ clang -c ufbx/c/ufbx.c -o ufbx/c/ufbx.o -O3 -fPIC && ar rcs ufbx/ufbx.a ufbx/c/u
 clang -c ufbx/c/ufbx.c -o ufbx/c/ufbx.obj -target x86_64-pc-windows-msvc -O3 && lib /OUT:ufbx/ufbx.lib ufbx/c/ufbx.obj
 ```
 
-The previous README linked this tutorial series on state machines and animation in raylib:
+A tutorial series on state machines and animation (its code is raylib, the ideas are not):
 https://www.youtube.com/watch?v=Esc4OQwPThE&list=PLM8OyNBEqlLXWOC85N0nWEHI8ujnjXttJ

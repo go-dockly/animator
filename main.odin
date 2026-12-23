@@ -199,7 +199,7 @@ main :: proc() {
 		os.exit(1)
 	}
 	defer model.destroy(&character)
-	g, open := window.open("animator sandbox", 1600, 900, {vsync = true, hidden = args.shot != ""})
+	g, open := window.open("sandbox", 1600, 900, {vsync = true, hidden = args.shot != ""})
 	if !open do os.exit(1)
 	defer window.close()
 

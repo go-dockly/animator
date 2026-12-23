@@ -1,3 +1,3 @@
-module github.com/go-dockly/animator
+module github.com/go-dockly/sandbox
 
 go 1.22

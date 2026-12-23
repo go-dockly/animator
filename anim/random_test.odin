@@ -365,7 +365,7 @@ derived_clips :: proc(t: ^testing.T) {
 	context.allocator = context.temp_allocator
 	path :: proc(t: ^testing.T, json: string, clips: ^[dynamic]Clip) -> (^Chain_Set, bool) {
 		dir, _ := os.temp_directory(context.temp_allocator)
-		file := fmt.tprintf("%s/animator_derived_%p.json", dir, t)
+		file := fmt.tprintf("%s/anim_derived_%p.json", dir, t)
 		if os.write_entire_file(file, json) != nil do return nil, false
 		defer os.remove(file)
 		return chain_load(file, clips)

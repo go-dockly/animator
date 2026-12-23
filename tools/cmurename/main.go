@@ -1,5 +1,5 @@
 // cmurename sorts the numbered CMU FBX files into named clips in folders, the
-// way go-dockly/animator names its clips (walk_drunk, run_turn_left_90, ...).
+// way go-dockly/sandbox names its clips (walk_drunk, run_turn_left_90, ...).
 //
 //	go run ./tools/cmurename .            rename FBX/02_01.fbx -> FBX/locomotion/walk/walk_001.fbx ...
 //	go run ./tools/cmurename -n .         only print what would move
@@ -8,7 +8,7 @@
 //
 // The moves come from plan.tsv (old path, new path, CMU description), built into
 // the program. Every move is appended to _changes.log in the dataset folder in
-// the animator sandbox's format, so each clip's CMU trial stays on record. Files
+// the sandbox's format, so each clip's CMU trial stays on record. Files
 // already moved, renamed or trashed are skipped; nothing is ever overwritten.
 package main
 

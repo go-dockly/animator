@@ -72,7 +72,7 @@ test_rig :: proc(clips: []Clip) -> Rig {
 // Write `json` to a file of its own and load it against `clips`.
 load_json :: proc(t: ^testing.T, json: string, clips: []Clip, known_flags: []string = nil) -> (^Chain_Set, bool) {
 	dir, _ := os.temp_directory(context.temp_allocator)
-	path := fmt.tprintf("%s/animator_test_%p.json", dir, t)
+	path := fmt.tprintf("%s/anim_test_%p.json", dir, t)
 	if err := os.write_entire_file(path, json); err != nil {
 		testing.expectf(t, false, "cannot write %s: %v", path, err)
 		return nil, false

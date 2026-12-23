@@ -1,7 +1,8 @@
 # Hand-over 1: entertaining, semi-scripted chain animation for the Commandos game
 
-Paste this into a new session, together with access to `github.com/go-dockly/animator`
-(Odin; the game itself lives in the private `go-dockly/commandos`).
+Paste this into a new session, together with access to `github.com/go-dockly/sandbox`
+and `github.com/go-dockly/owgpu`, which it needs beside it (Odin; the game itself lives in
+`go-dockly/commandos`).
 
 ## Goal
 
@@ -135,11 +136,13 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 
 - Claude has read access but no push access: deliver commits as `git format-patch` files; the
   owner applies them with `git am`. Verify that a patch applies to a fresh clone of `main`.
-- Toolchain: Odin `dev-2026-12` (download the release), ufbx built from `ufbx/c/ufbx.c`
+- Toolchain: Odin and wgpu-native at the versions [owgpu](https://github.com/go-dockly/owgpu#toolchain)
+  pins, Odin's cgltf built once (README, Run), ufbx built from `ufbx/c/ufbx.c`
   (`clang -c ... && ar rcs ufbx/ufbx.a`), Go for `tools/libsort`, `tools/mixamograb`,
   `tools/cmurename`. The sandbox needs a display (`xvfb-run -a`), chaincheck does not.
 - Convert before running chains: `odin run tools/fbx2anim -- assets/game_ready assets/anims`.
 - Checks CI runs: `odin check` with `-vet -strict-style` for every package, `odin test anim`,
-  `odin test fbxclip`, `odin test .`, `go vet/build/test ./tools/...`, chaincheck.
+  `odin test model`, `odin test fbxclip`, `odin test .`, `go vet/build/test ./tools/...`, chaincheck,
+  one picture of the sandbox.
 - Name new clips by the grammar; add them through a row in `assets/plan/library.tsv`.
 - Measure, don't guess: libgraph and chaincheck settle questions about clips.

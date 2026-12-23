@@ -1,6 +1,6 @@
-# Hand-over 2: from animator to an open, game-ready motion model
+# Hand-over 2: from sandbox to an open, game-ready motion model
 
-Paste this into a new session, together with access to `github.com/go-dockly/animator`.
+Paste this into a new session, together with access to `github.com/go-dockly/sandbox`.
 This is a research track next to the game, not a replacement for it.
 
 ## The ambition

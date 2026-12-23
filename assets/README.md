@@ -10,6 +10,5 @@
 | `rokoko/` | Dataset, archived like `CMU/`: Rokoko's free motion library, Mixamo-skeleton exports only (`legacy/` and `studio/`). |
 | `mixamo_todo/`, `meshy_todo/` | Inboxes for Mixamo (`tools/mixamograb`) and Meshy downloads. Keepers go into `game_ready/` through a row in `plan/library.tsv`; the rest is archived with the datasets. |
 | `plan/` | The library plan: the naming grammar, `library.tsv` (what `tools/libsort` builds `game_ready/` from), the slots a Commandos-style game needs and which clips fill them, and the shot list. |
-| `fonts/` | JetBrains Mono (OFL) for the sandbox UI. |
 
 Browse any folder of FBX files in the sandbox without converting: `odin run . -- -source=assets/CMU`.

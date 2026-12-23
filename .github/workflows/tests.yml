@@ -23,11 +23,11 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: animator
+        working-directory: sandbox
     steps:
       - uses: actions/checkout@v4
         with:
-          path: animator
+          path: sandbox
 
       - uses: actions/checkout@v4
         with:
@@ -46,7 +46,7 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version-file: animator/go.mod
+          go-version-file: sandbox/go.mod
 
       - name: go tools
         run: |
