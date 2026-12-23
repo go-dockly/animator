@@ -216,7 +216,9 @@ check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip,
 	}
 
 	for &st, si in c.states {
-		if st.chance > 0 || len(st.next) > 0 && st.next[0].trigger == .Clip_End {
+		ends := false
+		for t in st.next do if t.trigger == .Clip_End do ends = true
+		if st.chance > 0 || ends {
 			// Random and "end" exits: until each came up often enough.
 			for seed in u64(1) ..= BRANCH_SEEDS {
 				walk(rig, set, clips, ci, si, -1, seed, branches)

@@ -77,6 +77,15 @@ sample_pose :: proc(rt: Retarget, frame: f32, out: []rl.Transform) {
 	}
 }
 
+// Turn a whole pose by `yaw` about the model's up through the root.
+turn_pose :: proc(rt: Retarget, yaw: f32, pose: []rl.Transform) {
+	q := rt.correction * yaw_rotation(yaw) * (1 / rt.correction)
+	for &t in pose {
+		t.translation = rotate(q, t.translation)
+		t.rotation = q * t.rotation
+	}
+}
+
 @(private)
 lerp_transform :: proc(a, b: rl.Transform, k: f32) -> rl.Transform {
 	return rl.Transform{
@@ -93,6 +102,7 @@ chain_sample :: proc(p: ^Chain_Player, rts: []Retarget, out: []rl.Transform) {
 	if w >= 1 do return
 	from := make([]rl.Transform, len(out), context.temp_allocator)
 	sample_pose(rts[a], fa, from)
+	if p.from_yaw != 0 do turn_pose(rts[a], p.from_yaw, from)
 	for &t, n in out do t = lerp_transform(from[n], t, w)
 }
 

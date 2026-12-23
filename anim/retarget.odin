@@ -35,6 +35,7 @@ Retarget :: struct {
 	animation:   rl.ModelAnimation, // pass to rl.UpdateModelAnimation
 	root_motion: [][3]f32,          // per frame, model space and units
 	root_yaw:    []f32,             // per frame, heading turned since frame 0, radians (Clip.root_yaw); nil: the clip doesn't turn
+	facing:      []f32,             // per frame, which way the body faces against the heading, radians (rig_make); nil: not measured
 	fps:         f32,
 	duration:    f32,
 	correction:  quaternion128,     // C: clip space -> model space
@@ -381,6 +382,7 @@ retarget_destroy :: proc(rt: ^Retarget, allocator := context.allocator) {
 	delete(rt._poses)
 	delete(rt.root_motion)
 	delete(rt.root_yaw)
+	delete(rt.facing)
 	rt^ = {}
 }
 

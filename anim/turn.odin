@@ -169,6 +169,14 @@ root_yaw_at :: proc(rt: Retarget, time: f32, loop: bool) -> f32 {
 	return y + rt.root_yaw[last] * cycles
 }
 
+// Which way the body faces against the heading at a fractional keyframe, radians.
+rt_facing :: proc(rt: Retarget, frame: f32) -> f32 {
+	if len(rt.facing) == 0 do return 0
+	i := clamp(int(frame), 0, len(rt.facing) - 1)
+	j := min(i + 1, len(rt.facing) - 1)
+	return rt.facing[i] + wrap_angle(rt.facing[j] - rt.facing[i]) * clamp(frame - f32(i), 0, 1)
+}
+
 // Rotate a model-space vector by `yaw` about the model's up: what turning the character
 // by `yaw` does to it. rt only gives the model's axes (any clip of the rig will do).
 turn_model :: proc(rt: Retarget, yaw: f32, v: [3]f32) -> [3]f32 {

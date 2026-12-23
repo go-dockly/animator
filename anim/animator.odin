@@ -48,6 +48,9 @@ rig_make :: proc(model: rl.Model, clips: []Clip, units_per_metre: f32 = 1, alloc
 		}
 		rig.rts[i] = rt
 	}
+	if bones, missing := desc_bones(model); missing == "" {
+		for &rt in rig.rts do rt.facing = clip_facings(rt, bones, allocator)
+	}
 	rig.to_world = 1 / rig.rts[0].correction
 	return rig, true
 }
@@ -75,7 +78,8 @@ Animator :: struct {
 	chains:   ^Chain_Set,
 	position: [3]f32, // world metres: where the character stands
 	yaw:      f32,    // radians about +Y; 0 faces +Z
-	seed:     u64,    // picks from clip pools; give each character its own so a squad doesn't move in step (0: 1)
+	seed:     u64,    // picks from clip pools and random exits; each character needs his own (animator_individual) (0: 1)
+	pace:     f32,    // how fast he does everything, 1 as recorded (0: 1); see animator_individual
 
 	in_chain: bool,
 	player:   Chain_Player,
@@ -109,6 +113,29 @@ animator_play_clip :: proc(a: ^Animator, clip: int, loop := true) {
 	a.in_chain, a.clip, a.time, a.loop = false, clip, 0, loop
 }
 
+// Make him one of a kind: his own picks and random exits, and a pace of his own, up to
+// PACE_SPREAD faster or slower than recorded. A squad given different seeds drifts out of
+// step within a few paces and stays out of it. Steps scale with the pace, so feet don't
+// slide. The same seed always makes the same man. Call it before playing anything.
+PACE_SPREAD :: 0.06
+animator_individual :: proc(a: ^Animator, seed: u64) {
+	p := Chain_Player{rng = seed}
+	a.pace = 1 + (2 * chain_rand(&p) - 1) * PACE_SPREAD
+	a.seed = p.rng
+}
+
+// Put him somewhere in the middle of the loop he has just begun (animator_play_chain,
+// animator_play_clip), so guards who start standing about together don't all shift their
+// weight at once. Nothing happens in a clip that plays once.
+animator_scatter :: proc(a: ^Animator) {
+	p := &a.player
+	if a.in_chain && chain_current(p).loop && p.from_clip < 0 do p.time = chain_rand(p) * a.rig.rts[p.clip].duration
+	if !a.in_chain && a.loop {
+		q := Chain_Player{rng = a.seed}
+		a.time = chain_rand(&q) * a.rig.rts[a.clip].duration
+	}
+}
+
 animator_play_chain :: proc(a: ^Animator, chain: int) {
 	a.in_chain = true
 	// Each chain played carries on the picks of the last, so replaying one varies too.
@@ -129,6 +156,14 @@ animator_finished :: proc(a: ^Animator) -> bool {
 // Advance by dt seconds, move the character by its root motion and turn `yaw` by the
 // clips' turns (turn_root_motion). Returns the move, world metres.
 animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
+	moved = animator_step(a, dt * (a.pace if a.pace > 0 else 1))
+	a.last_dt = dt
+	return
+}
+
+// animator_update at the recorded pace, for two who have to keep time (scene.odin).
+@(private)
+animator_step :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 	a.last_dt = dt
 	local: [3]f32
 	turn: f32
@@ -202,6 +237,38 @@ animator_hips :: proc(a: ^Animator) -> [3]f32 {
 	return a.position + linalg.mul(yaw_rotation(a.yaw), rig_to_world(a.rig, local))
 }
 
+// Which way the body faces in the world, radians like Animator.yaw. Not the same as the
+// heading: a guard running with a look over his shoulder is headed one way and turned the other.
+animator_facing :: proc(a: ^Animator) -> f32 {
+	rts := a.rig.rts
+	if !a.in_chain do return wrap_angle(a.yaw + rt_facing(rts[a.clip], frame_at(rts[a.clip], a.time, a.loop)))
+	ca, fa, cb, fb, w := chain_pose(&a.player, rts)
+	to := rt_facing(rts[cb], fb)
+	if w >= 1 do return wrap_angle(a.yaw + to)
+	from := a.player.from_yaw + rt_facing(rts[ca], fa)
+	return wrap_angle(a.yaw + from + wrap_angle(to - from) * w)
+}
+
+Body_Side :: enum u8 {
+	Front,
+	Back,
+	Left,
+	Right,
+}
+
+// Which side of the body something comes from: where the shot was fired, where the noise
+// was. For picking the flag to fire (hit_front, kill_back, ...).
+animator_side :: proc(a: ^Animator, from: [3]f32) -> Body_Side {
+	d := from - animator_hips(a)
+	turn := math.to_degrees(wrap_angle(math.atan2(d.x, d.z) - animator_facing(a)))
+	switch {
+	case abs(turn) <= 45:  return .Front
+	case abs(turn) >= 135: return .Back
+	case turn > 0:         return .Left // towards +X (turn.odin)
+	}
+	return .Right
+}
+
 yaw_rotation :: proc(yaw: f32) -> quaternion128 {
 	return quaternion128(linalg.quaternion_angle_axis_f32(yaw, {0, 1, 0}))
 }
@@ -212,6 +279,7 @@ pose_bone :: proc(p: ^Chain_Player, rts: []Retarget, bone: int) -> [3]f32 {
 	if bone < 0 do return {}
 	a, fa, b, fb, w := chain_pose(p, rts)
 	pa := key_bone(rts[a], fa, bone)
+	if w < 1 do pa = turn_model(rts[a], p.from_yaw, pa)
 	pb := key_bone(rts[b], fb, bone)
 	return pa + (pb - pa) * w
 }

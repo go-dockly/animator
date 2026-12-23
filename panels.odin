@@ -619,6 +619,9 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			}
 			mu.label(ctx, fmt.tprintf("%d", s.opts.seed))
 		}
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		mu.label(ctx, "")
+		if .CHANGE in mu.checkbox(ctx, "four more beside him", &s.squad) do s.run_dirty = true
 		if s.lock {
 			lr := s.lock_rep
 			mu.layout_row(ctx, {UI_KEY_W, -1})
@@ -826,11 +829,12 @@ panel_view :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	for k in Ground_Kind {
 		if select_button(ctx, fmt.tprintf("%v", k), s.ground == k) do s.ground = k
 	}
-	mu.layout_row(ctx, {UI_KEY_W, 80, 80, -1})
+	mu.layout_row(ctx, {UI_KEY_W, 58, 58, 58, -1})
 	coloured(ctx, "camera", COL_DIM)
 	if .SUBMIT in mu.button(ctx, "front") do s.yaw, s.pitch = 0, 0.12
 	if .SUBMIT in mu.button(ctx, "side") do s.yaw, s.pitch = math.PI / 2, 0.05
 	if .SUBMIT in mu.button(ctx, "3/4") do s.yaw, s.pitch = 0.7, 0.25
+	if .SUBMIT in mu.button(ctx, "high") do s.yaw, s.pitch, s.distance = HIGH_CAMERA[0], HIGH_CAMERA[1], HIGH_CAMERA[2]
 }
 
 @(private = "file")

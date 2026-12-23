@@ -19,6 +19,8 @@
 // opens that chain (or -scene=NAME: two characters, or -clip=NAME, or -file=PART: the first FBX file whose path
 // contains PART) at that time, saves one frame and quits. -seed=N plays the chain with
 // the pool picks and random exits of that seed, as chaincheck names them.
+// -chain=guard_patrol.trip starts in that state, however rarely the chain gets there by
+// itself, and -squad shows four more of them beside, each his own man.
 // -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
 // Events section does the same with buttons.
 package main
@@ -124,6 +126,8 @@ Sandbox :: struct {
 	chain:     int,
 	scene:     int,
 	scene_run: anim.Scene_Run,
+	squad:       bool, // four more characters playing the chain beside the run's, each his own man
+	squad_steps: [dynamic][SQUAD]anim.Animator, // one per step of the run
 	file:      int,
 	run:       anim.Run,
 	opts:      anim.Run_Options,
@@ -157,6 +161,7 @@ Args :: struct {
 	has_at:                 bool,
 	seed:                   u64,
 	fire:                   string,
+	squad:                  bool,
 	scene:                  string,
 }
 
@@ -173,8 +178,9 @@ parse_args :: proc() -> (a: Args) {
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
 		case "-scene": a.scene = value
 		case "-fire":  a.fire = value
+		case "-squad": a.squad = true
 		case "-seed":  a.seed, _ = strconv.parse_u64(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -fire= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -squad -fire= -clip= -file= -source= -at= -cam=front|side|3/4|high -shot=)", arg)
 		}
 	}
 	return
@@ -251,6 +257,7 @@ main :: proc() {
 	defer anim.rig_destroy(&s.rig)
 	s.groups = group_clips(s.clips)
 	defer anim.run_destroy(&s.run)
+	defer delete(s.squad_steps)
 	defer anim.scene_run_destroy(&s.scene_run)
 	defer anim.run_options_destroy(&s.opts)
 
@@ -272,8 +279,15 @@ main :: proc() {
 	}
 	if args.chain != "" && s.chains != nil {
 		s.opts.seed = args.seed // 0 (not given) becomes 1
-		if i := anim.chain_find(s.chains, args.chain); i >= 0 {
+		name, _, state := strings.partition(args.chain, ".")
+		if i := anim.chain_find(s.chains, name); i >= 0 {
 			select_chain(&s, i)
+			if state != "" {
+				for st, k in s.chains.chains[i].states do if st.name == state do s.opts.start = k + 1
+				if s.opts.start == 0 do fmt.eprintfln("no state %s in %s", state, name)
+			}
+			s.squad = args.squad
+			record_run(&s)
 			script_events(&s, args.fire)
 		} else do fmt.eprintfln("no chain %s", args.chain)
 	}
@@ -281,6 +295,7 @@ main :: proc() {
 	case "front": s.yaw, s.pitch = 0, 0.12
 	case "side":  s.yaw, s.pitch = math.PI / 2, 0.05
 	case "3/4":   s.yaw, s.pitch = 0.7, 0.25
+	case "high":  s.yaw, s.pitch, s.distance = HIGH_CAMERA[0], HIGH_CAMERA[1], HIGH_CAMERA[2]
 	}
 
 	ui: gui.Ui
@@ -354,6 +369,7 @@ main :: proc() {
 		}
 		if s.mode == .Scene do draw_scene(&s)
 		else if s.show_mesh do rl.DrawModel(s.model, position, s.rig.scale, rl.WHITE)
+		if s.mode == .Chain && s.squad && s.show_mesh do draw_squad(&s)
 		if s.mode == .Chain && s.show_contacts do draw_contacts(&s)
 		if !plays_run(&s) && s.show_pins && s.have_handles do draw_pin_handles(&s)
 		if s.show_bones && s.mode != .Scene {
@@ -415,6 +431,7 @@ script_events :: proc(s: ^Sandbox, list: string) {
 // Play the selected chain through with the current run settings.
 record_run :: proc(s: ^Sandbox) {
 	anim.run_record(&s.run, s.chains, s.chain, &s.opts, &s.rig)
+	record_squad(s)
 	apply_holds(s)
 	s.run_dirty = false
 	s.t = min(s.t, anim.run_duration(&s.run))
@@ -462,6 +479,42 @@ swap_textures :: proc(s: ^Sandbox) {
 		}
 	}
 	for &g, i in s.grey do g, s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO] = s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO], g
+}
+
+HIGH_CAMERA :: [3]f32{0.7, 0.9, 12} // yaw, pitch, distance: about how a game of this kind looks down
+
+SQUAD :: 4
+SQUAD_GAP :: 1.6 // metres between two
+
+// The others' runs: the same chain from the same moment, each with his own seed and pace.
+record_squad :: proc(s: ^Sandbox) {
+	clear(&s.squad_steps)
+	if !s.squad do return
+	men: [SQUAD]anim.Animator
+	for &a, i in men {
+		a = anim.Animator{rig = &s.rig, chains = s.chains}
+		a.position.x = SQUAD_GAP * f32(i / 2 + 1) * (1 if i % 2 == 0 else -1)
+		anim.animator_individual(&a, s.opts.seed * 100 + u64(i))
+		anim.animator_play_chain(&a, s.chain)
+		anim.animator_scatter(&a)
+	}
+	next := 0
+	for step in 0 ..< len(s.run.steps) {
+		append(&s.squad_steps, men)
+		for next < len(s.opts.script) && s.opts.script[next].time <= f32(step) * anim.RUN_DT {
+			for &a in men do anim.chain_fire_id(&a.player, s.opts.script[next].flag)
+			next += 1
+		}
+		for &a in men do anim.animator_update(&a, anim.RUN_DT)
+	}
+}
+
+draw_squad :: proc(s: ^Sandbox) {
+	if len(s.squad_steps) == 0 do return
+	men := s.squad_steps[clamp(anim.run_step_at(&s.run, s.t), 0, len(s.squad_steps) - 1)]
+	kept := s.model.transform
+	for &a in men do anim.animator_draw(&a)
+	s.model.transform = kept
 }
 
 draw_scene :: proc(s: ^Sandbox) {
@@ -588,6 +641,7 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 		k := anim.run_step_at(&s.run, s.t)
 		position, hips = anim.rig_to_world(&s.rig, s.run.steps[k].root), s.run.hips[k]
 		s.heading = anim.yaw_rotation(s.run.steps[k].yaw)
+		if s.squad do s.apart = SQUAD_GAP * SQUAD * 0.8 // all of them in the picture
 		if ground == nil {
 			anim.run_pose(&s.run, k, &s.rig, ik, s.snap || s.lock)
 			return

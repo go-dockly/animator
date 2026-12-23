@@ -122,6 +122,13 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
 8. **The surprise layer.** Rare, weighted variants (a 3% stumble on patrol, a dropped cigarette,
    a guard who startles at nothing), seeded per character so a squad never moves in step. Try a
    per-clip exaggeration tune for readability from the top-down camera.
+   *Done:* on patrol a guard trips (3% of the times he stops walking of his own accord, some five minutes of
+   walking apart), falls flat, scrambles up, puts his cap back on and looks round for witnesses; standing about
+   he starts at nothing, straightens his cap, drops his cigarette and stoops for it. `animator_individual`
+   gives each man his own picks and pace, `animator_scatter` his own place in the loop. `"intensity"` is a
+   clip option: only the startle uses it, as looking round gained nothing from it and the cap came off his
+   hands. In the sandbox: `-chain=guard_patrol.trip`, `-squad`, `-cam=high`. Left for new downloads: a stumble he
+   catches himself from (`stand_unarmed_stumble` came without its travel).
 9. **Fill gaps** as studio captures arrive (`shotlist.md`), re-download the 25 in-place clips.
 
 ## How to work in this repo

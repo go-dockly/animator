@@ -269,7 +269,16 @@ The commando is steered the same way, by `chain_fire`:
 Everyone, guards too, reacts to `hit_front`, `hit_back`, `hit_left`, `hit_right` (chain `hit`:
 he reels, then stands ready until `alert`, `crouch` or `recovered`) and to `kill_front`,
 `kill_back`, `kill_left`, `kill_right` (chain `death`), named after the side it comes from as
-he stands. In cover and prone there are only deaths, no hits.
+he stands: `animator_side(&guard, muzzle)` tells which. In cover and prone there are only deaths, no
+hits. A guard who runs for it (`guard_flee`) looks back over his shoulder with his whole body; his
+hits and deaths have `"heading": "body"`, which plays them the way he is turned at that moment.
+
+**Every guard his own man.** Call `animator_individual(&guard, seed)` with another seed for each before
+he plays anything: his own picks and random exits, and a pace up to 6% faster or slower than recorded, so a squad
+drifts out of step. `animator_scatter(&guard)` after `animator_play_chain` puts him somewhere in the
+middle of his loop. Rare surprises are ordinary random exits with a small weight (`trip`, `jump`, `butt` in
+`guard_patrol`). To see one without waiting for it, start the chain there: `-chain=guard_patrol.trip`;
+`-squad` shows five men at once, `-cam=high` looks down as a game would.
 
 **Two characters.** `"scenes"` holds clips recorded together: `pipe_takedown`, `shoulder_throw`,
 `chase_uppercut` (running) and `sneak_uppercut` (walking). `scene_start` puts both on one clock, the stage laid around the victim, and slips the

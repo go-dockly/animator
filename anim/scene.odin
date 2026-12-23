@@ -198,7 +198,7 @@ scene_begin :: proc(play: ^Scene_Play) {
 		play.off_yaw[role] = wrap_angle(a.yaw - play.stage_yaw - heading)
 		if a.in_chain {
 			a.player.done = false
-			delta := chain_take(&a.player, a.rig.rts, Transition{to_chain = s.chain, to_state = r.state, align = .Horizontal, blend = s.blend})
+			delta, _ := chain_take(&a.player, a.rig.rts, Transition{to_chain = s.chain, to_state = r.state, align = .Horizontal, blend = s.blend})
 			a.position += linalg.mul(yaw_rotation(a.yaw), rig_to_world(a.rig, delta))
 			a.player.last_exit, a.player.last_interrupt = -1, -1
 		} else {
@@ -291,7 +291,7 @@ scene_update :: proc(play: ^Scene_Play, dt: f32) -> bool {
 		busy := false
 		for a, role in play.actors {
 			from := animator_hips(a)
-			animator_update(a, dt)
+			animator_step(a, dt)
 			play.moving[role] = (animator_hips(a) - from) / max(dt, 1e-4)
 			if a.in_chain && a.player.from_clip >= 0 {
 				a.player.blend_time = min(a.player.blend_time + dt * (HURRY - 1), a.player.blend_len)
@@ -305,7 +305,7 @@ scene_update :: proc(play: ^Scene_Play, dt: f32) -> bool {
 	play.time += dt
 	any := false
 	for a, role in play.actors {
-		animator_update(a, dt)
+		animator_step(a, dt)
 		if !play.on[role] do continue
 		p := &a.player
 		play.on[role] = a.in_chain && p.chain == play.scene.chain && p.state == play.scene.roles[role].state

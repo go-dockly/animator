@@ -165,6 +165,20 @@ describe_at :: proc(rt: Retarget, bones: Desc_Bones, units: f32, frame: f32, flo
 	return
 }
 
+// Which way the body faces at every frame, radians; frames without a facing (lying on his
+// side) keep the last one's.
+clip_facings :: proc(rt: Retarget, bones: Desc_Bones, allocator := context.allocator) -> []f32 {
+	out := make([]f32, int(rt.animation.keyframeCount), allocator)
+	for &y, f in out {
+		got, ok := facing_from(
+			desc_at(rt, f32(f), bones[.Left_Up_Leg], 1), desc_at(rt, f32(f), bones[.Right_Up_Leg], 1),
+			desc_at(rt, f32(f), bones[.Left_Arm], 1), desc_at(rt, f32(f), bones[.Right_Arm], 1),
+		)
+		y = got if ok else out[max(f - 1, 0)]
+	}
+	return out
+}
+
 stance_of :: proc(hips_h, stand_h: f32) -> Stance {
 	r := hips_h / max(stand_h, 0.01)
 	switch {
@@ -184,6 +198,18 @@ desc_cost :: proc(a, b: Desc) -> f32 {
 	hv := linalg.length(a.hips_v - b.hips_v) * 10
 	fv := (linalg.length(a.feet_v[0] - b.feet_v[0]) + linalg.length(a.feet_v[1] - b.feet_v[1])) * 2.5
 	return rms + hv + fv
+}
+
+// The same body seen from a heading turned by -yaw.
+desc_turned :: proc(d: Desc, yaw: f32) -> (out: Desc) {
+	out = d
+	if yaw == 0 do return
+	flat :: proc(yaw: f32, v: [2]f32) -> [2]f32 {return yaw_vec(yaw, {v.x, 0, v.y}).xz}
+	for &l in out.limbs do l = yaw_vec(yaw, l)
+	out.hips_v = flat(yaw, d.hips_v)
+	for &v in out.feet_v do v = flat(yaw, v)
+	out.facing = wrap_angle(d.facing + yaw)
+	return
 }
 
 // The facing jump from `a` to `b`, radians, -pi .. pi.

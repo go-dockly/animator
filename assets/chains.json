@@ -27,9 +27,14 @@
     "prone_unarmed_turn_left_90_2":  { "turn_root_motion": true }, // 41 degrees, whatever the name says
     "prone_unarmed_turn_right_90_2": { "turn_root_motion": true }, // 45
     "crouch_unarmed_peek_left":      { "turn": 180 }, // to have the wall behind him like the cover clips
+    // Bigger, to be seen from a camera high above. It doesn't suit every gesture: looking round gains
+    // nothing, and putting the cap on takes the hands off the head.
+    "stand_unarmed_alarmed":         { "intensity": 75 },
     // Moves nobody recorded, made from ones somebody did.
     "stand_unarmed_ready_to_crouch": { "from": "crouch_unarmed_to_stand_2", "reverse": true },
     "crouch_unarmed_to_prone":       { "from": "prone_unarmed_to_crouch", "reverse": true },
+    "prone_unarmed_scramble_up":     { "from": "prone_unarmed_to_stand_3", "trim": [2, 6] },  // off the ground
+    "stand_unarmed_dust_off":        { "from": "prone_unarmed_to_stand_3", "trim": [6, 0] },  // and once he is up
     "prone_unarmed_crawl_fwd":       { "from": "prone_unarmed_crawl_back_2", "reverse": true },
     "crouch_unarmed_peek_right":     { "from": "crouch_unarmed_peek_left", "mirror": true, "turn": 180 },
     "crouch_unarmed_death_fwd":      { "from": "stand_unarmed_death_headshot_2", "trim": [1.2, 0] }, // from his knees on
@@ -117,10 +122,20 @@
       }
     },
     // Running for it, looking over his shoulder, until the game says "stop".
-    // No interrupts yet: he turns right round to look, and a hit or a death cutting in then
-    // would spin him by 170 degrees.
+    // He turns right round to look, so hits and deaths go by how his body faces, not by where
+    // he runs ("heading": "body"); pick the side the same way (animator_side).
     "guard_flee": {
       "start": "run",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "heading": "body", "blend": 0.12 }
+      ],
       "states": {
         "run": {
           "clip": "stand_unarmed_run_look_back", "loop": true, "interruptible": true,
@@ -150,7 +165,9 @@
             { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
             { "to": "stretch", "on": "random", "weight": 2, "align": "horizontal", "blend": 0.3 },
             { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 },
-            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 }
+            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "cap", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "jump", "on": "random", "weight": 0.4, "align": "horizontal", "blend": 0.2 }
           ]
         },
         "look": {
@@ -163,7 +180,28 @@
         },
         "smoke": {
           "clip": "stand_unarmed_smoke", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "idle", "on": "random", "weight": 7, "align": "horizontal", "blend": 0.3 },
+            { "to": "butt", "on": "random", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        // Now and then he drops his cigarette and stoops for it, not pleased with himself.
+        "butt": {
+          "clip": "stand_unarmed_pick_up_low_2", "loop": false, "interruptible": true,
+          "next": [ { "to": "tut", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "tut": {
+          "clip": ["stand_unarmed_gesture_shake_head", "stand_unarmed_gesture_shake_head_2"], "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "cap": {
+          "clip": "stand_unarmed_put_on_cap", "loop": false, "interruptible": true,
+          "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        // Starts at nothing, and has a good look round.
+        "jump": {
+          "clip": "stand_unarmed_alarmed", "loop": false, "interruptible": true,
+          "next": [ { "to": "look", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "drink": {
           "clip": "stand_unarmed_guard_drink", "loop": false, "interruptible": true,
@@ -200,8 +238,39 @@
           "next": [
             { "to": "done", "on": "stop", "at": "cycle_end" },
             { "to": "turn_back", "on": "turn_back", "at": "cycle_end", "align": "horizontal", "blend": 0.35 },
-            { "to": "stand", "on": "random", "align": "horizontal", "blend": 0.4 }
+            { "to": "stand", "on": "random", "align": "horizontal", "blend": 0.4 },
+            { "to": "trip", "on": "random", "weight": 0.03, "align": "horizontal", "blend": 0.2 }
           ]
+        },
+        // Once in a long while (about every five minutes of walking) he trips over his own
+        // feet, falls flat, scrambles up, puts his cap back on and looks round for witnesses.
+        // Shot while he falls he doesn't get up again; a noise waits until he is on his feet.
+        "trip": {
+          "clip": "stand_unarmed_stumble_2",
+          "next": [
+            { "to": "stay_down", "on": "kill_front", "at": "cycle_end", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_back", "at": "cycle_end", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_left", "at": "cycle_end", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_right", "at": "cycle_end", "align": "horizontal", "blend": 0.2 },
+            { "to": "scramble", "on": "end", "align": "horizontal", "blend": 0.35 }
+          ]
+        },
+        "scramble": {
+          "clip": "prone_unarmed_scramble_up",
+          "next": [
+            { "to": "stay_down", "on": "kill_front", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_back", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_left", "align": "horizontal", "blend": 0.2 },
+            { "to": "stay_down", "on": "kill_right", "align": "horizontal", "blend": 0.2 },
+            { "to": "dust_off", "on": "end", "align": "horizontal", "blend": 0.1 }
+          ]
+        },
+        "dust_off": {
+          "clip": "stand_unarmed_dust_off", "interruptible": true,
+          "next": [ { "to": "cap", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "stay_down": {
+          "clip": "prone_unarmed_death", "next": [ { "to": "done", "on": "end" } ]
         },
         "turn_back": {
           "clip": "stand_unarmed_walk_start_turn_180", "interruptible": true,
@@ -216,7 +285,9 @@
             { "to": "look", "on": "random", "weight": 4, "align": "horizontal", "blend": 0.3 },
             { "to": "stretch", "on": "random", "weight": 2, "align": "horizontal", "blend": 0.3 },
             { "to": "smoke", "on": "random", "align": "horizontal", "blend": 0.3 },
-            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 }
+            { "to": "drink", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "cap", "on": "random", "align": "horizontal", "blend": 0.3 },
+            { "to": "jump", "on": "random", "weight": 0.4, "align": "horizontal", "blend": 0.2 }
           ]
         },
         "look": {
@@ -229,7 +300,28 @@
         },
         "smoke": {
           "clip": "stand_unarmed_smoke", "loop": false, "interruptible": true,
+          "next": [
+            { "to": "stand", "on": "random", "weight": 7, "align": "horizontal", "blend": 0.3 },
+            { "to": "butt", "on": "random", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        // Now and then he drops his cigarette and stoops for it, not pleased with himself.
+        "butt": {
+          "clip": "stand_unarmed_pick_up_low_2", "loop": false, "interruptible": true,
+          "next": [ { "to": "tut", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "tut": {
+          "clip": ["stand_unarmed_gesture_shake_head", "stand_unarmed_gesture_shake_head_2"], "loop": false, "interruptible": true,
           "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "cap": {
+          "clip": "stand_unarmed_put_on_cap", "loop": false, "interruptible": true,
+          "next": [ { "to": "look", "on": "end", "align": "horizontal", "blend": 0.3 } ]
+        },
+        // Starts at nothing, and has a good look round.
+        "jump": {
+          "clip": "stand_unarmed_alarmed", "loop": false, "interruptible": true,
+          "next": [ { "to": "look", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "drink": {
           "clip": "stand_unarmed_guard_drink", "loop": false, "interruptible": true,

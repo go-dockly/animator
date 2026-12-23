@@ -41,6 +41,9 @@ package anim
 //             turn   degrees: turn the whole clip about the hips' start (clip_turn_by), for
 //                    a clip recorded facing another way than the clips around it.
 //                    Applied first; positive turns towards +X (left), 180 faces it round.
+//             intensity  0..100, 50 as recorded: how big the movements are around their
+//                    average (Tune.intensity), the feet kept where they were. 65 makes a
+//                    small gesture readable from a camera high above.
 //             turn_root_motion      the body's turn turns the character's heading, so
 //                    what plays next carries on facing the new way (clip_extract_turn):
 //                    turns, and moves that end facing elsewhere. Leave it off for clips
@@ -83,6 +86,11 @@ package anim
 //                    body stays put on screen. Use "full" for clips from different sources
 //                    (ladder start/loop/top differ by tens of centimetres); keep "none"
 //                    or "horizontal" for ground locomotion so height doesn't drift.
+//             heading  "keep" (default) or "body": the character's heading becomes the way
+//                    his body faces as he leaves, so the next clip plays from there
+//                    instead of spinning him back. For hits and deaths that catch a clip in
+//                    which he turns round without his heading following: a glance over
+//                    the shoulder at a run. Nothing moves on screen for it.
 //             blend  crossfade seconds (default 0). The alignment is fed into the root
 //                    over the same time. A flag seen while an earlier crossfade still
 //                    runs waits for it to end, and the crossfade then runs HURRY times
@@ -144,6 +152,7 @@ Transition :: struct {
 	blend:    f32,
 	weight:   f32,      // for .Random, > 0
 	repeat:   bool,     // for .Random: may be taken twice in a row though there are others (NO_REPEAT_MIN)
+	to_body:  bool,     // the heading becomes the way the body faces ("heading": "body")
 }
 
 State :: struct {
@@ -181,10 +190,10 @@ Chain_Set :: struct {
 
 @(private)
 Json_Transition :: struct {
-	to, on, at, align: string,
-	blend:             f32,
-	weight:            Maybe(f32),
-	repeat:            Maybe(bool),
+	to, on, at, align, heading: string,
+	blend:  f32,
+	weight: Maybe(f32),
+	repeat: Maybe(bool),
 }
 
 @(private)
@@ -222,6 +231,7 @@ Json_Clip :: struct {
 	from:                 string, // derived from this clip
 	reverse, mirror:      bool,
 	trim:                 [2]f32, // seconds
+	intensity:            Maybe(f32), // 0 .. 100, 50 as recorded
 }
 
 @(private)
@@ -317,6 +327,15 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		return -1
 	}
 
+	intensity :: proc(name: string, opt: Json_Clip, errors: ^int) -> (v: f32, keep_feet: bool) {
+		v = opt.intensity.? or_else 50
+		if v < 0 || v > 100 {
+			fail(errors, "clips: %q: \"intensity\" is 0 to 100, not %.0f", name, v)
+			v = 50
+		}
+		return v, v != 50
+	}
+
 	// Derived clips, before any option changes what they are made from. In name order, so
 	// the clips' indices are the same every time.
 	derived := make([dynamic]string, context.temp_allocator)
@@ -343,6 +362,7 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			src := on_disk[i]
 			t := TUNE_DEFAULT
 			t.mirror = opt.mirror
+			t.intensity, t.keep_feet = intensity(name, opt, &errors)
 			if opt.trim != {} {
 				first := int(math.round(opt.trim[0] * src.fps))
 				last := int(math.round(opt.trim[1] * src.fps)) if opt.trim[1] > 0 else src.frame_count - 1
@@ -456,6 +476,14 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		if i < 0 {
 			fail(&errors, "clips: no clip named %q", name)
 			continue
+		}
+		if v, keep := intensity(name, opt, &errors); v != 50 && opt.from == "" {
+			t := TUNE_DEFAULT
+			t.intensity, t.keep_feet = v, keep
+			made := clip_tuned(clips[i], t, nil, clip_allocator)
+			made.loop = clips[i].loop
+			clip_destroy(&clips[i], clip_allocator)
+			clips[i] = made
 		}
 		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
 		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
@@ -580,6 +608,14 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			t.align = .Full
 		case:
 			fail(errors, "%s: \"align\" must be none, horizontal, vertical or full, not %q", where_, jt.align)
+		}
+
+		switch jt.heading {
+		case "", "keep":
+		case "body":
+			t.to_body = true
+		case:
+			fail(errors, "%s: \"heading\" must be keep or body, not %q", where_, jt.heading)
 		}
 
 		if jt.blend < 0 do fail(errors, "%s: negative blend", where_)
@@ -808,6 +844,7 @@ Chain_Player :: struct {
 	from_time:   f32,
 	from_loop:   bool,
 	from_speed:  f32,
+	from_yaw:    f32,    // its pose is turned by this about the root: back by what the heading jumped (Transition.to_body)
 	blend_time:  f32,
 	blend_len:   f32,
 	align_total: [3]f32, // alignment fed into the root over the blend
@@ -817,6 +854,7 @@ Chain_Player :: struct {
 	// space) and how much of that the transition's "align" moved the root.
 	last_jump:   [3]f32,
 	last_align:  [3]f32,
+	last_turn:   f32,    // how far the heading jumped to face the body's way
 	// and which clip it left, where (time) and whether that one looped, to measure the
 	// facing jump at the seam (inspect.odin).
 	last_from:      int,
@@ -950,7 +988,7 @@ chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32
 		rt_a := rts[p.from_clip]
 		t1 := p.from_time + dt * p.from_speed
 		from_turn = root_yaw_at(rt_a, t1, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
-		from = turn_model(rt_a, from_turn * 0.5, root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
+		from = turn_model(rt_a, p.from_yaw + from_turn * 0.5, root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
 		p.from_time = t1
 
 		w = blend_weight(p.blend_time + dt * 0.5, p.blend_len)
@@ -963,8 +1001,8 @@ chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32
 			p.from_clip = -1
 		}
 	}
-	own, own_turn := chain_advance(p, rts, dt)
-	return delta + from * (1 - w) + own * w, from_turn * (1 - w) + own_turn * w
+	own, own_turn, jumped := chain_advance(p, rts, dt)
+	return delta + from * (1 - w) + own * w, from_turn * (1 - w) + own_turn * w + jumped
 }
 
 // chain_step without the turn: the root's movement only. For clips that don't turn
@@ -974,8 +1012,9 @@ chain_update :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f
 	return
 }
 
+// `jumped`: the part of the turn that no clip made (Transition.to_body); not in `turn`.
 @(private)
-chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32, turn: f32) {
+chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32, turn, jumped: f32) {
 	if p.done do return
 
 	remaining := dt
@@ -1056,7 +1095,7 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 
 		// Movement goes the way the heading faces by then (halfway through its own turn).
 		piece := root_yaw_at(rt, at, st.loop) - root_yaw_at(rt, t0, st.loop)
-		delta += turn_model(rt, turn + piece * 0.5, root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop))
+		delta += turn_model(rt, jumped + turn + piece * 0.5, root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop))
 		turn += piece
 		p.time = at
 		if pick == nil {
@@ -1064,7 +1103,9 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 		}
 		remaining = max(t1 - at, 0) / st.speed
 		cycles := p.cycles + int(math.floor(at / dur + 1e-4))
-		delta += turn_model(rt, turn, chain_take(p, rts, pick^))
+		aligned, jump := chain_take(p, rts, pick^)
+		jumped += jump
+		delta += turn_model(rt, jumped + turn, aligned)
 		p.last_exit, p.last_interrupt = exit, interrupt
 		if pick.trigger == .Flag && pick.flag in p.once {
 			p.flags -= {pick.flag}
@@ -1078,7 +1119,7 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			rt_a := rts[p.from_clip]
 			ta := p.from_time + remaining * p.from_speed
 			rest := root_yaw_at(rt_a, ta, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
-			delta += turn_model(rt_a, turn + rest * 0.5, root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
+			delta += turn_model(rt_a, jumped + p.from_yaw + turn + rest * 0.5, root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
 			turn += rest
 			p.from_time = ta
 			p.time += remaining * chain_current(p).speed
@@ -1088,8 +1129,10 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 	return
 }
 
+// Switch. Returns how far the heading jumps (Transition.to_body) and how far the root moves
+// at once, in that new heading.
 @(private)
-chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: [3]f32) {
+chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: [3]f32, turn: f32) {
 	from := chain_current(p)
 	rt_a := rts[p.clip]
 	if t.to_state == DONE {
@@ -1110,7 +1153,8 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	rt_b := rts[pick]
 
 	// Alignment: the jump between where A leaves the hips and where B starts them.
-	jump := hips_at(rt_a, p.time, from.loop) - hips_at(rt_b, 0, to.loop)
+	if t.to_body do turn = wrap_angle(rt_facing(rt_a, frame_at(rt_a, p.time, from.loop)) - rt_facing(rt_b, 0))
+	jump := turn_model(rt_a, -turn, hips_at(rt_a, p.time, from.loop)) - hips_at(rt_b, 0, to.loop)
 	up := rotate(rt_a.correction, {0, 1, 0})
 	vertical := up * (jump[0] * up[0] + jump[1] * up[1] + jump[2] * up[2])
 	align: [3]f32
@@ -1120,17 +1164,18 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	case .Vertical:   align = vertical
 	case .Full:       align = jump
 	}
-	p.last_jump, p.last_align = jump, align
+	p.last_jump, p.last_align, p.last_turn = jump, align, turn
+	p.from_yaw = -turn
 	p.last_from, p.last_from_time, p.last_from_loop = p.clip, p.time, from.loop
 
 	if t.blend > 0 {
 		p.from_clip, p.from_time, p.from_loop, p.from_speed = p.clip, p.time, from.loop, from.speed
 		p.blend_time, p.blend_len = 0, t.blend
 		// Alignment still owed by a blend this one cuts short carries over.
-		p.align_total = p.align_total - p.align_done + align
+		p.align_total = turn_model(rt_a, -turn, p.align_total - p.align_done) + align
 		p.align_done = {}
 	} else {
-		delta = align + p.align_total - p.align_done
+		delta = align + turn_model(rt_a, -turn, p.align_total - p.align_done)
 		p.align_total, p.align_done = {}, {}
 		p.from_clip = -1
 	}
@@ -1162,8 +1207,17 @@ chain_apply :: proc(p: ^Chain_Player, model: rl.Model, rts: []Retarget) {
 	a, fa, b, fb, w := chain_pose(p, rts)
 	if w >= 1 {
 		rl.UpdateModelAnimation(model, rts[b].animation, fb)
-	} else {
+	} else if p.from_yaw == 0 {
 		rl.UpdateModelAnimationEx(model, rts[a].animation, fa, rts[b].animation, fb, w)
+	} else {
+		// The outgoing pose turned, as an animation of one frame.
+		pose := make([]rl.Transform, rts[a].animation.boneCount)
+		defer delete(pose)
+		sample_pose(rts[a], fa, pose)
+		turn_pose(rts[a], p.from_yaw, pose)
+		frames := [1][^]rl.Transform{raw_data(pose)}
+		one := rl.ModelAnimation{boneCount = rts[a].animation.boneCount, keyframeCount = 1, keyframePoses = raw_data(frames[:])}
+		rl.UpdateModelAnimationEx(model, one, 0, rts[b].animation, fb, w)
 	}
 }
 

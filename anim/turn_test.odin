@@ -56,6 +56,8 @@ test_body_rt :: proc(c: Clip) -> Retarget {
 		rt.root_yaw = make([]f32, n, context.temp_allocator)
 		copy(rt.root_yaw, c.root_yaw)
 	}
+	rt.facing = make([]f32, n, context.temp_allocator)
+	for f in 0 ..< n do rt.facing[f], _ = clip_facing(c, f)
 	return rt
 }
 
@@ -256,4 +258,66 @@ turn_by_faces_a_clip_round :: proc(t: ^testing.T) {
 	testing.expectf(t, near(abs(y), math.PI, 1e-4), "faces %f", y)
 	testing.expectf(t, near3(c.frames[0].t, {0.3, 1, 0}), "hips start at %v", c.frames[0].t)
 	testing.expectf(t, near3(c.root_motion[c.frame_count - 1], {0, 0, -1}), "travels %v", c.root_motion[c.frame_count - 1])
+}
+
+// "heading": "body": hit while he looks back over his shoulder at a run, he takes the hit the
+// way he is turned. The heading changes at once, but nothing on screen jumps for it: every
+// bone goes on from where it was, and he keeps going the way he ran.
+@(test)
+heading_follows_the_body :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	look_back :: proc(f, n: int) -> f32 {return 3 * math.sin(math.PI * f32(f) / f32(n - 1))}
+	clips := []Clip{
+		test_body("run", 2, look_back, proc(f, n: int) -> [3]f32 {return {0, 0, 4 * f32(f) / f32(n - 1)}}, .Loops),
+		test_body("hit", 2, no_turn, no_root),
+	}
+	for option in ([]string{`, "heading": "body"`, ``}) {
+		json := strings.concatenate({`{ "chains": { "c": { "start": "r",
+			"interrupts": [ { "to": "h", "on": "hit", "align": "horizontal", "blend": 0.2`, option, ` } ],
+			"states": {
+				"r": { "clip": "run", "interruptible": true, "next": [ { "to": "done", "on": "stop" } ] },
+				"h": { "clip": "hit", "next": [ { "to": "done", "on": "end" } ] } } } } }`})
+		set, ok := load_json(t, json, clips)
+		if !testing.expect(t, ok) do return
+		defer chain_set_destroy(set)
+		rig := test_body_rig(clips)
+		a := Animator{rig = &rig, chains = set, yaw = 0.7}
+		animator_play_chain(&a, 0)
+		for _ in 0 ..< 60 do animator_update(&a, 1.0 / 60) // half way: turned by 3 radians
+		shooter := animator_hips(&a) - yaw_vec(0.7, {0, 0, 10}) // behind him, as he runs
+		body := option != ""
+		if body {
+			testing.expectf(t, near(wrap_angle(animator_facing(&a) - 3.7), 0, 0.01), "faces %f", animator_facing(&a))
+			testing.expect_value(t, animator_side(&a, shooter), Body_Side.Front)
+			testing.expect_value(t, animator_side(&a, animator_hips(&a) + yaw_vec(3.7, {3, 0, 0})), Body_Side.Left)
+		}
+		bones :: proc(a: ^Animator) -> (p: [5][3]f32) {
+			for &v, i in p do v = animator_bone(a, i)
+			return
+		}
+		was := bones(&a)
+		chain_fire(&a.player, "hit")
+		worst: f32
+		ran: [3]f32
+		for k in 0 ..< 30 {
+			animator_update(&a, 1.0 / 60)
+			now := bones(&a)
+			for p, i in now {
+				d := p - was[i]
+				worst = max(worst, math.sqrt(d.x * d.x + d.z * d.z))
+			}
+			if k < 3 do ran += now[0] - was[0]
+			was = now
+		}
+		if !body {
+			testing.expectf(t, worst > 0.05, "without it he is spun round: %.3f m a step", worst)
+			continue
+		}
+		// 2 m/s is 0.033 a step.
+		testing.expectf(t, worst < 0.04, "a bone jumps %.3f m in a step", worst)
+		on := yaw_vec(-0.7, ran)
+		testing.expectf(t, on.z > 0.08 && abs(on.x) < 0.01, "goes on by %v", on)
+		testing.expectf(t, near(wrap_angle(a.yaw - 3.7), 0, 0.01), "headed %f", a.yaw)
+	}
 }

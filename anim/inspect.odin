@@ -142,6 +142,7 @@ Run_Options :: struct {
 	// A script instead: these flags are fired (chain_fire) at their times, in seconds,
 	// and none of the above.
 	script: [dynamic]Run_Event,
+	start:  int, // state to begin in, plus one; 0 for the chain's own start
 	limit:  f32, // seconds after which the run is cut, 0 for RUN_MAX_STEPS
 }
 
@@ -153,6 +154,7 @@ Run_Event :: struct {
 run_options_reset :: proc(o: ^Run_Options, set: ^Chain_Set, chain: int) {
 	o.chain = chain
 	clear(&o.script)
+	o.start = 0
 	if o.seed == 0 do o.seed = 1
 	n := len(set.chains[chain].states)
 	resize(&o.cycles, n)
@@ -271,6 +273,10 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 
 	p: Chain_Player
 	chain_start(&p, set, chain, opts.seed)
+	if opts.start > 0 {
+		p.state = opts.start - 1
+		p.clip = chain_pick(&p, chain_current(&p), -1)
+	}
 	root: [3]f32
 	yaw: f32
 	last_key := -1
@@ -506,6 +512,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				if p.last_from_loop && p.last_from_time > 0 && fa < 1e-3 do fa = f32(a.animation.keyframeCount - 1)
 				da := describe_at(a, bones, units, fa, clip_floor(a, bones, units))
 				db := describe_at(b, bones, units, 0, clip_floor(b, bones, units))
+				da = desc_turned(da, -p.last_turn) // as seen from the new heading
 				seg.facing = math.to_degrees(desc_turn(da, db))
 				seg.cost = desc_cost(da, db)
 				seg.facing_ok = true
