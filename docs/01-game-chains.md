@@ -116,7 +116,7 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    (attacker + victim). First the knife takedown from behind and the pipe takedown.
    *Done:* `anim/scene.odin`, `"scenes"` in `chains.json`, `-scene=` in the sandbox, contacts measured by
    chaincheck. Scenes: `pipe_takedown` (its victim is the clip called `stand_unarmed_victim_strangled`),
-   `shoulder_throw`, `chase_uppercut`. The knife waits for its victim: Mixamo's "Stealth Assassination From
+   `shoulder_throw`, `chase_uppercut` and `sneak_uppercut` (one recording, entered running or walking). The knife waits for its victim: Mixamo's "Stealth Assassination From
    Behind", the other half, or the studio (`docs/03-two-person-mocap.md`). Clips keep where the actors stood,
    so a pair captured in one space needs no spacing.
 8. **The surprise layer.** Rare, weighted variants (a 3% stumble on patrol, a dropped cigarette,

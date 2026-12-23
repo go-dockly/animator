@@ -59,6 +59,13 @@
       "attacker": { "clip": "stand_unarmed_chase_uppercut_attacker", "from": "@run_stop.run", "then": "@hit.ready" },
       "victim": { "clip": "stand_unarmed_chase_uppercut_victim", "at": [-0.15, 0.55], "from": "@guard_flee" },
       "events": { "hit": 1.17, "drop": 2.0 }
+    },
+    // The same without the run-up: he comes up in a crouch behind a guard on his round.
+    "sneak_uppercut": {
+      "attacker": { "clip": "stand_unarmed_chase_uppercut_attacker", "from": "@commando_crouch.fast", "then": "@hit.ready" },
+      "victim": { "clip": "stand_unarmed_chase_uppercut_victim", "at": [-0.15, 0.55], "from": "@guard_patrol.walk" },
+      "start": 0.3,
+      "events": { "hit": 1.17, "drop": 2.0 }
     }
   },
   "chains": {
