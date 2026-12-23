@@ -303,8 +303,22 @@ check_scene :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, ik: ^anim.Lim
 		fmt.println()
 	}
 
+	// How fast each comes in and how fast his clip starts off: far apart, and "from" is not
+	// what the actor was doing.
+	speed :: proc(a, b: [3]f32, steps: int) -> f32 {
+		d := b - a
+		return math.sqrt(d.x * d.x + d.z * d.z) / (f32(steps) * anim.RUN_DT)
+	}
+	SPAN :: 12 // steps, 0.2 s
+	if r.first > SPAN do for role in anim.Role {
+		comes := speed(anim.animator_hips(&r.steps[r.first - 1 - SPAN][role]), anim.animator_hips(&r.steps[r.first - 1][role]), SPAN)
+		a, _ := anim.scene_role_at(s, rig, role, 0)
+		b, _ := anim.scene_role_at(s, rig, role, SPAN * anim.RUN_DT)
+		fmt.printfln("    %s comes in at %.1f m/s, his clip starts at %.1f", anim.ROLE_NAMES[role], comes, speed(a, b, SPAN))
+	}
+
 	near := max(f32)
-	for i in r.first ..< len(r.steps) do if r.times[i] >= 0 {
+	for i in 0 ..< len(r.steps) do if i < r.first || r.times[i] >= 0 {
 		d := anim.animator_hips(&r.steps[i][.Attacker]) - anim.animator_hips(&r.steps[i][.Victim])
 		near = min(near, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
 	}

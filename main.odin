@@ -580,7 +580,7 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 		if both := scene_step(s); both != nil {
 			a, v := anim.animator_hips(&both[.Attacker]), anim.animator_hips(&both[.Victim])
 			hips = (a + v) * 0.5
-			s.apart = linalg.length(a - v)
+			s.apart = linalg.length(a - v) * 1.4 // the panels take half the width
 		}
 		return
 	}

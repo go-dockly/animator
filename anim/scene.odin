@@ -22,7 +22,9 @@ package anim
 //                    then  what follows, like a transition's "to" (default "done", which
 //                          holds the last pose). His heading settles in the last second so
 //                          that chain's first pose faces the way his body does (clip_lead_into).
-//                    from  what he does before, for the sandbox and chaincheck only.
+//                    from  what he does before, for the sandbox and chaincheck only: what
+//                          the actor was doing as the clip starts (chaincheck prints both
+//                          speeds). A running start wants a run before it.
 // start, end         seconds of the recording to use (default all of it).
 // blend              crossfade into the clips (default 0.25 s).
 // settle             seconds the attacker takes to slip onto his spot (default 0.35).
@@ -326,15 +328,15 @@ scene_event :: proc(play: ^Scene_Play, name: string) -> bool {
 // Playing one through for the tools.
 
 // Two characters over time: what they do before (SCENE_LEAD, "from"), the scene,
-// and a while after. The attacker starts `off` metres (his right, forward) and `off_yaw`
-// radians from his spot, as in a game.
+// and a while after. When it starts the attacker is `off` metres (his right, forward) and
+// `off_yaw` radians from his spot, as in a game, and he got there on his own feet.
 Scene_Run :: struct {
 	steps:    [dynamic][Role]Animator, // RUN_DT apart
 	times:    [dynamic]f32,            // the scene's time at each, -1 before and after
 	first:    int,                     // the scene's first step
 }
 
-SCENE_LEAD :: 90  // steps before the scene, 1.5 s
+SCENE_LEAD :: 150 // steps before the scene, 2.5 s
 SCENE_TAIL :: 120 // and after it
 
 scene_run_destroy :: proc(r: ^Scene_Run) {
@@ -363,16 +365,24 @@ scene_record :: proc(r: ^Scene_Run, set: ^Chain_Set, scene: int, rig: ^Rig, off:
 		append(&r.steps, both)
 		append(&r.times, time)
 	}
-	// The lead: what each did before, both where the scene will want them, give or take.
+	// The lead: what each did before. Played once to see where that takes them, so the
+	// attacker can start out from where it takes him to his spot, give or take; from there
+	// nobody is moved but by his own steps.
 	lead := SCENE_LEAD if s.roles[.Attacker].before[0] >= 0 && s.roles[.Victim].before[0] >= 0 else 0
-	for _ in 0 ..= lead {
-		spot, yaw := scene_spot(set, scene, attacker, victim)
-		attacker.yaw = yaw + off_yaw
+	after := both
+	for _ in 0 ..< lead do for &a in after do animator_update(&a, RUN_DT)
+	{
+		spot, yaw := scene_spot(set, scene, &after[.Attacker], &after[.Victim])
 		want := spot + linalg.mul(yaw_rotation(yaw), [3]f32{-off.x, 0, off.y})
-		body := animator_hips(attacker) - attacker.position
-		attacker.position = {want.x - body.x, victim.position.y, want.z - body.z}
-		record(r, both, -1)
+		turn := wrap_angle(yaw + off_yaw - after[.Attacker].yaw)
+		walked := linalg.mul(yaw_rotation(turn), animator_hips(&after[.Attacker]) - attacker.position)
+		attacker.position = {want.x - walked.x, victim.position.y, want.z - walked.z}
+		attacker.yaw = wrap_angle(attacker.yaw + turn)
+	}
+	record(r, both, -1)
+	for _ in 0 ..< lead {
 		for &a in both do animator_update(&a, RUN_DT)
+		record(r, both, -1)
 	}
 	play: Scene_Play
 	scene_start(&play, set, scene, attacker, victim)

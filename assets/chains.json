@@ -54,9 +54,10 @@
       "contacts": [ { "hold": "attacker.left_hand", "on": "victim.RightHand", "from": 1.8, "to": 3.7 } ],
       "events": { "slam": 3.4 }
     },
+    // Both are running at 3 m/s when it starts: he runs the guard down.
     "chase_uppercut": {
-      "attacker": { "clip": "stand_unarmed_chase_uppercut_attacker", "from": "@commando_crouch.idle", "then": "@hit.ready" },
-      "victim": { "clip": "stand_unarmed_chase_uppercut_victim", "at": [-0.15, 0.55], "from": "@guard_patrol.walk" },
+      "attacker": { "clip": "stand_unarmed_chase_uppercut_attacker", "from": "@run_stop.run", "then": "@hit.ready" },
+      "victim": { "clip": "stand_unarmed_chase_uppercut_victim", "at": [-0.15, 0.55], "from": "@guard_flee" },
       "events": { "hit": 1.17, "drop": 2.0 }
     }
   },
@@ -104,6 +105,18 @@
         },
         "walk": {
           "clip": "stand_unarmed_walk_fwd_1",
+          "next": [ { "to": "done", "on": "stop", "at": "cycle_end" } ]
+        }
+      }
+    },
+    // Running for it, looking over his shoulder, until the game says "stop".
+    // No interrupts yet: he turns right round to look, and a hit or a death cutting in then
+    // would spin him by 170 degrees.
+    "guard_flee": {
+      "start": "run",
+      "states": {
+        "run": {
+          "clip": "stand_unarmed_run_look_back", "loop": true, "interruptible": true,
           "next": [ { "to": "done", "on": "stop", "at": "cycle_end" } ]
         }
       }

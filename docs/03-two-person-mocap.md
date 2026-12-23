@@ -26,7 +26,9 @@ filming advice is ours.
   has lost that, and the spacing has to be guessed back (`at`), as for `pipe_takedown`.
 - **Both feet of both people seen**, or they slide.
 - **A calm start and end.** The attacker comes from a crouch or a walk, and the game slips him onto
-  his spot in about 0.35 s. That needs him standing or stepping, not already sprinting.
+  his spot in about 0.35 s. That works best standing or stepping. If a take has to start at a run, as
+  `chase_uppercut` does, both must come running into it in the game too, or they seem to slide:
+  chaincheck prints the speed each comes in at next to the speed his clip starts at.
 
 ## Licence: before you film a whole library
 

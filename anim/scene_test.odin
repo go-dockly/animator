@@ -78,6 +78,32 @@ scene_plays_as_recorded :: proc(t: ^testing.T) {
 	testing.expectf(t, near(victim.position.y, 0.4), "height %f", victim.position.y)
 }
 
+// What the tools show before a scene: the attacker ends up near his spot, and nobody is
+// moved but by his own steps. (He used to be kept on the spot, and slid along behind a
+// victim who was walking.)
+@(test)
+scene_lead_is_walked :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	json, _ := strings.replace(SCENES, `"clip": "vic", "from": "@idle"`, `"clip": "vic", "from": "@walk"`, 1)
+	json, _ = strings.replace(json, `"chains": {`, `"chains": { "walk": { "start": "s", "states": { "s": { "clip": "att", "loop": true, "next": [ { "to": "done", "on": "stop" } ] } } },`, 1)
+	set, rig, ok := load(t, json)
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	r: Scene_Run
+	scene_record(&r, set, 0, &rig)
+	testing.expect(t, r.first > SCENE_LEAD)
+	for i in 1 ..= SCENE_LEAD do for role in Role {
+		own := r.steps[i - 1][role]
+		animator_update(&own, RUN_DT)
+		got := r.steps[i][role]
+		testing.expectf(t, near3(own.position, got.position, 1e-4) && near(own.yaw, got.yaw, 1e-4), "step %d: %v moved by %v", i, role, got.position - own.position)
+	}
+	both := r.steps[SCENE_LEAD]
+	d, _ := scene_distance(set, 0, &both[.Attacker], &both[.Victim])
+	testing.expectf(t, near(d, math.sqrt(f32(0.25 * 0.25 + 0.35 * 0.35)), 1e-3), "%f m from his spot", d)
+}
+
 // Someone who breaks off leaves the other in the scene, and is no longer moved by it.
 @(test)
 scene_can_be_broken_off :: proc(t: ^testing.T) {
