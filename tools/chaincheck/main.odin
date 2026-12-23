@@ -26,6 +26,10 @@
 // an interrupt, or a flag that cuts a one-shot short, may turn the body further
 // (CUT_IN_TURN_BAD), as it cuts in anywhere.
 //
+// The chain a scene makes (two characters, anim/scene.odin) is also played as the scene:
+// how smoothly both get into it, how near they come, and whether every contact meets, as
+// recorded and after IK.
+//
 // Exit status 1 if the file doesn't load, a state leads nowhere for good, a seam pops more
 // than anim.POP_BAD under any seed, a seam turns the body more than anim.TURN_BAD,
 // the body goes through a ladder by more than anim.THROUGH_BAD, a loop on the ground
@@ -38,6 +42,7 @@ package chaincheck
 
 import "core:fmt"
 import "core:math"
+import "core:math/linalg"
 import "core:os"
 import "core:slice"
 import "core:strconv"
@@ -267,6 +272,79 @@ check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip,
 	}
 }
 
+// How a contact's limb and bone are apart in the recording at the worst moment, and how
+// far IK leaves the limb from where it should be.
+CONTACT_BAD :: f32(0.35) // metres: they weren't touching, the spacing or the times are off
+CONTACT_MISS :: f32(0.05)
+
+// Play a scene as a game would, the attacker a little off his spot, and judge it.
+check_scene :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, ik: ^anim.Limb_IK, problems: ^[dynamic]string) {
+	s := &set.scenes[si]
+	r: anim.Scene_Run
+	defer anim.scene_run_destroy(&r)
+	anim.scene_record(&r, set, si, rig)
+	fmt.printfln("  scene of %.2f s; attacker's spot %.2f m from the victim", s.duration, spot_distance(rig, s))
+	for e in s.events do fmt.printfln("    %5.2fs  %s", e.time, e.name)
+
+	// Pops while they get into it: the hips' sudden changes over the blend and the settling.
+	last := min(r.first + int(max(s.blend, s.settle) / anim.RUN_DT) + 3, len(r.steps))
+	for role in anim.Role {
+		pop: f32 = 0
+		for i in max(r.first - 2, 2) ..< last {
+			a, b, c := &r.steps[i - 2][role], &r.steps[i - 1][role], &r.steps[i][role]
+			d := anim.animator_hips(c) - 2 * anim.animator_hips(b) + anim.animator_hips(a)
+			pop = max(pop, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+		}
+		fmt.printf("    %s gets into it with a pop of %.1f cm", anim.ROLE_NAMES[role], pop * 100)
+		if pop >= anim.POP_BAD {
+			fmt.print("  <-- POP")
+			append(problems, fmt.tprintf("the %s pops %.1f cm on starting the scene", anim.ROLE_NAMES[role], pop * 100))
+		}
+		fmt.println()
+	}
+
+	near := max(f32)
+	for i in r.first ..< len(r.steps) do if r.times[i] >= 0 {
+		d := anim.animator_hips(&r.steps[i][.Attacker]) - anim.animator_hips(&r.steps[i][.Victim])
+		near = min(near, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+	}
+	fmt.printfln("    hips never closer than %.2f m", near)
+
+	for c in s.contacts {
+		apart, miss: f32
+		at: f32
+		for i in r.first ..< len(r.steps) {
+			t := r.times[i]
+			if t < c.from || t > c.to do continue
+			both := &r.steps[i]
+			mine, other := &both[c.role], &both[.Victim if c.role == .Attacker else .Attacker]
+			d := anim.animator_bone(mine, anim.model_bone(rig.model, anim.LIMB_END_BONES[c.limb])) - anim.animator_bone(other, anim.model_bone(rig.model, c.on))
+			if l := math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z); l > apart do apart, at = l, t
+			anim.chain_sample(&mine.player, rig.rts, ik.pose)
+			h := mine.holds[c.limb]
+			local := linalg.mul(1 / anim.yaw_rotation(mine.yaw), h.target - mine.position)
+			miss = max(miss, anim.limb_reach(ik, c.limb, anim.rig_from_world(rig, local), h.weight) * rig.scale)
+		}
+		what := fmt.tprintf("%s.%s on %s", anim.ROLE_NAMES[c.role], anim.LIMB_NAMES[c.limb], c.on)
+		fmt.printf("    contact %s, %.2f - %.2f s: up to %.0f cm apart as recorded (at %.2f s), %.1f cm short after IK", what, c.from, c.to, apart * 100, at, miss * 100)
+		if apart > CONTACT_BAD {
+			fmt.print("  <-- APART")
+			append(problems, fmt.tprintf("contact %s is %.0f cm apart in the recording: wrong spacing or times", what, apart * 100))
+		} else if miss > CONTACT_MISS {
+			fmt.print("  <-- SHORT")
+			append(problems, fmt.tprintf("contact %s ends %.0f cm short", what, miss * 100))
+		}
+		fmt.println()
+	}
+}
+
+spot_distance :: proc(rig: ^anim.Rig, s: ^anim.Scene) -> f32 {
+	a, _ := anim.scene_role_at(s, rig, .Attacker, 0)
+	v, _ := anim.scene_role_at(s, rig, .Victim, 0)
+	d := a - v
+	return math.sqrt(d.x * d.x + d.z * d.z)
+}
+
 main :: proc() {
 	chains_path := "assets/chains.json"
 	model_path := "assets/glb/player.glb"
@@ -414,6 +492,7 @@ main :: proc() {
 		}
 
 		check_branches(&rig, set, clips[:], ci, branches, &problems)
+		for s, si in set.scenes do if s.chain == ci do check_scene(&rig, set, si, &ik, &problems)
 
 		// Feet locked on their plants by IK, as the sandbox plays them.
 		lr := anim.run_lock_report(&r, &rig, &ik)

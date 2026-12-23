@@ -271,6 +271,12 @@ he reels, then stands ready until `alert`, `crouch` or `recovered`) and to `kill
 `kill_back`, `kill_left`, `kill_right` (chain `death`), named after the side it comes from as
 he stands. In cover and prone there are only deaths, no hits.
 
+**Two characters.** `"scenes"` holds clips recorded together: `pipe_takedown`, `shoulder_throw`,
+`chase_uppercut`. `scene_start` puts both on one clock, the stage laid around the victim, and slips the
+attacker onto his spot; `scene_update` keeps them to each other as the actors were, with hands held on by
+IK, until each goes on to his next chain. See `anim/scene.odin`, and `docs/03-two-person-mocap.md` for filming your
+own. In the sandbox: `-scene=pipe_takedown`.
+
 More on the file:
 
 - `"at": "cycle_end"` latches the flag and switches at the end of the current

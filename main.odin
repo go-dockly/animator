@@ -16,7 +16,7 @@
 //
 // For screenshots and checks without a person at the keyboard:
 //   odin run . -- -chain=ladder_up -at=5.1 -cam=side -shot=ladder.png
-// opens that chain (or -clip=NAME, or -file=PART: the first FBX file whose path
+// opens that chain (or -scene=NAME: two characters, or -clip=NAME, or -file=PART: the first FBX file whose path
 // contains PART) at that time, saves one frame and quits. -seed=N plays the chain with
 // the pool picks and random exits of that seed, as chaincheck names them.
 // -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
@@ -71,7 +71,13 @@ ground_fn :: proc(k: Ground_Kind) -> anim.Ground {
 Mode :: enum {
 	Clip,
 	Chain,
+	Scene, // two characters in one recording
 	File, // an FBX file from the source folder
+}
+
+// Chains and scenes play a recorded run from start to end; clips and files just play.
+plays_run :: proc(s: ^Sandbox) -> bool {
+	return s.mode == .Chain || s.mode == .Scene
 }
 
 Sandbox :: struct {
@@ -116,6 +122,8 @@ Sandbox :: struct {
 	mode:      Mode,
 	clip:      int,
 	chain:     int,
+	scene:     int,
+	scene_run: anim.Scene_Run,
 	file:      int,
 	run:       anim.Run,
 	opts:      anim.Run_Options,
@@ -128,12 +136,14 @@ Sandbox :: struct {
 	travel:     bool,
 	held_end:   f32,
 
+	grey: []rl.MaterialMap, // the model's textures in grey, for the second character (swap_textures)
 	show_mesh, show_bones, show_trail, show_contacts, show_ladder, follow: bool,
 	snap:     bool,              // ladder holds moved onto the rungs by IK
 	lock:     bool,              // feet held on one spot while they stand, by IK
 	snap_rep: anim.Snap_Report,
 	lock_rep: anim.Lock_Report,
 	yaw, pitch, distance: f32,
+	apart: f32, // metres between two characters: the camera steps back by it
 	target:     [3]f32,
 
 	filter:     [64]u8,
@@ -147,6 +157,7 @@ Args :: struct {
 	has_at:                 bool,
 	seed:                   u64,
 	fire:                   string,
+	scene:                  string,
 }
 
 parse_args :: proc() -> (a: Args) {
@@ -160,9 +171,10 @@ parse_args :: proc() -> (a: Args) {
 		case "-cam":   a.cam = value
 		case "-shot":  a.shot = value
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
+		case "-scene": a.scene = value
 		case "-fire":  a.fire = value
 		case "-seed":  a.seed, _ = strconv.parse_u64(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -seed= -fire= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -fire= -clip= -file= -source= -at= -cam=front|side|3/4 -shot=)", arg)
 		}
 	}
 	return
@@ -193,6 +205,8 @@ main :: proc() {
 	s.src.row = -1
 	s.rename_row = -1
 	defer {
+		for g in s.grey do rl.UnloadTexture(g.texture)
+		delete(s.grey)
 		sources_destroy(&s)
 		for op in s.undo {
 			delete(op.from)
@@ -237,6 +251,7 @@ main :: proc() {
 	defer anim.rig_destroy(&s.rig)
 	s.groups = group_clips(s.clips)
 	defer anim.run_destroy(&s.run)
+	defer anim.scene_run_destroy(&s.scene_run)
 	defer anim.run_options_destroy(&s.opts)
 
 	for c, i in s.clips do if c.name == "idle" do s.clip = i
@@ -250,6 +265,10 @@ main :: proc() {
 			break
 		}
 		if !found do fmt.eprintfln("no FBX file in %s/ matches %s", s.src_dir, args.file)
+	}
+	if args.scene != "" && s.chains != nil {
+		if i := anim.scene_find(s.chains, args.scene); i >= 0 do select_scene(&s, i)
+		else do fmt.eprintfln("no scene %s", args.scene)
 	}
 	if args.chain != "" && s.chains != nil {
 		s.opts.seed = args.seed // 0 (not given) becomes 1
@@ -304,7 +323,7 @@ main :: proc() {
 			if rl.IsKeyPressed(.B) do s.show_bones = !s.show_bones
 			if rl.IsKeyPressed(.G) do s.ground = Ground_Kind((int(s.ground) + 1) % len(Ground_Kind))
 		}
-		pinning := s.show_pins && s.mode != .Chain && (s.drag.active || !gui.has_mouse(&ui)) && pin_mouse(&s, camera, s.handles, s.have_handles)
+		pinning := s.show_pins && !plays_run(&s) && (s.drag.active || !gui.has_mouse(&ui)) && pin_mouse(&s, camera, s.handles, s.have_handles)
 		if !pinning && !gui.has_mouse(&ui) {
 			if rl.IsMouseButtonDown(.LEFT) {
 				d := rl.GetMouseDelta()
@@ -322,7 +341,7 @@ main :: proc() {
 		want := hips if s.follow else s.target
 		s.target = linalg.lerp(s.target, want, min(rl.GetFrameTime() * 8, 1)) if frames > 1 else hips
 		camera.target = s.target
-		camera.position = s.target + [3]f32{math.sin(s.yaw) * math.cos(s.pitch), math.sin(s.pitch), math.cos(s.yaw) * math.cos(s.pitch)} * s.distance
+		camera.position = s.target + [3]f32{math.sin(s.yaw) * math.cos(s.pitch), math.sin(s.pitch), math.cos(s.yaw) * math.cos(s.pitch)} * (s.distance + s.apart)
 
 		rl.BeginDrawing()
 		rl.ClearBackground({30, 32, 38, 255})
@@ -333,10 +352,11 @@ main :: proc() {
 			if s.show_ladder && s.run.ladder.ok do draw_ladder(s.run.ladder)
 			if s.show_trail do draw_trail(&s)
 		}
-		if s.show_mesh do rl.DrawModel(s.model, position, s.rig.scale, rl.WHITE)
+		if s.mode == .Scene do draw_scene(&s)
+		else if s.show_mesh do rl.DrawModel(s.model, position, s.rig.scale, rl.WHITE)
 		if s.mode == .Chain && s.show_contacts do draw_contacts(&s)
-		if s.mode != .Chain && s.show_pins && s.have_handles do draw_pin_handles(&s)
-		if s.show_bones {
+		if !plays_run(&s) && s.show_pins && s.have_handles do draw_pin_handles(&s)
+		if s.show_bones && s.mode != .Scene {
 			rlgl.DrawRenderBatchActive()
 			rlgl.DisableDepthTest()
 			draw_bones(s.model, s.heading * s.rig.to_world, position, s.rig.scale)
@@ -407,11 +427,65 @@ apply_holds :: proc(s: ^Sandbox) {
 	s.lock_rep = anim.run_lock_report(&s.run, &s.rig, &s.rig.ik) if s.lock else {}
 }
 
+select_scene :: proc(s: ^Sandbox, i: int) {
+	tune_reset(s)
+	s.mode, s.scene, s.t, s.held_end = .Scene, i, 0, 0
+	s.playing = true
+	anim.scene_record(&s.scene_run, s.chains, i, &s.rig)
+}
+
+// The two characters at the timeline's time.
+scene_step :: proc(s: ^Sandbox) -> ^[anim.Role]anim.Animator {
+	n := len(s.scene_run.steps)
+	if n == 0 do return nil
+	return &s.scene_run.steps[clamp(int(s.t / anim.RUN_DT + 0.5), 0, n - 1)]
+}
+
+// The victim is drawn with a grey copy of the model's texture, so the tint shows as it is.
+VICTIM_TINT :: rl.Color{255, 165, 95, 255}
+
+// Swaps the model's textures (and plain colours) with their grey copies, made the first time.
+swap_textures :: proc(s: ^Sandbox) {
+	if s.grey == nil {
+		s.grey = make([]rl.MaterialMap, s.model.materialCount)
+		for &g, i in s.grey {
+			m := s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO]
+			image := rl.LoadImageFromTexture(m.texture)
+			defer rl.UnloadImage(image)
+			rl.ImageColorTint(&image, m.color)
+			rl.ImageColorGrayscale(&image)
+			rl.ImageFormat(&image, .UNCOMPRESSED_R8G8B8A8)
+			rl.ImageColorBrightness(&image, 90)
+			g = m
+			g.texture = rl.LoadTextureFromImage(image)
+			g.color = rl.WHITE
+		}
+	}
+	for &g, i in s.grey do g, s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO] = s.model.materials[i].maps[rl.MaterialMapIndex.ALBEDO], g
+}
+
+draw_scene :: proc(s: ^Sandbox) {
+	both := scene_step(s)
+	if both == nil do return
+	for role in anim.Role {
+		a := both[role] // a copy: posing keeps ground state
+		if s.show_mesh {
+			if role == .Victim do swap_textures(s)
+			anim.animator_draw(&a, VICTIM_TINT if role == .Victim else rl.WHITE)
+			if role == .Victim do swap_textures(s)
+		}
+		if s.show_contacts do for h in a.holds do if h.weight > 0 do rl.DrawSphere(h.target, 0.03, {235, 205, 110, 255})
+	}
+}
+
 select_next :: proc(s: ^Sandbox, d: int) {
 	switch s.mode {
 	case .Chain:
 		n := len(s.chains.chains)
 		select_chain(s, (s.chain + d + n) % n)
+	case .Scene:
+		n := len(s.chains.scenes)
+		select_scene(s, (s.scene + d + n) % n)
 	case .Clip:
 		n := len(s.clips)
 		if n > 0 do select_clip(s, (s.clip + d + n) % n)
@@ -423,19 +497,20 @@ select_next :: proc(s: ^Sandbox, d: int) {
 
 sandbox_duration :: proc(s: ^Sandbox) -> f32 {
 	if s.mode == .Chain do return anim.run_duration(&s.run)
+	if s.mode == .Scene do return anim.scene_run_duration(&s.scene_run)
 	if rt := current_rt(s); rt != nil do return rt.duration
 	return 0
 }
 
 seek :: proc(s: ^Sandbox, t: f32) {
-	s.t = clamp(t, 0, sandbox_duration(s)) if s.mode == .Chain else max(t, 0)
+	s.t = clamp(t, 0, sandbox_duration(s)) if plays_run(s) else max(t, 0)
 	s.held_end = 0
 }
 
 // One keyframe (clip) or one step (chain); pauses.
 step_frames :: proc(s: ^Sandbox, n: int) {
 	s.playing = false
-	if s.mode == .Chain {
+	if plays_run(s) {
 		seek(s, (math.round(s.t / anim.RUN_DT) + f32(n)) * anim.RUN_DT)
 	} else if rt := current_rt(s); rt != nil {
 		fps := rt.fps
@@ -468,7 +543,7 @@ seek_seam :: proc(s: ^Sandbox, dir: int) {
 
 advance :: proc(s: ^Sandbox, dt: f32) {
 	if !s.playing do return
-	if s.mode != .Chain {
+	if !plays_run(s) {
 		rt := current_rt(s)
 		if rt == nil do return
 		s.t += dt * s.speed
@@ -478,7 +553,7 @@ advance :: proc(s: ^Sandbox, dt: f32) {
 		}
 		return
 	}
-	end := anim.run_duration(&s.run)
+	end := sandbox_duration(s)
 	if s.t < end {
 		s.t = min(s.t + dt * s.speed, end)
 		return
@@ -499,6 +574,16 @@ pose :: proc(s: ^Sandbox) -> (position, hips: [3]f32) {
 	ground := ground_fn(s.ground)
 	ik := &s.rig.ik
 	s.posed_by_ik = ground != nil
+	s.apart = 0
+	if s.mode == .Scene {
+		// The camera looks between the two; draw_scene poses them one after the other.
+		if both := scene_step(s); both != nil {
+			a, v := anim.animator_hips(&both[.Attacker]), anim.animator_hips(&both[.Victim])
+			hips = (a + v) * 0.5
+			s.apart = linalg.length(a - v)
+		}
+		return
+	}
 	if s.mode == .Chain && len(s.run.steps) > 0 {
 		k := anim.run_step_at(&s.run, s.t)
 		position, hips = anim.rig_to_world(&s.rig, s.run.steps[k].root), s.run.hips[k]

@@ -101,6 +101,7 @@ panels :: proc(ui: ^gui.Ui, s: ^Sandbox) {
 	if mu.begin_window(ctx, "Inspector", right, opts) {
 		switch s.mode {
 		case .Chain: panel_chain(ctx, s)
+		case .Scene: panel_scene(ctx, s)
 		case .Clip:
 			panel_clip(ctx, s)
 			panel_tune(ctx, s)
@@ -137,6 +138,14 @@ panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.layout_row(ctx, {-1})
 		for c, i in s.chains.chains {
 			if select_button(ctx, c.name, s.mode == .Chain && s.chain == i) do select_chain(s, i)
+		}
+	}
+	if s.chains != nil && len(s.chains.scenes) > 0 && .ACTIVE in mu.header(ctx, fmt.tprintf("Scenes (%d)", len(s.chains.scenes)), {.EXPANDED}) {
+		mu.layout_row(ctx, {-1})
+		for c, i in s.chains.scenes {
+			mu.push_id(ctx, uintptr(i))
+			if select_button(ctx, c.name, s.mode == .Scene && s.scene == i) do select_scene(s, i)
+			mu.pop_id(ctx)
 		}
 	}
 	mu.layout_row(ctx, {52, -1})
@@ -426,7 +435,7 @@ panel_tune :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		if !s.src.ok do return
 		frames, fps = s.src.clip.frame_count, s.src.clip.fps
 		label = file_stem(s.files[s.file].rel)
-	case .Chain:
+	case .Chain, .Scene:
 		return
 	}
 	if .ACTIVE not_in mu.header(ctx, "Tune", {.EXPANDED}) do return
@@ -760,6 +769,37 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	}
 }
 
+// "chain.state" of a character.
+chain_state_name :: proc(s: ^Sandbox, a: ^anim.Animator) -> string {
+	if !a.in_chain do return ""
+	c := &s.chains.chains[a.player.chain]
+	return fmt.tprintf("%s.%s", c.name, c.states[a.player.state].name)
+}
+
+@(private = "file")
+panel_scene :: proc(ctx: ^mu.Context, s: ^Sandbox) {
+	if .ACTIVE not_in mu.header(ctx, "Scene", {.EXPANDED}) do return
+	scene := &s.chains.scenes[s.scene]
+	mu.layout_row(ctx, {UI_KEY_W, -1})
+	value_row(ctx, "name", scene.name)
+	value_row(ctx, "length", fmt.tprintf("%.2f s", scene.duration))
+	for role in anim.Role {
+		r := &scene.roles[role]
+		value_row(ctx, anim.ROLE_NAMES[role], fmt.tprintf("at %.2f, %.2f m, %.0f deg", r.spot.x, r.spot.y, math.to_degrees(r.facing)))
+	}
+	start := f32(s.scene_run.first) * anim.RUN_DT
+	for e in scene.events {
+		mu.push_id(ctx, e.name)
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		if .SUBMIT in mu.button(ctx, fmt.tprintf("%.2f s", e.time)) do seek(s, start + e.time)
+		mu.label(ctx, e.name)
+		mu.pop_id(ctx)
+	}
+	for c in scene.contacts {
+		value_row(ctx, anim.LIMB_NAMES[c.limb], fmt.tprintf("on %s, %.2f - %.2f s", c.on, c.from, c.to))
+	}
+}
+
 @(private = "file")
 panel_playback :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if .ACTIVE not_in mu.header(ctx, "Playback", {.EXPANDED}) do return
@@ -767,8 +807,8 @@ panel_playback :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	coloured(ctx, "speed", COL_DIM)
 	mu.slider(ctx, &s.speed, 0.05, 2, 0.05, "x%.2f")
 	mu.layout_row(ctx, {-1})
-	mu.checkbox(ctx, "replay when done" if s.mode == .Chain else "loop", &s.loop)
-	if s.mode != .Chain do mu.checkbox(ctx, "root motion (travel)", &s.travel)
+	mu.checkbox(ctx, "replay when done" if plays_run(s) else "loop", &s.loop)
+	if !plays_run(s) do mu.checkbox(ctx, "root motion (travel)", &s.travel)
 }
 
 @(private = "file")
@@ -833,11 +873,14 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			status = fmt.tprintf("%s  (%s)%s", seg_name(s, seg^), s.clips[p.clip].name,
 				fmt.tprintf("   blending from %s", s.clips[p.from_clip].name) if p.from_clip >= 0 else "")
 		}
+	} else if both := scene_step(s); s.mode == .Scene && both != nil {
+		a, v := chain_state_name(s, &both[.Attacker]), chain_state_name(s, &both[.Victim])
+		status = fmt.tprintf("attacker %s   victim %s", a, v)
 	} else if rt := current_rt(s); rt != nil {
 		name := s.clips[s.clip].name if s.mode == .Clip else s.files[s.file].rel
 		status = fmt.tprintf("%s   frame %.1f / %d", name, anim.frame_at(rt^, s.t, s.loop), rt.animation.keyframeCount - 1)
 	}
-	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4)), total, status))
+	mu.label(ctx, fmt.tprintf("%.2f / %.2f s   %s", s.t if plays_run(s) else math.mod(s.t, max(total, 1e-4)), total, status))
 
 	// The bar.
 	mu.layout_row(ctx, {-1}, 46)
@@ -880,6 +923,38 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			if anim.off_ladder(run, c) do col = COL_BAD
 			mu.draw_rect(ctx, {x0, y, max(x1 - x0, 2), 3}, col)
 		}
+	} else if s.mode == .Scene {
+		// One lane each: what the attacker does above, the victim below; the events.
+		run := &s.scene_run
+		scene := &s.chains.scenes[s.scene]
+		lane := (r.h - 12) / 2
+		for role, l in anim.Role {
+			first := 0
+			for i in 1 ..= len(run.steps) {
+				if i < len(run.steps) {
+					p, q := &run.steps[i][role].player, &run.steps[first][role].player
+					if p.chain == q.chain && p.state == q.state do continue
+				}
+				a := &run.steps[first][role]
+				x0, x1 := x_of(r, f32(first) * anim.RUN_DT, total), x_of(r, f32(i) * anim.RUN_DT, total)
+				box := mu.Rect{x0, r.y + i32(l) * lane, max(x1 - x0 - 1, 1), lane - 1}
+				in_scene := a.player.chain == scene.chain
+				mu.draw_rect(ctx, box, STATE_COLORS[l] if in_scene else mu.Color{52, 55, 64, 255})
+				mu.push_clip_rect(ctx, box)
+				mu.draw_text(ctx, font, chain_state_name(s, a), {x0 + 5, box.y + 1}, {235, 236, 240, 255})
+				mu.pop_clip_rect(ctx)
+				first = i
+			}
+		}
+		start := f32(run.first) * anim.RUN_DT
+		for e in scene.events {
+			x := x_of(r, start + e.time, total)
+			mu.draw_rect(ctx, {x, r.y, 2, r.h - 12}, COL_BAD)
+		}
+		for c in scene.contacts {
+			x0, x1 := x_of(r, start + c.from, total), x_of(r, start + c.to, total)
+			mu.draw_rect(ctx, {x0, r.y + r.h - 9, max(x1 - x0, 2), 4}, {235, 205, 110, 255})
+		}
 	} else if rt := current_rt(s); rt != nil {
 		mu.draw_rect(ctx, {r.x, r.y, r.w, r.h - 12}, STATE_COLORS[0])
 		// A tick every keyframe when they fit, else every 10.
@@ -890,8 +965,8 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		}
 	}
 	// Playhead.
-	t := s.t if s.mode == .Chain else math.mod(s.t, max(total, 1e-4))
-	if s.mode != .Chain && !s.loop do t = min(s.t, total)
+	t := s.t if plays_run(s) else math.mod(s.t, max(total, 1e-4))
+	if !plays_run(s) && !s.loop do t = min(s.t, total)
 	x := x_of(r, t, total)
 	mu.draw_rect(ctx, {x - 1, r.y - 3, 2, r.h + 3}, {245, 245, 250, 255})
 }

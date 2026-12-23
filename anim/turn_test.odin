@@ -123,6 +123,33 @@ extract_turn_keeps_the_motion :: proc(t: ^testing.T) {
 	testing.expectf(t, worst < 0.005, "bones up to %.1f mm from where they were recorded", worst * 1000)
 }
 
+// The heading settles so the next clip starts facing as this body ends, and no bone moves
+// for it.
+@(test)
+lead_into_turns_the_heading_not_the_body :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	src := test_body("arc", 2, left_90, forward_root)
+	c := test_body("arc", 2, left_90, forward_root)
+	bladed := test_body("ready", 1, proc(f, n: int) -> f32 {return -0.5}, no_root)
+	clip_extract_turn(&c, context.temp_allocator)
+	by := clip_lead_into(&c, bladed, context.temp_allocator)
+	testing.expectf(t, near(by, 0.5, 1e-3), "turned %f", by)
+	end, _ := clip_facing(c, c.frame_count - 1)
+	testing.expectf(t, near(end, -0.5, 1e-3), "last pose faces %f", end)
+
+	rt := test_body_rt(c)
+	worst: f32 = 0
+	for f in 0 ..< c.frame_count {
+		pos, yaw := root_path_at(rt, f32(f) / FPS, false)
+		want := recorded(src, f)
+		for i in 0 ..< 5 {
+			d := pos + yaw_vec(yaw, c.frames[f * 5 + i].t) - want[i]
+			worst = max(worst, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+		}
+	}
+	testing.expectf(t, worst < 0.005, "bones up to %.1f mm from where they were recorded", worst * 1000)
+}
+
 // The acceptance test of hand-over 1, step 1: a left turn and then a walk walks off to
 // the left, and the body's facing doesn't jump at the seam. Without the turn carried it
 // walks straight on and the facing snaps back by 90 degrees.

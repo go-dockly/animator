@@ -174,6 +174,7 @@ Ladder_Hint :: struct {
 
 Chain_Set :: struct {
 	chains: []Chain,
+	scenes: []Scene,  // two characters in one recording (scene.odin)
 	flags:  []string, // every flag name used in the file
 	arena:  virtual.Arena,
 }
@@ -224,9 +225,33 @@ Json_Clip :: struct {
 }
 
 @(private)
+Json_Role :: struct {
+	clip, then, from: string,
+	at:               [2]f32,
+	facing:           f32, // degrees
+}
+
+@(private)
+Json_Contact :: struct {
+	hold, on: string,
+	from, to: f32,
+	gap:      Maybe(f32),
+}
+
+@(private)
+Json_Scene :: struct {
+	attacker, victim: Json_Role,
+	start, end:       f32,
+	blend, settle:    Maybe(f32),
+	contacts:         []Json_Contact,
+	events:           map[string]f32,
+}
+
+@(private)
 Json_File :: struct {
 	clips:  map[string]Json_Clip,
 	chains: map[string]Json_Chain,
+	scenes: map[string]Json_Scene,
 }
 
 // Load a chain file. Clip names are resolved against `clips` (the same slice you
@@ -336,6 +361,93 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			clips = grow[:]
 			on_disk = clips[:len(on_disk)]
 		}
+	}
+
+	// Scenes: a copy of each role's clip, and a chain with a state for each, compiled with
+	// the others below.
+	scene_names := make([dynamic]string, context.temp_allocator)
+	for name in file.scenes do append(&scene_names, name)
+	slice.sort(scene_names[:])
+	set.scenes = make([]Scene, len(scene_names))
+	if len(scene_names) > 0 && grow == nil {
+		fail(&errors, "scenes: they need clips of their own: pass &clips to chain_load, not clips[:]")
+		return reject(set, allocator)
+	}
+	for sname, n in scene_names {
+		js := file.scenes[sname]
+		scene := &set.scenes[n]
+		scene.name = strings.clone(sname)
+		scene.blend = js.blend.? or_else 0.25
+		scene.settle = js.settle.? or_else 0.35
+		if scene.blend < 0 || scene.settle < 0 do fail(&errors, "scenes: %s: negative blend or settle", sname)
+		if sname in file.chains {
+			fail(&errors, "scenes: %s: there is a chain of that name, and the scene makes one", sname)
+			continue
+		}
+		jc := Json_Chain{start = "attacker"}
+		jc.states = make(map[string]Json_State, context.temp_allocator)
+		lengths: [Role]f32
+		for jr, role in ([Role]Json_Role{.Attacker = js.attacker, .Victim = js.victim}) {
+			i := clip_index(clips, jr.clip)
+			if i < 0 {
+				fail(&errors, "scenes: %s: %s: no clip named %q", sname, ROLE_NAMES[role], jr.clip)
+				continue
+			}
+			src := clips[i]
+			first := int(math.round(js.start * src.fps))
+			last := int(math.round(js.end * src.fps)) if js.end > 0 else src.frame_count - 1
+			if first < 0 || last > src.frame_count - 1 || last - first < 2 {
+				fail(&errors, "scenes: %s: %.2f - %.2f s doesn't fit in the %.2f s of %q", sname, js.start, js.end, clip_duration(src), jr.clip)
+				continue
+			}
+			made, spot, facing := scene_clip(src, fmt.tprintf("%s_%s", sname, ROLE_NAMES[role]), first, last, clip_allocator)
+			lengths[role] = clip_duration(made)
+			append(grow, made)
+			clips = grow[:]
+			r := &scene.roles[role]
+			r.clip = len(clips) - 1
+			// "at" and "facing" move the whole recording about the stage's origin.
+			f := math.to_radians(jr.facing)
+			moved := yaw_vec(f, {spot.x, 0, spot.y})
+			r.spot = {moved.x + jr.at.x, moved.z + jr.at.y}
+			r.facing = wrap_angle(facing + f)
+			then := jr.then if jr.then != "" else "done"
+			next := make([]Json_Transition, 1, context.temp_allocator)
+			next[0] = {to = then, on = "end", align = "horizontal", blend = 0.3 if then != "done" else 0}
+			jc.states[ROLE_NAMES[role]] = Json_State{clip = json.String(clips[r.clip].name), loop = false, next = next}
+		}
+		scene.duration = min(lengths[.Attacker], lengths[.Victim])
+		if abs(lengths[.Attacker] - lengths[.Victim]) > 0.05 {
+			fail(&errors, "scenes: %s: the attacker's clip is %.2f s, the victim's %.2f s: not one recording?", sname, lengths[.Attacker], lengths[.Victim])
+		}
+		if len(jc.states) == 2 do file.chains[sname] = jc
+
+		contacts := make([dynamic]Scene_Contact)
+		for c in js.contacts {
+			who, _, what := strings.partition(c.hold, ".")
+			other, _, bone := strings.partition(c.on, ".")
+			sc := Scene_Contact{on = strings.clone(bone), from = c.from - js.start, to = c.to - js.start, gap = c.gap.? or_else 0.08}
+			found := false
+			for name, role in ROLE_NAMES do if name == who {
+				for limb_name, limb in LIMB_NAMES do if limb_name == what {
+					sc.role, sc.limb, found = role, limb, true
+				}
+			}
+			if !found do fail(&errors, "scenes: %s: \"hold\" must be attacker or victim, a dot and left_hand, right_hand, left_foot or right_foot, not %q", sname, c.hold)
+			if found && (other != ROLE_NAMES[.Victim if sc.role == .Attacker else .Attacker] || bone == "") {
+				fail(&errors, "scenes: %s: \"on\" must be the other one and a bone, like victim.RightHand, not %q", sname, c.on)
+			}
+			if sc.from < 0 || sc.to < sc.from || sc.to > scene.duration + 0.05 do fail(&errors, "scenes: %s: contact %.2f - %.2f s is outside the scene", sname, c.from, c.to)
+			append(&contacts, sc)
+		}
+		scene.contacts = contacts[:]
+		events := make([dynamic]Scene_Event)
+		for name, time in js.events {
+			if time < js.start || time - js.start > scene.duration do fail(&errors, "scenes: %s: event %q at %.2f s is outside the scene", sname, name, time)
+			append(&events, Scene_Event{strings.clone(name), time - js.start})
+		}
+		slice.sort_by(events[:], proc(a, b: Scene_Event) -> bool {return a.time < b.time})
+		scene.events = events[:]
 	}
 
 	// Clip options.
@@ -621,6 +733,33 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 	for &c in set.chains {
 		for &s in c.states do for &t in s.next do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
 		for &t in c.interrupts do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
+	}
+
+	// The scenes' chains and what comes before them, now that everything has an index.
+	for &scene in set.scenes {
+		scene.chain = -1
+		for name, i in chain_names do if name == scene.name do scene.chain = i
+		if scene.chain < 0 do continue
+		js := file.scenes[scene.name]
+		for jr, role in ([Role]Json_Role{.Attacker = js.attacker, .Victim = js.victim}) {
+			r := &scene.roles[role]
+			for st, si in set.chains[scene.chain].states do if st.name == ROLE_NAMES[role] do r.state = si
+			// Into the next chain without twisting the body to its stance.
+			if next := set.chains[scene.chain].states[r.state].next; len(next) == 1 && next[0].to_chain >= 0 && next[0].to_state >= 0 {
+				if into := set.chains[next[0].to_chain].states[next[0].to_state].clips; len(into) > 0 {
+					clip_lead_into(&clips[r.clip], clips[into[0]], clip_allocator)
+				}
+			}
+			r.before = {-1, -1}
+			if jr.from == "" do continue
+			target, _, state := strings.partition(strings.trim_prefix(jr.from, "@"), ".")
+			for name, i in chain_names do if name == target {
+				r.before = {i, set.chains[i].start}
+				for st, si in set.chains[i].states do if st.name == state do r.before[1] = si
+				if state != "" && set.chains[i].states[r.before[1]].name != state do r.before[0] = -1
+			}
+			if r.before[0] < 0 do fail(&errors, "scenes: %s: %s: \"from\": no %q", scene.name, ROLE_NAMES[role], jr.from)
+		}
 	}
 
 	set.flags = flags[:]

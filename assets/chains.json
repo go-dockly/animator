@@ -35,6 +35,31 @@
     "crouch_unarmed_death_fwd":      { "from": "stand_unarmed_death_headshot_2", "trim": [1.2, 0] }, // from his knees on
     "crouch_unarmed_cover_death":    { "from": "stand_unarmed_death_headshot_2", "trim": [1.2, 0], "turn": 180 }
   },
+  // Two characters in clips recorded together (anim/scene.odin, docs/03-two-person-mocap.md).
+  "scenes": {
+    // From behind: a kick between the legs, he drops to his knees, a pipe to the head. Mixamo
+    // centred these two one by one, so "at" is fitted: the foot arrives at 1.3 s, the moment he
+    // is lifted, and the pipe at 2.8 s, when his head goes.
+    "pipe_takedown": {
+      "attacker": { "clip": "stand_unarmed_knockout_behind", "from": "@commando_crouch.idle", "then": "@hit.ready" },
+      "victim": { "clip": "stand_unarmed_victim_strangled", "at": [0, 2.33], "from": "@guard_idle" },
+      "start": 0.5,
+      "events": { "kick": 1.3, "blow": 2.83, "drop": 3.25 }
+    },
+    // Recorded in one space: the hands meet by themselves.
+    "shoulder_throw": {
+      "attacker": { "clip": "stand_unarmed_shoulder_throw_attacker", "from": "@commando_crouch.idle", "then": "@hit.ready" },
+      "victim": { "clip": "stand_unarmed_shoulder_throw_victim", "from": "@guard_idle" },
+      "start": 1.4, "end": 6.2,
+      "contacts": [ { "hold": "attacker.left_hand", "on": "victim.RightHand", "from": 1.8, "to": 3.7 } ],
+      "events": { "slam": 3.4 }
+    },
+    "chase_uppercut": {
+      "attacker": { "clip": "stand_unarmed_chase_uppercut_attacker", "from": "@commando_crouch.idle", "then": "@hit.ready" },
+      "victim": { "clip": "stand_unarmed_chase_uppercut_victim", "at": [-0.15, 0.55], "from": "@guard_patrol.walk" },
+      "events": { "hit": 1.17, "drop": 2.0 }
+    }
+  },
   "chains": {
     "ladder_up": {
       "start": "enter",

@@ -103,8 +103,16 @@ clip_extract_turn :: proc(clip: ^Clip, allocator := context.allocator) -> f32 {
 		track[f] -= s0 + (s1 - s0) * k
 	}
 
-	// Turn the bones back by the track, and the root motion's steps with them: each step
-	// is walked under the heading the track has reached by then.
+	clip_turn_heading(clip, track, allocator)
+	return net
+}
+
+// Turn the character's heading by `track` (radians, one per frame, on top of the turning
+// the clip does already) without moving the body: the bones are turned back by it, and
+// the root motion's steps with them, each walked under the heading reached by then.
+@(private)
+clip_turn_heading :: proc(clip: ^Clip, track: []f32, allocator := context.allocator) {
+	nb, nf := len(clip.bones), clip.frame_count
 	moved := make([][3]f32, nf, context.temp_allocator)
 	copy(moved, clip.root_motion)
 	for f in 0 ..< nf {
@@ -123,7 +131,23 @@ clip_extract_turn :: proc(clip: ^Clip, allocator := context.allocator) -> f32 {
 	clip.root_yaw = make([]f32, nf, allocator)
 	for f in 0 ..< nf do clip.root_yaw[f] = track[f] + (old[f] if old != nil else 0)
 	if old != nil do delete(old, allocator)
-	return net
+}
+
+// Let the heading settle over the clip's last second so that `next`, played after it, starts
+// out facing the way this one's body ends up. Where a body faces and where the character is
+// headed are not the same: a fighting stance stands 30 degrees bladed to it, and going into
+// one from a heading taken off the body would twist the body by that much. Radians turned.
+clip_lead_into :: proc(clip: ^Clip, next: Clip, allocator := context.allocator) -> f32 {
+	nf := clip.frame_count
+	ends, ok := clip_facing(clip^, nf - 1)
+	starts, next_ok := clip_facing(next, 0)
+	if !ok || !next_ok || nf < 2 do return 0
+	by := wrap_angle(ends - starts)
+	first := max(nf - 1 - int(clip.fps), 0)
+	track := make([]f32, nf, context.temp_allocator)
+	for f in first ..< nf do track[f] = by * math.smoothstep(f32(0), 1, f32(f - first) / f32(nf - 1 - first))
+	clip_turn_heading(clip, track, allocator)
+	return by
 }
 
 // The heading a clip has turned by `time`, radians: its yaw track, and for a loop the

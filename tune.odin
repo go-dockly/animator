@@ -26,7 +26,7 @@ tune_target :: proc(s: ^Sandbox) -> (base: ^anim.Clip, rt: ^anim.Retarget) {
 	case .File:
 		if !s.src.ok do return nil, nil
 		return &s.src.clip, &s.src.rt
-	case .Chain:
+	case .Chain, .Scene:
 	}
 	return nil, nil
 }
@@ -121,7 +121,7 @@ PIN_HANDLE_PIXELS :: 14
 // The handles' world positions, from the model as posed this frame.
 pin_handles :: proc(s: ^Sandbox, position: [3]f32) -> (at: [anim.Limb][3]f32, ok: bool) {
 	rt := current_rt(s)
-	if rt == nil || s.mode == .Chain do return
+	if rt == nil || plays_run(s) do return
 	frame := int(anim.frame_at(rt^, s.t, s.loop) + 0.5)
 	frame = clamp(frame, 0, int(rt.animation.keyframeCount) - 1)
 	poses := rt.animation.keyframePoses[frame]

@@ -136,6 +136,8 @@ turn, and end a loop in the pose it started in.
 
 ## D. Bodies and prisoners (two people)
 
+How to film and process pairs: `docs/03-two-person-mocap.md`.
+
 15 slots, 10 core.
 
 - `kneel_unarmed_search_body` — search: "kneel search body"

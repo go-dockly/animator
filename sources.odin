@@ -149,7 +149,7 @@ current_rt :: proc(s: ^Sandbox) -> ^anim.Retarget {
 	case .File:
 		if !s.src.ok do return nil
 		return &s.src.rt
-	case .Chain:
+	case .Chain, .Scene:
 	}
 	return nil
 }

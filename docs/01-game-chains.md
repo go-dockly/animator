@@ -47,8 +47,7 @@ timeline, and the pool seed.
    (`ladder_unarmed_climb_up_2`, `ladder_unarmed_to_stand_top`) faces +Z throughout but has
    no entry clip. chaincheck doesn't catch it: it measures the hips, not facing.
 3. ~~*No random branches.*~~ Done (step 4).
-4. *Two-actor scenes* (knife takedown, strangle, shoulder throw: attacker + victim clips exist)
-   have no way to start two players together at a fixed offset.
+4. ~~*Two-actor scenes*~~ Done (step 7).
 5. 25 Mixamo clips fit slots but were downloaded in place (no root motion); `shotlist.md`
    lists their exact titles for `mixamograb -inplace=false`. 21 clips in `library.tsv` carry a
    "check" note (weapon or content unclear from the name): look at them in the sandbox, rename
@@ -115,6 +114,11 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    `kneel_unarmed_fall_down` is a free fall in mid-air.
 7. **Paired scenes.** Start two players from one call with a relative offset and the same clock
    (attacker + victim). First the knife takedown from behind and the pipe takedown.
+   *Done:* `anim/scene.odin`, `"scenes"` in `chains.json`, `-scene=` in the sandbox, contacts measured by
+   chaincheck. Scenes: `pipe_takedown` (its victim is the clip called `stand_unarmed_victim_strangled`),
+   `shoulder_throw`, `chase_uppercut`. The knife waits for its victim: Mixamo's "Stealth Assassination From
+   Behind", the other half, or the studio (`docs/03-two-person-mocap.md`). Clips keep where the actors stood,
+   so a pair captured in one space needs no spacing.
 8. **The surprise layer.** Rare, weighted variants (a 3% stumble on patrol, a dropped cigarette,
    a guard who startles at nothing), seeded per character so a squad never moves in step. Try a
    per-clip exaggeration tune for readability from the top-down camera.
