@@ -35,6 +35,19 @@ Source_Clip :: struct {
 	take: string, // take name
 }
 
+// How many files of assets/game_ready/ have no clip yet, and the first of them.
+unconverted :: proc(clips: []anim.Clip) -> (n: int, one: string) {
+	files := anim.files_list(DEFAULT_SOURCE_DIR, ".fbx", false)
+	defer anim.files_destroy(files)
+	next: for path in files {
+		name := os.stem(path)
+		for c in clips do if c.name == name do continue next
+		if n == 0 do one = fmt.tprint(name)
+		n += 1
+	}
+	return
+}
+
 // Every .fbx under dir, sorted by path, folders first-come grouped.
 list_sources :: proc(dir: string) -> [dynamic]Source_File {
 	rows := make([dynamic]Source_File)

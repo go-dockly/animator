@@ -263,6 +263,10 @@ main :: proc() {
 		s.clips = clips[:] // the file may have derived some
 		if chains_ok do s.chains = chains
 		else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
+		// Last, so that it isn't lost above a page of clips the chains miss.
+		if n, one := unconverted(s.clips); n > 0 {
+			fmt.eprintfln("%s/ is out of date: %d clips of %s/ are not converted, such as %s. To convert:\n  odin run tools/fbx2anim -- %s %s", ANIM_DIR, n, DEFAULT_SOURCE_DIR, one, DEFAULT_SOURCE_DIR, ANIM_DIR)
+		}
 
 		rig_ok: bool
 		s.rig, rig_ok = anim.rig_make(s.model.skeleton, s.clips, MODEL_UNITS_PER_METRE)
