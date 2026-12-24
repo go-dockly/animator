@@ -102,13 +102,24 @@
     // The standing man from the hips up on a kneeling one's legs.
     "crouch_pistol_fire":            { "from": "stand_pistol_fire_2", "legs": "kneel_pistol_aim_idle" },
     "crouch_pistol_reload":          { "from": "stand_pistol_walk_reload", "legs": "kneel_pistol_aim_idle" },
-    // Standing with the wrists of a man on the ground in his hands; bending down for them; a body
-    // swung up on to the shoulder, and slid off it.
-    "stand_unarmed_drag_body_hold":  { "from": "stand_unarmed_pull_heavy_walk", "trim": [0, 0.1], "hands_down": 0.35 },
-    "stand_unarmed_drag_body_walk":  { "from": "stand_unarmed_pull_heavy_walk", "travel": "feet", "hands_down": 0.35 },
-    "stand_unarmed_drag_body_take":  { "from": "stand_unarmed_search_ground", "trim": [0.9, 2.2] },
-    "stand_unarmed_shoulder_heave":  { "from": "stand_unarmed_idle_4", "trim": [0, 1] },
-    "stand_unarmed_shoulder_bend":   { "from": "stand_unarmed_pick_up_low_2", "trim": [0.5, 3] },
+    // Dragging: down for the wrists, stooped, backwards in short steps. haul.odin has the hands.
+    "stand_unarmed_drag_body_take":  { "from": "stand_unarmed_search_ground", "trim": [0.9, 3.0] },
+    "stand_unarmed_drag_body_hold":  { "from": "stand_unarmed_walk_injured_back", "trim": [0, 0.1] },
+    "stand_unarmed_drag_body_walk":  { "from": "stand_unarmed_walk_injured_back", "travel": "feet" },
+    // A body on to the shoulder the way a weightlifter does it: down for it, up with it to the
+    // hips; under it, and up again with the weight on him. Off it: down with it, and lay it there.
+    "stand_unarmed_shoulder_take":   { "from": "stand_unarmed_lift_to_shoulders", "trim": [5.0, 7.05] },
+    "stand_unarmed_shoulder_heave":  { "from": "stand_unarmed_lift_to_shoulders", "trim": [7.05, 8.7] },
+    "stand_unarmed_shoulder_lower":  { "from": "stand_unarmed_lift_to_shoulders", "trim": [7.75, 8.7], "reverse": true },
+    "stand_unarmed_shoulder_lay":    { "from": "stand_unarmed_lift_to_shoulders", "trim": [4.4, 6.1], "reverse": true },
+    "stand_unarmed_shoulder_walk":   { "from": "stand_unarmed_wheelbarrow_walk", "travel": "feet" },
+    // A hostage and the one who has him: he squirms, to and fro; both back away in step.
+    "stand_pistol_hostage_back":     { "from": "stand_pistol_hostage_hold", "trim": [0, 0.8667], "legs": "stand_unarmed_walk_back" },
+    "stand_unarmed_hostage_held":    { "from": "stand_unarmed_victim_hostage", "trim": [1.4, 0], "reverse": true },
+    "stand_unarmed_hostage_held_2":  { "from": "stand_unarmed_victim_hostage", "trim": [1.4, 0] },
+    "stand_unarmed_hostage_back":    { "from": "stand_unarmed_victim_hostage", "trim": [2.0, 0], "legs": "stand_unarmed_walk_back" },
+    "stand_unarmed_hostage_shoved":  { "from": "stand_unarmed_stumble_2", "trim": [0.4, 0] },
+    "lie_unarmed_wounded_bandaged":  { "from": "lie_unarmed_wounded_writhe", "trim": [0, 4.5333] },
     // How he hangs in the arms, a moment of being laid down.
     "air_unarmed_victim_carried":    { "from": "air_unarmed_victim_put_down", "trim": [1.5, 1.6] },
     "stand_unarmed_carry_body_turn_right": { "from": "stand_unarmed_carry_body_turn_left", "mirror": true, "turn_root_motion": true },
@@ -160,6 +171,30 @@
       "victim": { "clip": "stand_unarmed_victim_knife_behind", "at": [0.05, 1.75], "from": "@guard_idle" },
       "events": { "grab": 1.3, "cut": 4.3, "drop": 4.8 }
     },
+    // First aid for a comrade who lies there hurt ("wounded"): he squats at his left side and
+    // binds up the leg he holds up. Two clips that never met: the hands milked a cow. "at" has the
+    // knee between them. To be replaced by kneel_unarmed_bandage, docs/05-missing-clips.md.
+    "first_aid": {
+      "attacker": { "clip": "kneel_unarmed_milk_cow", "from": "@commando_crouch.idle", "then": "@commando_crouch.idle" },
+      "victim": { "clip": "lie_unarmed_wounded_bandaged", "at": [-0.33, 1.02], "facing": 90, "from": "@wounded", "then": "@patched" },
+      "blend": 0.4, "speed": 0.9,
+      "contacts": [ { "hold": "attacker.left_hand", "on": "victim.LeftLeg", "from": 0.5, "to": 4.1, "gap": 0.1 } ]
+    },
+    // For one who doesn't move any more: pressing his chest, then his breath. One recording.
+    "revive": {
+      "attacker": { "clip": "kneel_unarmed_revive", "from": "@commando_crouch.idle", "then": "@commando_crouch.idle" },
+      "victim": { "clip": "lie_unarmed_victim_revive", "at": [0, -0.12], "from": "@death.front", "then": "@patched", "lies": 0.7 },
+      "blend": 0.4,
+      "events": { "breath": 3.0, "wakes": 7.4 }
+    },
+    // From behind, an arm round his neck and the pistol at his head. Centred one by one: "at" has
+    // the forearm under his chin, where his hands go for it.
+    "take_hostage": {
+      "attacker": { "clip": "stand_pistol_hostage_take", "from": "@commando_crouch.idle", "then": "@hostage" },
+      "victim": { "clip": "stand_unarmed_victim_hostage", "at": [0.02, 0.8], "from": "@guard_idle", "then": "@held" },
+      "carried": "after", "held": true,
+      "events": { "grab": 0.85 }
+    },
     // One recording, played backwards to pick him up. Centred one by one, so "at" is fitted: his
     // knees over the left hand, his back over the right. It was a bed they laid him on, 20 cm high:
     // "to_ground" takes that out again and the hands follow. He puts an arm round his
@@ -176,7 +211,7 @@
     },
     "lay_wounded_down": {
       "attacker": { "clip": "stand_unarmed_carry_body_drop", "from": "@carry.walk", "then": "@commando_crouch" },
-      "victim": { "clip": "air_unarmed_victim_put_down", "at": [0.04, 0.27], "from": "@carried", "to_ground": true },
+      "victim": { "clip": "air_unarmed_victim_put_down", "at": [0.04, 0.27], "from": "@carried", "then": "@wounded", "to_ground": true },
       "start": 1.6, "end": 8.6, "speed": 1.4, "carried": "before",
       "contacts": [
         { "hold": "attacker.left_hand", "on": "victim", "from": 1.6, "to": 5.9 },
@@ -188,8 +223,8 @@
   // A dead man is moved limp, however he fell (anim/haul.odin): the strong one has him over his
   // shoulder, the others drag him by the wrists.
   "hauls": {
-    "drag_body":     { "chain": "drag", "by": "wrists", "touch": 1.1, "let_go": 0, "from": "@commando_crouch.idle" },
-    "shoulder_body": { "chain": "shoulder", "by": "shoulder", "touch": 1.6, "let_go": 1.3, "from": "@commando_crouch.idle", "spot": "lift_wounded" }
+    "drag_body":     { "chain": "drag", "by": "wrists", "touch": 0.6, "let_go": 0, "from": "@commando_crouch.idle" },
+    "shoulder_body": { "chain": "shoulder", "by": "shoulder", "touch": 1.0, "let_go": 1.5, "from": "@commando_crouch.idle" }
   },
   "chains": {
     "ladder_up": {
@@ -1139,6 +1174,15 @@
         "lie": { "clip": "lie_unarmed_wounded_writhe", "loop": true, "interruptible": true, "next": [ { "to": "done", "on": "helped" } ] }
       }
     },
+    // Seen to, he gets up and favours the leg: "walk" and "halt", "recovered" ends it.
+    "patched": {
+      "start": "up",
+      "states": {
+        "up": { "clip": "lie_unarmed_to_stand_1", "loop": false, "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.4 } ] },
+        "stand": { "clip": "stand_unarmed_idle_injured_leg", "loop": true, "interruptible": true, "next": [ { "to": "limp", "on": "walk", "align": "horizontal", "blend": 0.4 }, { "to": "done", "on": "recovered" } ] },
+        "limp": { "clip": "stand_unarmed_walk_injured", "loop": true, "interruptible": true, "next": [ { "to": "stand", "on": "halt", "align": "horizontal", "blend": 0.4 } ] }
+      }
+    },
     // Dragging a body by the wrists: "walk" and "halt", "drop" lets go. He walks backwards; the
     // game turns him, and the body trails after.
     "drag": {
@@ -1149,41 +1193,115 @@
           "clip": "stand_unarmed_drag_body_hold", "loop": false,
           "next": [
             { "to": "walk", "on": "walk", "align": "horizontal", "blend": 0.3 },
-            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.2 }
+            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.35 }
           ]
         },
         "walk": {
-          "clip": "stand_unarmed_drag_body_walk", "loop": true, "speed": 1.7,
+          "clip": "stand_unarmed_drag_body_walk", "loop": true,
           "next": [
             { "to": "hold", "on": "halt", "align": "horizontal", "blend": 0.3 },
-            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.2 }
+            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.35 }
           ]
         },
-        "let_go": { "clip": "stand_unarmed_pull_heavy_stop", "loop": false, "next": [ { "to": "@commando_crouch", "on": "end", "align": "horizontal", "blend": 0.3 } ] }
+        "let_go": { "clip": "stand_unarmed_drag_body_hold", "loop": false, "speed": 0.2, "next": [ { "to": "@commando_crouch.idle", "on": "end", "align": "horizontal", "blend": 0.5 } ] }
       }
     },
-    // A body over the shoulder: down on one knee, arms under it, up, and a swing. His right arm is
-    // round its legs (anim/haul.odin); the rest of him walks as ever.
+    // A body over the shoulder. His right arm is round its legs (anim/haul.odin); he walks as
+    // one does under a load, leaning into it.
     "shoulder": {
       "start": "take",
       "states": {
-        "take": { "clip": "lift_wounded_attacker", "loop": false, "next": [ { "to": "heave", "on": "end", "align": "horizontal", "blend": 0.7 } ] },
-        "heave": { "clip": "stand_unarmed_shoulder_heave", "loop": false, "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.2 } ] },
+        "take": { "clip": "stand_unarmed_shoulder_take", "loop": false, "next": [ { "to": "heave", "on": "end", "align": "horizontal", "blend": 0.05 } ] },
+        "heave": { "clip": "stand_unarmed_shoulder_heave", "loop": false, "next": [ { "to": "stand", "on": "end", "align": "horizontal", "blend": 0.4 } ] },
         "stand": {
-          "clip": "stand_unarmed_idle_4", "loop": true,
+          "clip": "stand_unarmed_wheelbarrow_idle", "loop": true,
           "next": [
             { "to": "walk", "on": "walk", "align": "horizontal", "blend": 0.3 },
-            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.35 }
+            { "to": "lower", "on": "drop", "align": "horizontal", "blend": 0.4 }
           ]
         },
         "walk": {
-          "clip": "stand_unarmed_walk_fwd_1", "loop": true, "speed": 0.9,
+          "clip": "stand_unarmed_shoulder_walk", "loop": true,
           "next": [
             { "to": "stand", "on": "halt", "align": "horizontal", "blend": 0.35 },
-            { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.35 }
+            { "to": "lower", "on": "drop", "align": "horizontal", "blend": 0.4 }
           ]
         },
-        "let_go": { "clip": "stand_unarmed_shoulder_bend", "loop": false, "next": [ { "to": "@commando_crouch", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.3 } ] }
+        "lower": { "clip": "stand_unarmed_shoulder_lower", "loop": false, "next": [ { "to": "let_go", "on": "end", "align": "horizontal", "blend": 0.7 } ] },
+        "let_go": { "clip": "stand_unarmed_shoulder_lay", "loop": false, "next": [ { "to": "@commando_crouch.idle", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.4 } ] }
+      }
+    },
+    // With a hostage before him: "back" and "halt" to back away with him, "release" to shove him off.
+    // The scene "take_hostage" brings him here; anim/carry.odin keeps the two together.
+    "hostage": {
+      "start": "hold",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 }
+      ],
+      "states": {
+        "hold": {
+          "clip": "stand_pistol_hostage_hold", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "release", "on": "release", "align": "horizontal", "blend": 0.25 }
+          ]
+        },
+        "back": {
+          "clip": "stand_pistol_hostage_back", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "hold", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "release", "on": "release", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "release": { "clip": "stand_pistol_hostage_release", "loop": false, "interruptible": true, "next": [ { "to": "@hit.ready", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.3 } ] }
+      }
+    },
+    // The hostage. The same flags, fired at both (carry_fire). Let go, he falls on his face,
+    // scrambles up and runs.
+    "held": {
+      "start": "squirm",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 }
+      ],
+      "states": {
+        "squirm": {
+          "clip": "stand_unarmed_hostage_held", "loop": false, "speed": 0.5, "interruptible": true,
+          "next": [
+            { "to": "squirm_2", "on": "end", "align": "horizontal", "blend": 0.1 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "let_go", "on": "release", "align": "horizontal", "blend": 0.25 }
+          ]
+        },
+        "squirm_2": {
+          "clip": "stand_unarmed_hostage_held_2", "loop": false, "speed": 0.5, "interruptible": true,
+          "next": [
+            { "to": "squirm", "on": "end", "align": "horizontal", "blend": 0.1 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "let_go", "on": "release", "align": "horizontal", "blend": 0.25 }
+          ]
+        },
+        "back": {
+          "clip": "stand_unarmed_hostage_back", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "squirm", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "let_go", "on": "release", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        // Until the arm is off his neck and the hand in his back.
+        "let_go": { "clip": "stand_unarmed_hostage_held", "loop": false, "speed": 0.75, "interruptible": true, "next": [ { "to": "@shoved", "on": "end", "align": "horizontal", "blend": 0.2 } ] }
+      }
+    },
+    "shoved": {
+      "start": "fall",
+      "states": {
+        "fall": { "clip": "stand_unarmed_hostage_shoved", "loop": false, "next": [ { "to": "up", "on": "end", "align": "horizontal", "blend": 0.3 } ] },
+        "up": { "clip": "prone_unarmed_to_stand", "loop": false, "next": [ { "to": "@guard_flee", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.3 } ] }
       }
     },
     // The wounded man in his comrade's arms, until the scene "lay_wounded_down" takes him out.

@@ -35,6 +35,7 @@ package anim
 //                          him: the attacker reaches that much deeper (clip_reach_down).
 // carried            "after": he is in the attacker's arms when it ends (anim/carry.odin).
 //                    "before": he is as it starts, and the stage is laid round the attacker.
+// held               true: "after", he isn't in his arms but on his feet before him, a hostage.
 // speed              how fast to play the recording (default 1).
 // reverse            play it backwards: laying a man down becomes picking him up. All the
 //                    seconds stay those of the recording, so both scenes share them.
@@ -64,6 +65,7 @@ package anim
 
 import "core:math"
 import "core:math/linalg"
+import "core:strings"
 
 Role :: enum {
 	Attacker,
@@ -80,6 +82,7 @@ Scene :: struct {
 	settle:   f32,
 	duration: f32,
 	carried:  Scene_Carried,
+	held:     bool, // carried after, on his own feet: a hostage
 	lies:     f32,   // the victim's clip takes over here, 0 at once
 	contacts: []Scene_Contact, // times from the scene's start
 	events:   []Scene_Event,
@@ -545,8 +548,8 @@ scene_run_destroy :: proc(r: ^Scene_Run) {
 	r^ = {}
 }
 
-// What happens after a scene, for the tools: a flag for the attacker, or the name of a scene
-// that begins with him carrying the victim.
+// What happens after a scene, for the tools: a flag for the attacker (and for the hostage he
+// has), "victim.<flag>" for the victim, or the name of a scene that begins with him carrying him.
 Scene_Cue :: struct {
 	time: f32, // from the start of the run, seconds
 	what: string,
@@ -617,10 +620,10 @@ scene_record :: proc(r: ^Scene_Run, set: ^Chain_Set, scene: int, rig: ^Rig, off:
 		record(r, both, play.time if !play.waiting else -1)
 		if len(r.steps) > RUN_MAX_STEPS do break
 	}
-	if s.carried == .After do carry_start(&carry, attacker, victim)
+	if s.carried == .After do carry_start(&carry, attacker, victim, s.held)
 
 	next := 0
-	rest := SCENE_TAIL
+	rest, patience := SCENE_TAIL, 8 * SCENE_TAIL
 	for rest > 0 && len(r.steps) < RUN_MAX_STEPS {
 		record(r, both, -1)
 		now := f32(len(r.steps)) * RUN_DT
@@ -628,7 +631,9 @@ scene_record :: proc(r: ^Scene_Run, set: ^Chain_Set, scene: int, rig: ^Rig, off:
 			cue := cues[next].what
 			next += 1
 			if i := scene_find(set, cue); i < 0 {
-				chain_fire(&attacker.player, cue)
+				if strings.has_prefix(cue, "victim.") do chain_fire(&victim.player, cue[len("victim."):])
+				else if carry.carrier != nil do carry_fire(&carry, cue)
+				else do chain_fire(&attacker.player, cue)
 			} else if set.scenes[i].carried == .Before && carry.carrier != nil {
 				carry = {}
 				scene_start(&play, set, i, attacker, victim)
@@ -636,7 +641,12 @@ scene_record :: proc(r: ^Scene_Run, set: ^Chain_Set, scene: int, rig: ^Rig, off:
 		}
 		if play.scene != nil do scene_update(&play, RUN_DT)
 		else do advance(&both, &carry)
-		if play.scene == nil && next >= len(cues) do rest -= 1
+		if play.scene != nil || next < len(cues) do continue
+		// And on until whoever falls, gets up or lets go has done so.
+		busy := false
+		if carry.carrier == nil do for &a in both do busy |= a.in_chain && !a.player.done && !chain_current(&a.player).loop
+		if busy && patience > 0 do patience -= 1
+		else do rest -= 1
 	}
 }
 

@@ -337,6 +337,10 @@ If the carrier is shot, or anything else takes him out of his chain, the body fa
 `-scene=shoulder_body`, `-scene=drag_body`, with `-victim=death.back` for another way to have died and
 `-fire=walk@7,left@9,straight@11,drop@13` to script it.
 
+He lifts the way a weightlifter does: up to the hips, under it, and up with the weight on him. A man on his face is
+rolled on to his back before he is dragged. Going limp never moves a body by itself: whatever bend the clip left him
+in, he keeps.
+
 **Carrying a wounded comrade.** The scene `lift_wounded` picks up a man who lies there hurt (the chain `wounded`),
 `lay_wounded_down` sets him down where somebody can see to him; in between he lies in the other's arms, one arm round his
 neck, whatever the chain `carry` has them do (`anim/carry.odin`):
@@ -353,6 +357,27 @@ anim.scene_start(&play, chains, lay_wounded_down, &commando, &comrade) // and no
 
 Both scenes are one recording, played backwards to lift (`"reverse"`). In the sandbox `-scene=lift_wounded` walks, runs
 and turns with him and lays him down; `-fire=walk@8,lay_wounded_down@12` scripts it.
+
+**First aid.** `first_aid` binds up the leg of a man in the chain `wounded` (which is where `lay_wounded_down` leaves
+him), `revive` brings back one who doesn't move any more: chest and breath. Either way he gets up into the chain
+`patched` and favours the leg: `"walk"`, `"halt"`, and `"recovered"` to end it. In the sandbox
+`-scene=first_aid -fire=victim.walk@14` has him limp off (`victim.` fires at the other one). The hands that bind the
+leg once milked a cow; `kneel_unarmed_bandage` is on the list to film.
+
+**A hostage.** `take_hostage` grabs a guard from behind, an arm round his neck and the pistol at his head. From then on
+he stands on his own feet, but keeps his place before the commando and turns with him:
+
+```odin
+if taking && !anim.scene_update(&play, dt) {
+    taking = false
+    anim.carry_start(&carry, &commando, &guard, held = true)
+}
+if carrying do carrying = anim.carry_update(&carry, dt)   // false once he isn't held any more
+anim.carry_fire(&carry, "back")                           // at both: "back" and "halt" to back away, "release"
+```
+
+Released he is shoved off, falls on his face, scrambles up and runs (`shoved`, then `guard_flee`). If either is shot,
+`carry_update` returns false and the two are on their own; fire `"release"` at a guard who is still in `held` then.
 
 More on the file:
 
@@ -511,7 +536,7 @@ the exact fit.
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
 | `anim/limp.odin` | a limp body: a small ragdoll that takes over from any pose |
 | `anim/haul.odin` | a dead man dragged by the wrists or thrown over a shoulder |
-| `anim/carry.odin` | a wounded man in someone's arms, hung on the hands |
+| `anim/carry.odin` | a wounded man in someone's arms, hung on the hands; a hostage held in front |
 | `anim/travel.odin` | travel for clips downloaded in place, from the feet or the hands |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK |

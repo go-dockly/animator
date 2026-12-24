@@ -272,13 +272,14 @@ Json_Scene :: struct {
 	speed:            Maybe(f32),
 	reverse:          bool,
 	carried:          string, // "before" or "after"
+	held:             bool,
 	contacts:         []Json_Contact,
 	events:           map[string]f32,
 }
 
 @(private)
 Json_Haul :: struct {
-	chain, by, spot, from: string,
+	chain, by, from: string,
 	touch, let_go:         f32,
 }
 
@@ -460,6 +461,8 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		case "after":  scene.carried = .After
 		case:          fail(&errors, "scenes: %s: \"carried\" must be before or after, not %q", sname, js.carried)
 		}
+		scene.held = js.held
+		if js.held && scene.carried != .After do fail(&errors, "scenes: %s: \"held\" needs \"carried\": \"after\"", sname)
 		if js.attacker.lies != 0 || js.attacker.to_ground do fail(&errors, "scenes: %s: \"lies\" and \"to_ground\" are the victim's", sname)
 		if js.victim.lies != 0 {
 			scene.lies = scene_time(js, end, speed, js.victim.lies)
@@ -923,7 +926,7 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 	for name, n in haul_names {
 		jh := file.hauls[name]
 		w := &set.hauls[n]
-		w^ = {name = strings.clone(name), chain = -1, touch = jh.touch, let_go = jh.let_go, heave = -1, leave = -1, spot = -1, before = -1}
+		w^ = {name = strings.clone(name), chain = -1, touch = jh.touch, let_go = jh.let_go, heave = -1, leave = -1, before = -1}
 		found := false
 		for by_name, by in HAUL_BY_NAMES do if by_name == jh.by do w.by, found = by, true
 		if !found do fail(&errors, "hauls: %s: \"by\" must be wrists or shoulder, not %q", name, jh.by)
@@ -938,10 +941,6 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		}
 		if w.leave < 0 do fail(&errors, "hauls: %s: the chain %s has no state \"let_go\"", name, jh.chain)
 		if w.by == .Shoulder && w.heave < 0 do fail(&errors, "hauls: %s: the chain %s has no state \"heave\"", name, jh.chain)
-		if jh.spot != "" {
-			for sc, i in set.scenes do if sc.name == jh.spot do w.spot = i
-			if w.spot < 0 do fail(&errors, "hauls: %s: no scene %q to begin where its attacker does", name, jh.spot)
-		}
 		target, _, state := strings.partition(strings.trim_prefix(jh.from, "@"), ".")
 		for c, i in chain_names do if c == target {
 			w.before = {i, set.chains[i].start}

@@ -14,7 +14,7 @@ loved for readable, characterful animation seen from far above; honour that.
 
 ## Where things stand (12 December 2026)
 
-**Library.** `assets/game_ready` holds 695 FBX clips named by a grammar,
+**Library.** `assets/game_ready` holds 699 FBX clips named by a grammar,
 `<stance>_<weapon>_<action>[_detail][_dir][_take]` (see `assets/plan/README.md`), e.g.
 `stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
 number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
@@ -149,8 +149,15 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    the body: `anim/limp.odin` makes it limp from any pose, `anim/haul.odin` holds it by the wrists or lays it over the
    shoulder, chains `drag` and `shoulder`. chaincheck moves twelve bodies each way: bones keep their length, nothing goes
    into the ground, each lies there stretched out and still in the end.
-   Not there yet: bodies run into the ground and the man who carries them, not into walls or each other; first aid
-   itself (`kneel_unarmed_bandage` is to be filmed). Next: the hostage, whose clips are here.
+   He lifts with a clip made for a weight (`stand_unarmed_lift_to_shoulders`, a clean and jerk), walks bent under it
+   and drags in the short steps of `stand_unarmed_walk_injured_back`.
+   *Done, first aid:* scenes `first_aid` and `revive`, then the chain `patched`: he gets up and limps.
+   Not there yet: bodies run into the ground and the man who carries them, not into walls or each other; a bandage
+   that was really wound (`kneel_unarmed_bandage`).
+11. **The hostage.** *Done:* scene `take_hostage`, chains `hostage`, `held` and `shoved`. `"held"` on the scene and
+   `carry_start(held = true)` keep him in his place on his own feet; both back away in step, as they walk on the same
+   legs (`"legs"`). Not there yet: forwards and sideways with him, guards who hold their fire because of him, knocking him
+   out. Next: `guard_alert` and `soldier` reacting to a hostage, or the medic's and the diver's own moves.
 
 ## How to work in this repo
 

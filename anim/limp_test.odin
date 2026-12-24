@@ -236,7 +236,7 @@ rejects_bad_hauls :: proc(t: ^testing.T) {
 		{`"chain": "drag"`, `"chain": "drug"`},
 		{`"chain": "drag"`, `"chain": "stand"`}, // which never lets go
 		{`"from": "@stand"`, `"from": "@sit"`},
-		{`"from": "@stand"`, `"from": "@stand", "spot": "lift"`},
+		{`"by": "wrists"`, `"by": "ankles"`},
 	}) {
 		json, _ := strings.replace(CHAINS, bad[0], bad[1], 1)
 		_, _, ok := haul_set(t, json)

@@ -170,6 +170,41 @@ picked_up_carried_and_laid_down :: proc(t: ^testing.T) {
 	testing.expectf(t, near(dead.position.y, 0.3, 1e-3) && near(animator_hips(&dead).y, 0.9, 0.01), "he ends at %v", animator_hips(&dead))
 }
 
+// A hostage keeps his place before the one who has him, wherever that one walks and turns, on his
+// own feet; he is free as soon as either leaves off.
+@(test)
+held_and_let_go :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	set, rig, ok := load(t, CHAINS)
+	defer chain_set_destroy(set)
+	if !testing.expect(t, ok) do return
+	for who in 0 ..< 3 {
+		man, guard := Animator{rig = &rig, chains = set, position = {1, 0.2, 2}, yaw = 2.5}, Animator{rig = &rig, chains = set, yaw = 2.5}
+		guard.position = man.position + linalg.mul(yaw_rotation(man.yaw), [3]f32{0, 0, 0.4})
+		animator_play_chain(&man, chain_find(set, "hold"))
+		animator_play_chain(&guard, chain_find(set, "held"))
+		off := linalg.mul(yaw_rotation(-man.yaw), animator_hips(&guard) - animator_hips(&man))
+		carry: Carry
+		carry_start(&carry, &man, &guard, held = true)
+		from := man.position
+		for i in 0 ..< 200 {
+			if i > 100 do man.yaw += 0.03
+			testing.expect(t, carry_update(&carry, 1.0 / 60))
+			is := linalg.mul(yaw_rotation(-man.yaw), animator_hips(&guard) - animator_hips(&man))
+			testing.expectf(t, near(is.x, off.x, 1e-3) && near(is.z, off.z, 1e-3), "after %d steps he is at %v, not %v", i, is, off)
+			testing.expectf(t, near(guard.position.y, 0.2, 1e-4), "off the ground: %v", guard.position)
+		}
+		testing.expectf(t, linalg.length(man.position - from) > 1.5, "he went %v", man.position - from)
+		switch who {
+		case 0: carry_fire(&carry, "stop")
+		case 1: chain_fire(&man.player, "stop")
+		case 2: chain_fire(&guard.player, "stop")
+		}
+		testing.expect(t, !carry_update(&carry, 1.0 / 60) && carry.carrier == nil)
+	}
+}
+
 // A game that begins with him in the arms: as the scene that lays him down has them.
 @(test)
 carried_from_the_start :: proc(t: ^testing.T) {

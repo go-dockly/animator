@@ -510,13 +510,16 @@ select_scene :: proc(s: ^Sandbox, i: int) {
 		return
 	}
 	cues := s.cues[:]
-	if len(cues) == 0 && s.chains.scenes[i].carried == .After do cues = CARRY_CUES
+	if len(cues) == 0 && s.chains.scenes[i].carried == .After do cues = HOSTAGE_CUES if s.chains.scenes[i].held else CARRY_CUES
 	anim.scene_record(&s.scene_run, s.chains, i, &s.rig, cues = cues, victim_from = s.victim_from)
 }
 
 // What he does with the man on his arms unless told otherwise.
 @(rodata)
 CARRY_CUES := []anim.Scene_Cue{{7.5, "walk"}, {10.5, "run"}, {12.5, "halt"}, {13.5, "turn_left"}, {17, "lay_wounded_down"}}
+
+@(rodata)
+HOSTAGE_CUES := []anim.Scene_Cue{{7.5, "back"}, {11, "halt"}, {13, "release"}, {20.5, "halt"}}
 
 @(rodata)
 HAUL_CUES := [anim.Haul_By][]anim.Scene_Cue {

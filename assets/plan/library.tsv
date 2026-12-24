@@ -130,6 +130,7 @@ lie_unarmed_sleep_restless	copy	assets/mixamo/Restless_Sleeping.fbx	lie_unarmed_
 lie_unarmed_to_stand_1	rename	assets/game_ready/lay_sit_stand.fbx	-	-
 lie_unarmed_to_stand_2	rename	assets/game_ready/stand_up.fbx	-	-
 lie_unarmed_victim_picked_up	copy	assets/mixamo/Being_Picked_Up_And_Carried_By_Someone.fbx	-	-
+lie_unarmed_victim_revive	copy	assets/mixamo/Receiving_Cpr_On_The_Ground.fbx	-	the other half of kneel_unarmed_revive
 lie_unarmed_wounded_writhe	copy	assets/mixamo/Laying_On_Back_Writhing_In_Pain.fbx	-	-
 prone_rifle_crawl_back	copy	assets/mixamo_todo/Moving_Backward_In_Prone_Position_With_Rifle.fbx	-	-
 prone_rifle_crawl_fwd	copy	assets/mixamo/Crawling_Forward.fbx	prone_rifle_crawl_fwd	in place: "travel": "feet" in chains.json
@@ -506,6 +507,7 @@ stand_unarmed_knocked_out_5	copy	assets/mixamo_todo/Turn_To_Getting_Knocked_Unco
 stand_unarmed_knockout_behind	copy	assets/mixamo_todo/Attacker_Brutal_Assassination_With_Pipe.fbx	stand_unarmed_knockout_behind	-
 stand_unarmed_laugh	copy	assets/mixamo/Laughing_Standing.fbx	-	-
 stand_unarmed_leg_sweep	copy	assets/mixamo_todo/Front_Leg_Sweep.fbx	stand_unarmed_sweep_floor	one-shot
+stand_unarmed_lift_to_shoulders	copy	assets/mixamo/Clean_And_Jerk_Workout.fbx	-	a barbell, 5 - 9 s: a body on to the shoulder
 stand_unarmed_look_around_nervous	rename	assets/game_ready/look_around_nervous.fbx	-	-
 stand_unarmed_look_back	rename	assets/game_ready/look_over_shoulder.fbx	-	-
 stand_unarmed_open_cabinet	copy	assets/mixamo/Opening_Cabinet_Door.fbx	-	-
@@ -670,6 +672,7 @@ stand_unarmed_walk_fwd_female	copy	assets/mixamo/Female_Walk_Forward.fbx	stand_u
 stand_unarmed_walk_fwd_slow	rename	assets/game_ready/walk_1.fbx	-	0.5 m/s
 stand_unarmed_walk_injured	rename	assets/game_ready/walk_injured.fbx	-	in place
 stand_unarmed_walk_injured_arm	copy	assets/mixamo/Walking_With_Arm_Injury.fbx	-	in place: "travel": "feet" in chains.json
+stand_unarmed_walk_injured_back	copy	assets/mixamo/Injured_Walking_Backwards.fbx	-	in place: "travel": "feet" in chains.json
 stand_unarmed_walk_pole	rename	assets/game_ready/walk_pole.fbx	-	check
 stand_unarmed_walk_start_1	rename	assets/game_ready/walk_start.fbx	-	-
 stand_unarmed_walk_start_2	rename	assets/game_ready/walk_start_2.fbx	-	-
@@ -687,6 +690,7 @@ stand_unarmed_walk_turn_right_90	rename	assets/game_ready/walk_turn_right.fbx	-	
 stand_unarmed_wall_run_to_crouch	copy	assets/mixamo_todo/Sprint_To_Wall_Climb_To_Crouch_Idle.fbx	stand_unarmed_to_crouch	-
 stand_unarmed_wave_sit_down	copy	assets/meshy_todo/Stand_Wave_and_Sit_Down.fbx	stand_unarmed_wave_sit_down	-
 stand_unarmed_wheelbarrow_idle	copy	assets/mixamo_todo/Holding_A_Full_Wheelbarrow_Idle.fbx	stand_unarmed_civil_idle	-
+stand_unarmed_wheelbarrow_walk	copy	assets/mixamo/Walking_With_A_Full_Wheelbarrow.fbx	stand_unarmed_push_cart	in place: "travel": "feet" in chains.json
 stand_unarmed_whisper	rename	assets/game_ready/tell_secret.fbx	-	-
 swim_unarmed_dive	copy	assets/mixamo_todo/Diving_From_A_Run_Pose.fbx	swim_unarmed_dive	-
 swim_unarmed_fwd	rename	assets/game_ready/swim_forward.fbx	-	-

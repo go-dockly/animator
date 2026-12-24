@@ -5,9 +5,8 @@ package anim
 // for him: he hangs, trails and drops by himself. The other one plays a chain.
 //
 //   "hauls": {
-//     "drag_body":     { "chain": "drag",     "by": "wrists",   "touch": 1.1, "let_go": 0, "from": "@commando_crouch.idle" },
-//     "shoulder_body": { "chain": "shoulder", "by": "shoulder", "touch": 1.6, "let_go": 1.3, "from": "@commando_crouch.idle",
-//                       "spot": "lift_wounded" }
+//     "drag_body":     { "chain": "drag",     "by": "wrists",   "touch": 0.6, "let_go": 0, "from": "@commando_crouch.idle" },
+//     "shoulder_body": { "chain": "shoulder", "by": "shoulder", "touch": 1.0, "let_go": 1.5, "from": "@commando_crouch.idle" }
 //   }
 //
 // chain    his chain. Its start state gets hold of the body, the state "let_go" lets go of it,
@@ -17,8 +16,9 @@ package anim
 // touch    seconds into the start state at which his hands are on the body.
 // let_go   seconds into "let_go" at which they leave it.
 // from     what he does before, for the sandbox and chaincheck only.
-// spot     a scene whose attacker's spot is where he begins ("shoulder"). Dragging begins
-//          behind the head.
+//
+// He begins at haul_spot: behind the head to drag, beside the hips to lift. A man on his face is
+// rolled over before he is dragged; one on his back spares him that part of the start state.
 //
 //   h: anim.Haul
 //   at, yaw := anim.haul_spot(chains, i, &commando, &guard)     // where to walk to
@@ -44,7 +44,6 @@ Haul_Way :: struct {
 	by:            Haul_By,
 	touch, let_go: f32,
 	heave, leave:  int, // states of the chain, -1 for none
-	spot:          int, // scene, -1 for none
 	before:        [2]int, // chain and state he comes from, for the tools
 }
 
@@ -53,7 +52,10 @@ HAUL_TAKE   :: 0.7  // seconds the body takes from where it lay into his hands
 HAUL_REACH  :: 0.3  // seconds his hands go for the body before they touch it
 HAUL_HEAVE  :: 1.0  // seconds up onto the shoulder
 HAUL_SHRUG  :: 0.8  // metres a second the body gets as a push when he lets go of it
-HAUL_BEHIND :: 0.45 // metres behind the head he stands to drag
+HAUL_ROLL   :: 0.9  // seconds a man on his face takes to be rolled on to his back
+HAUL_GRIP   :: [3]f32{0.15, -0.18, 0.44} // from his hips to the wrists he drags by: to the side, up, before him
+HAUL_BESIDE :: 0.4  // metres from its hips he stands to lift it
+HAUL_BEHIND :: 0.55 // metres behind the head he stands to drag
 
 Haul :: struct {
 	set:           ^Chain_Set,
@@ -67,6 +69,9 @@ Haul :: struct {
 	since:         f32, // seconds since he touched it, or since the heave began
 	heaved:        bool,
 	leaving:       bool,
+	skipped:       f32, // of the first clip
+	rolling:       bool, // he is being rolled on to his back
+	both:          f32, // how far his left hand is on it as well
 	from:          [Limp_Point][3]f32, // where the body was then
 	from_turn:     quaternion128,
 	swap:          bool, // his left hand has the body's right side
@@ -80,12 +85,16 @@ haul_find :: proc(set: ^Chain_Set, name: string) -> int {
 // Where he has to stand for it, and facing which way.
 haul_spot :: proc(set: ^Chain_Set, haul: int, carrier, body: ^Animator) -> (position: [3]f32, yaw: f32) {
 	w := &set.hauls[haul]
-	if w.spot >= 0 do return scene_spot(set, w.spot, carrier, body)
 	hips := animator_hips(body)
 	head := animator_bone(body, model_bone(body.rig.skel, "Head"))
 	d := head - hips
 	d.y = 0
 	d = linalg.normalize0(d)
+	if w.by == .Shoulder {
+		// Beside him, the head to the right: it goes over that shoulder.
+		f := linalg.cross([3]f32{0, 1, 0}, d)
+		return {hips.x - f.x * HAUL_BESIDE, carrier.position.y, hips.z - f.z * HAUL_BESIDE}, math.atan2(f.x, f.z)
+	}
 	return {head.x + d.x * HAUL_BEHIND, carrier.position.y, head.z + d.z * HAUL_BEHIND}, math.atan2(-d.x, -d.z)
 }
 
@@ -104,6 +113,15 @@ haul_start :: proc(h: ^Haul, set: ^Chain_Set, haul: int, carrier, body: ^Animato
 	} else {
 		animator_play_chain(carrier, h.way.chain)
 	}
+	if h.way.by == .Wrists {
+		h.rolling = linalg.mul(limp_pelvis(body), [3]f32{0, 0, 1}).y < 0.3
+		// Already on his back: no rolling him over, so he is down there that much shorter.
+		p := &carrier.player
+		if !h.rolling && carrier.rig.rts[p.clip].duration > p.time + h.way.touch + HAUL_ROLL {
+			h.skipped = HAUL_ROLL
+			p.time += h.skipped
+		}
+	}
 	return true
 }
 
@@ -121,7 +139,7 @@ haul_update :: proc(h: ^Haul, dt: f32) -> bool {
 	p := &c.player
 	in_chain := c.in_chain && p.chain == w.chain && !p.done
 	start := in_chain && p.state == h.set.chains[w.chain].start
-	if !h.held && !h.left && start && p.time >= w.touch do haul_touch(h)
+	if !h.held && !h.left && start && p.time >= haul_touches(h) do haul_touch(h)
 	if h.held && in_chain && !h.heaved && w.heave >= 0 && p.state == w.heave {
 		h.heaved, h.since = true, 0
 		h.from, h.from_turn = b.limp.p, limp_pelvis(b)
@@ -148,17 +166,17 @@ haul_update :: proc(h: ^Haul, dt: f32) -> bool {
 	pins: [12]Limp_Pin
 	n := 0
 	switch {
-	case h.held:  n = haul_hold(h, &pins)
+	case h.held:  n = haul_hold(h, dt, &pins)
 	case h.left:  haul_hands_off(h, dt)
 	case start:
 		// His hands go to where they will take hold.
-		reach := blend_weight(p.time - (w.touch - HAUL_REACH), HAUL_REACH) if p.time > w.touch - HAUL_REACH else 0
+		reach := blend_weight(p.time - (haul_touches(h) - HAUL_REACH), HAUL_REACH) if p.time > haul_touches(h) - HAUL_REACH else 0
 		if w.by == .Wrists do haul_wrists(h, reach)
 	}
 	round: [6]Capsule
 	if h.held && h.heaved && (h.since < HAUL_HEAVE || h.leaving) {
 		// Swung, not thrown: the arms don't fly up.
-		for &v in b.limp.v do v *= 1 - 5 * dt
+		for &v in b.limp.v do v *= 1 - (9 if h.leaving else 5) * dt
 	}
 	limp_update(b, dt, pins[:n], haul_capsules(h, &round))
 	if h.left && limp_asleep(b) {
@@ -171,6 +189,8 @@ haul_update :: proc(h: ^Haul, dt: f32) -> bool {
 
 @(private = "file")
 haul_bone :: proc(a: ^Animator, name: string) -> [3]f32 {return animator_bone(a, model_bone(a.rig.skel, name))}
+
+haul_touches :: proc(h: ^Haul) -> f32 {return h.way.touch + h.skipped}
 
 @(private = "file")
 haul_touch :: proc(h: ^Haul) {
@@ -199,26 +219,77 @@ haul_wrists :: proc(h: ^Haul, weight: f32) {
 	animator_hold(h.carrier, .Right_Hand, h.body.limp.p[right], weight)
 }
 
+// The far end of a bone that points along `dir`; tipped up and towards the level `aside`, as
+// far as it takes, if it would be in the ground.
+@(private = "file")
+haul_over :: proc(from, dir, aside: [3]f32, long, ground: f32) -> [3]f32 {
+	if from.y + dir.y * long >= ground do return from + dir * long
+	tip := aside + {0, 0.5, 0}
+	least, most: f32 = 0, 8
+	for _ in 0 ..< 12 {
+		s := (least + most) * 0.5
+		if from.y + linalg.normalize0(dir + tip * s).y * long < ground do least = s
+		else do most = s
+	}
+	return from + linalg.normalize0(dir + tip * most) * long
+}
+
 // Where the body is held this frame.
 @(private = "file")
-haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
+haul_hold :: proc(h: ^Haul, dt: f32, pins: ^[12]Limp_Pin) -> (n: int) {
 	c := h.carrier
 	add :: proc(pins: ^[12]Limp_Pin, n: ^int, point: Limp_Point, target: [3]f32) {
 		pins[n^] = {point, target}
 		n^ += 1
 	}
 	rest := limp_body(h.body.rig).rest
+	if h.way.by == .Wrists && h.rolling {
+		// Nobody is dragged on his face: by the shoulders, round on to his back.
+		in_ := blend_weight(h.since, HAUL_ROLL)
+		was := linalg.quaternion_inverse(h.from_turn)
+		to := linalg.mul(h.from_turn, [3]f32{0, 1, 0})
+		to.y = 0
+		turn := haul_round(h.from_turn, linalg.normalize0(to), 1, in_)
+		hips := h.from[.Hips] + {0, 0.17 * math.sin(in_ * math.PI), 0}
+		for point in ([8]Limp_Point{.Hips, .Left_Hip, .Right_Hip, .Belly, .Chest, .Breastbone, .Left_Shoulder, .Right_Shoulder}) {
+			off := linalg.mul(was, h.from[point] - h.from[.Hips])
+			off += (rest[point] - rest[.Hips] - off) * in_
+			target := hips + linalg.mul(turn, off)
+			add(pins, &n, point, target)
+			#partial switch point {
+			case .Left_Shoulder:  animator_hold(c, .Right_Hand, target + {0, 0.06, 0}, 1 - in_ * 0.3)
+			case .Right_Shoulder: animator_hold(c, .Left_Hand, target + {0, 0.06, 0}, 1 - in_ * 0.3)
+			}
+		}
+		// His arms fold on his chest on the way, or he would lie on one.
+		for k in 0 ..< 2 {
+			side := f32(1) if k == 0 else -1
+			arm := [3]Limp_Point{.Left_Shoulder, .Left_Elbow, .Left_Wrist} if k == 0 else [3]Limp_Point{.Right_Shoulder, .Right_Elbow, .Right_Wrist}
+			joint := pins[6 + k].target
+			for fold, i in ([2][3]f32{{side * 0.25, -1, 0.35}, {-side, 0.45, 0.6}}) {
+				dir := linalg.mul(was, linalg.normalize0(h.from[arm[i + 1]] - h.from[arm[i]]))
+				dir = linalg.mul(turn, linalg.normalize0(dir + (linalg.normalize0(fold) - dir) * in_))
+				joint = haul_over(joint, dir, linalg.normalize0([3]f32{dir.x, 0, dir.z}), linalg.length(rest[arm[i + 1]] - rest[arm[i]]), c.position.y + LIMP_RADIUS[arm[i + 1]])
+				add(pins, &n, arm[i + 1], joint)
+			}
+		}
+		if h.since >= HAUL_ROLL do h.rolling, h.since, h.from = false, 0, h.body.limp.p
+		return
+	}
 	if h.way.by == .Wrists {
 		// From the ground into his hands, his hands coming along.
 		in_ := blend_weight(h.since, HAUL_TAKE)
 		left, right := haul_pair(h, &h.from)
-		for hand, k in ([2]string{"LeftHand", "RightHand"}) {
+		for arm, k in ([2]string{"LeftForeArm", "RightForeArm"}) {
 			wrist := left if k == 0 else right
-			at := haul_bone(c, hand)
-			grip := at + linalg.normalize0(at - haul_bone(c, "LeftForeArm" if k == 0 else "RightForeArm")) * 0.09
+			// Low before him, his arms stretched by the weight.
+			grip := animator_hips(c) + linalg.mul(yaw_rotation(c.yaw), HAUL_GRIP * [3]f32{1 if k == 0 else -1, 1, 1})
+			shoulder, elbow, palm := haul_bone(c, "LeftArm" if k == 0 else "RightArm"), haul_bone(c, arm), haul_bone(c, "LeftHand" if k == 0 else "RightHand")
+			reach := 0.96 * (linalg.length(elbow - shoulder) + linalg.length(palm - elbow))
+			if far := linalg.length(grip - shoulder); far > reach do grip = shoulder + (grip - shoulder) * (reach / far)
 			target := h.from[wrist] + (grip - h.from[wrist]) * in_
 			add(pins, &n, wrist, target)
-			animator_hold(c, .Left_Hand if k == 0 else .Right_Hand, target + (at - grip) * in_, 1 - in_)
+			animator_hold(c, .Left_Hand if k == 0 else .Right_Hand, target - linalg.normalize0(target - shoulder) * 0.06 * (1 - in_), 1)
 		}
 		return
 	}
@@ -235,6 +306,7 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 		chest = seat + linalg.normalize0(chest + along * 0.06 - seat) * linalg.length(rest[.Chest] - rest[.Hips]) * 0.97
 		turn := haul_round(h.from_turn, linalg.normalize0(chest - seat), 1, in_)
 		hips := h.from[.Hips] + (seat - h.from[.Hips]) * in_
+		hips.y += (seat.y - h.from[.Hips].y) * in_ * (1 - in_) // up first, then in
 		for point in ([4]Limp_Point{.Hips, .Left_Hip, .Right_Hip, .Belly}) {
 			add(pins, &n, point, hips + linalg.mul(turn, rest[point] - rest[.Hips]))
 		}
@@ -246,7 +318,7 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 			// As the thigh lay, taken round with the pelvis.
 			was := linalg.mul(turn * (1 / h.from_turn), linalg.normalize0(h.from[knee] - h.from[hip]))
 			to := linalg.normalize0(knees - along * 0.1 - seat)
-			add(pins, &n, knee, joint + linalg.normalize0(was + (to - was) * in_) * linalg.length(rest[knee] - rest[hip]))
+			add(pins, &n, knee, haul_over(joint, linalg.normalize0(was + (to - was) * in_), -along, linalg.length(rest[knee] - rest[hip]), min(c.position.y + LIMP_RADIUS[knee], h.from[knee].y)))
 		}
 		return
 	}
@@ -267,7 +339,7 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 		down, lay := blend_weight(t, 0.6), blend_weight(t - 0.4, 0.6) if t > 0.4 else 0
 		up, back := [3]f32{0, 1, 0}, linalg.normalize0(aside + front * 0.1) // he falls back that way
 		here := haul_bone(c, "Hips")
-		before := [3]f32{here.x, c.position.y + 0.8, here.z} + front * 0.42 - aside * 0.12
+		before := [3]f32{here.x, c.position.y + 0.55, here.z} + front * 0.5 - aside * 0.12
 		there := [3]f32{here.x, c.position.y + 0.14, here.z} + front * 0.62 - aside * 0.1
 		at := h.from[.Hips] + (before - h.from[.Hips]) * down + front * math.sin(down * math.PI) * 0.12
 		at += (there - at) * lay
@@ -286,7 +358,7 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 		add(pins, &n, .Chest, chest)
 		add(pins, &n, .Breastbone, chest + linalg.mul(turn, linalg.mul(was, h.from[.Breastbone] - h.from[.Chest]) * (1 - up_) + (rest[.Breastbone] - rest[.Chest]) * up_))
 		// He sits in the air and stays sitting on the way down, or his feet would get stuck under him.
-		bent, out := 1.05 + lay * 0.6, lay * 1.6 + 0.6 * math.sin(lay * math.PI)
+		bent, out := 1.25 + lay * 0.4, 0.8 + lay * 0.8 + 0.4 * math.sin(lay * math.PI)
 		thigh := -up * math.cos(bent) - back * math.sin(bent)
 		shin := -up * math.cos(out) - back * math.sin(out)
 		legs := [2][3]Limp_Point{{.Left_Hip, .Left_Knee, .Left_Ankle}, {.Right_Hip, .Right_Knee, .Right_Ankle}}
@@ -303,7 +375,7 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 		animator_hold(c, .Right_Hand, at + front * 0.12 * (1 - lay) + {0, -0.1 * (1 - lay), 0}, 1)
 		return
 	}
-	turn := haul_round(h.from_turn, linalg.normalize0(-front + [3]f32{0, 0.1, 0}), -1, in_)
+	turn := haul_round(h.from_turn, linalg.normalize0(-front + [3]f32{0, -0.45, 0}), -1, in_)
 	at := h.from[.Hips] + (seat - h.from[.Hips]) * in_
 	at.y += math.sin(in_ * math.PI) * 0.06
 	for point in ([4]Limp_Point{.Hips, .Left_Hip, .Right_Hip, .Belly}) {
@@ -313,6 +385,9 @@ haul_hold :: proc(h: ^Haul, pins: ^[12]Limp_Pin) -> (n: int) {
 	legs := h.body.limp.p
 	thigh := (legs[.Left_Hip] * 0.35 + legs[.Left_Knee] * 0.65 + legs[.Right_Hip] * 0.35 + legs[.Right_Knee] * 0.65) * 0.5
 	animator_hold(c, .Right_Hand, thigh + front * 0.09, in_)
+	// The left one steadies it too, but for when he stands or walks with it.
+	h.both = clamp(h.both + dt * (-2.5 if c.player.set.chains[c.player.chain].states[c.player.state].loop else 2.5), 0, 1)
+	animator_hold(c, .Left_Hand, thigh + front * 0.11 + {0, 0.16, 0} + aside * 0.08, in_ * h.both)
 	return
 }
 
@@ -348,6 +423,8 @@ haul_hands_off :: proc(h: ^Haul, dt: f32) {
 haul_capsules :: proc(h: ^Haul, out: ^[6]Capsule) -> []Capsule {
 	c := h.carrier
 	if h.way.by != .Shoulder || !h.heaved && !h.left do return nil
+	// Taken off him his arms would catch behind the neck and whip round.
+	if h.leaving && !h.left do return nil
 	hips, neck := animator_hips(c), haul_bone(c, "Neck")
 	out[0] = {hips, neck, 0.14}
 	out[1] = {neck, haul_bone(c, "Head") + {0, 0.08, 0}, 0.1}

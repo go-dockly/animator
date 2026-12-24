@@ -417,7 +417,7 @@ check_carry :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, problems: ^[d
 	s := &set.scenes[si]
 	if s.carried != .After do return
 	downs := make([dynamic]string, context.temp_allocator)
-	for &d in set.scenes do if d.carried == .Before do append(&downs, d.name)
+	if !s.held do for &d in set.scenes do if d.carried == .Before do append(&downs, d.name)
 	if len(downs) == 0 do append(&downs, "")
 	from := s.roles[.Victim].before
 	states := len(set.chains[from[0]].states) if from[0] >= 0 && s.lies > 0 else 1
@@ -426,6 +426,7 @@ check_carry :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, problems: ^[d
 	runs := 0
 	for down in downs do for st in 0 ..< states do for seed in u64(1) ..= 4 {
 		cues := []anim.Scene_Cue{{8, "walk"}, {10, "run"}, {12, "halt"}, {13, "turn_left"}, {17, "turn_right"}, {21, down}}
+		if s.held do cues = {{7, "back"}, {10, "halt"}, {12, "back"}, {14, "release"}, {30, ""}}
 		r: anim.Scene_Run
 		defer anim.scene_run_destroy(&r)
 		victim_from := [2]int{from[0], st} if from[0] >= 0 && s.lies > 0 else {-1, -1}
@@ -442,7 +443,7 @@ check_carry :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, problems: ^[d
 			}
 		}
 	}
-	fmt.printf("  picked up, carried and laid down %d times: worst pop %.1f cm (%s)", runs, worst * 100, where_)
+	fmt.printf("  taken along %d times: worst pop %.1f cm (%s)", runs, worst * 100, where_)
 	if worst >= anim.POP_BAD {
 		fmt.print("  <-- POP")
 		append(problems, fmt.tprintf("carrying pops %.1f cm (%s)", worst * 100, where_))
@@ -468,7 +469,7 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 		{.Left_Hip, .Left_Knee}, {.Left_Knee, .Left_Ankle}, {.Right_Hip, .Right_Knee}, {.Right_Knee, .Right_Ankle}, {.Neck, .Head}, {.Hips, .Belly}}
 	gives, fast, through, off, near, moved, rest: f32 = 0, 0, 0, 0, max(f32), max(f32), 0
 	runs, restless := 0, 0
-	gives_at, fast_at, folded_at, high_at: string
+	gives_at, fast_at, folded_at, high_at, through_at: string
 	high: f32
 	folded := max(f32)
 	for st, si in set.chains[death].states do for seed in u64(1) ..= 2 {
@@ -488,7 +489,7 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 			}
 			for p, point in b.limp.p {
 				if anim.LIMP_RADIUS[point] == 0 do continue
-				through = max(through, -p.y)
+				if -p.y > through do through, through_at = -p.y, fmt.tprintf("%v, %s", point, at)
 				d := p - r.steps[i - 1][.Victim].limp.p[point]
 				if !r.steps[i - 1][.Victim].limp.on do continue
 				if v := math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) / anim.RUN_DT; !(v <= fast) do fast, fast_at = v, fmt.tprintf("%v, %s", point, at)
@@ -500,10 +501,15 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 				d := b.limp.p[.Hips] - anim.animator_bone(c, anim.model_bone(rig.skel, "RightArm"))
 				off = max(off, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
 			} else {
-				for hand in ([2]string{"LeftHand", "RightHand"}) {
-					h := anim.animator_bone(c, anim.model_bone(rig.skel, hand))
-					a, z := b.limp.p[.Left_Wrist] - h, b.limp.p[.Right_Wrist] - h
-					off = max(off, math.sqrt(min(a.x * a.x + a.y * a.y + a.z * a.z, z.x * z.x + z.y * z.y + z.z * z.z)))
+				// His hands are held on the wrists: do his arms get there?
+				for side in ([2]string{"Left", "Right"}) {
+					at: [3][3]f32
+					for part, n in ([3]string{"Arm", "ForeArm", "Hand"}) do at[n] = anim.animator_bone(c, anim.model_bone(rig.skel, fmt.tprintf("%s%s", side, part)))
+					span :: proc(a, b: [3]f32) -> f32 {
+						d := a - b
+						return math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z)
+					}
+					off = max(off, span(c.holds[.Left_Hand if side == "Left" else .Right_Hand].target, at[0]) - span(at[0], at[1]) - span(at[1], at[2]))
 				}
 			}
 			d := anim.animator_hips(c) - b.limp.p[.Hips]
@@ -533,8 +539,8 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 	fmt.printfln("  %d bodies", runs)
 	bad(&failed, gives > HAUL_LENGTH, "bones give up to %.1f cm (%s)", gives * 100, gives_at)
 	bad(&failed, !(fast <= HAUL_FAST), "joints go up to %.1f m/s (%s)", fast, fast_at)
-	bad(&failed, through > HAUL_THROUGH, "at most %.1f cm into the ground", max(through, 0) * 100)
-	bad(&failed, off > (0.32 if w.by == .Shoulder else 0.15), "%s at most %.0f cm away", "hips from the shoulder" if w.by == .Shoulder else "wrists from his hands", off * 100)
+	bad(&failed, through > HAUL_THROUGH, "at most %.1f cm into the ground (%s)", max(through, 0) * 100, through_at)
+	bad(&failed, off > (0.32 if w.by == .Shoulder else 0.02), "%s by at most %.0f cm", "hips off the shoulder" if w.by == .Shoulder else "his arms too short for the wrists", off * 100)
 	bad(&failed, moved < 1, "every body moved %.1f m or more", moved)
 	bad(&failed, restless > 0 || rest > 0.35, "%d still moving in the end, hips up to %.0f cm high", restless, rest * 100)
 	bad(&failed, high > 0.4, "nothing of him higher than %.0f cm then (%s)", high * 100, high_at)

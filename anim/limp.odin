@@ -128,8 +128,8 @@ LIMP_FRICTION :: 0.45 // cloth on the ground
 LIMP_DRAG     :: 1.2  // of his speed lost a second, in the air as well
 LIMP_STIFF    :: 9    // how fast joints stop swinging against each other, a second
 LIMP_FASTEST  :: 8    // metres a second
+LIMP_SHRUG    :: 0.2  // how much of a link's length comes back a second where it was off
 LIMP_PUSH     :: 0.8  // metres a second at which he is pushed out of what he is in already
-LIMP_SETTLES  :: 1.0  // seconds in which joints the animation had past their limits come back
 LIMP_REST     :: 0.06 // metres a second under which he counts as still
 LIMP_ASLEEP   :: 0.5  // seconds of that until he isn't moved any more
 
@@ -138,8 +138,8 @@ Limp :: struct {
 	on:    bool,
 	p, v:  [Limp_Point][3]f32, // world
 	still: f32, // seconds
-	age:   f32, // seconds he has been limp
 	floor: f32, // his feet's height as he went limp, for flat ground
+	lies:  [len(LIMP_LINKS)][2]f32, // the links' limits, wider where he went limp past them
 }
 
 // What limp bodies of a model share. In the rig, made on first use.
@@ -222,8 +222,26 @@ limp_start :: proc(a: ^Animator) -> bool {
 	l := Limp{on = true, floor = a.position.y}
 	pose := animator_pose(a)
 	l.p = limp_points(a, pose)
+	limp_lies(&l, b, 0)
 	a.limp = l
 	return true
+}
+
+// Animation bends joints past their limits now and then, and shrugs the shoulders. Pushed back he
+// would sit up by himself, so he keeps what he went limp with. A bend goes only as something else
+// takes it out, a shrug little by little.
+@(private = "file")
+limp_lies :: proc(l: ^Limp, b: ^Limp_Body, dt: f32) {
+	for link, i in LIMP_LINKS {
+		if dt > 0 && l.lies[i] == {link.lo, link.hi} do continue
+		is := linalg.length(l.p[link.b] - l.p[link.a]) / linalg.length(b.rest[link.a] - b.rest[link.b])
+		if link.lo == 1 && link.hi == 1 {
+			l.lies[i] = is if dt == 0 else l.lies[i][0] + clamp(1 - l.lies[i][0], -LIMP_SHRUG * dt, LIMP_SHRUG * dt)
+		} else {
+			lo, hi := min(is, link.lo), max(is, link.hi)
+			l.lies[i] = {lo, hi} if dt == 0 else {max(lo, l.lies[i][0]), min(hi, l.lies[i][1])}
+		}
+	}
 }
 
 // Where his points are in a pose of the animation.
@@ -250,7 +268,6 @@ limp_update :: proc(a: ^Animator, dt: f32, pins: []Limp_Pin = nil, round: []Caps
 	if len(pins) > 0 do l.still = 0
 	if l.still >= LIMP_ASLEEP do return
 	h := dt / LIMP_SUBSTEPS
-	l.age += dt
 	light := LIMP_LIGHT
 	from: [Limp_Point][3]f32
 	for pin in pins do light[pin.point], from[pin.point] = 0, l.p[pin.point]
@@ -267,15 +284,14 @@ limp_update :: proc(a: ^Animator, dt: f32, pins: []Limp_Pin = nil, round: []Caps
 		}
 		for pin in pins do l.p[pin.point] = from[pin.point] + (pin.target - from[pin.point]) * f32(sub) / LIMP_SUBSTEPS
 		for _ in 0 ..< LIMP_ROUNDS {
-			for link in LIMP_LINKS {
+			for link, k in LIMP_LINKS {
 				rest := linalg.length(b.rest[link.a] - b.rest[link.b])
 				d := l.p[link.b] - l.p[link.a]
 				far := linalg.length(d)
 				w := light[link.a] + light[link.b]
 				if far < 1e-6 || w == 0 do continue
-				off := far - clamp(far, rest * link.lo, rest * link.hi)
+				off := far - clamp(far, rest * l.lies[k][0], rest * l.lies[k][1])
 				if off == 0 do continue
-				if link.lo != 1 && l.age < LIMP_SETTLES do off = clamp(off, -LIMP_PUSH * h, LIMP_PUSH * h)
 				d *= off / far / w
 				l.p[link.a] += d * light[link.a]
 				l.p[link.b] -= d * light[link.b]
@@ -309,6 +325,7 @@ limp_update :: proc(a: ^Animator, dt: f32, pins: []Limp_Pin = nil, round: []Caps
 			l.v[link.b] -= d * light[link.b]
 		}
 	}
+	limp_lies(l, b, dt)
 	fastest: f32
 	for v in l.v do fastest = max(fastest, linalg.length(v))
 	l.still = l.still + dt if fastest < LIMP_REST && len(pins) == 0 else 0
