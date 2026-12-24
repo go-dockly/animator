@@ -61,15 +61,15 @@ stand_pistol_aim_walk_right	firearms	no	loop	in library	stand_pistol_aim_walk_ri
 stand_pistol_fire	firearms	yes	one-shot	in library	stand_pistol_fire stand_pistol_fire_2	-
 stand_pistol_reload	firearms	yes	one-shot	in library	stand_pistol_walk_reload	-
 stand_pistol_bash	firearms	no	one-shot	in library	stand_pistol_bash	-
-crouch_pistol_draw	firearms	no	one-shot	cut or check	-	mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)
-crouch_pistol_holster	firearms	no	one-shot	missing	-	-
-crouch_pistol_aim_idle	firearms	yes	loop	in library	kneel_pistol_aim_idle	-
-crouch_pistol_aim_walk_fwd	firearms	yes	loop	missing	-	-
-crouch_pistol_aim_walk_back	firearms	no	loop	missing	-	-
-crouch_pistol_aim_walk_left	firearms	no	loop	cut or check	-	meshy_todo/Crouch_Walk_Left_with_Gun (1.3s, stand>stand, loop; starts stand)
-crouch_pistol_aim_walk_right	firearms	no	loop	missing	-	-
-crouch_pistol_fire	firearms	yes	one-shot	missing	-	-
-crouch_pistol_reload	firearms	yes	one-shot	missing	-	-
+crouch_pistol_draw	firearms	no	one-shot	in library	crouch_pistol_draw	-
+crouch_pistol_holster	firearms	no	one-shot	in library	crouch_pistol_holster	-
+crouch_pistol_aim_idle	firearms	yes	loop	in library	crouch_pistol_aim_idle	-
+crouch_pistol_aim_walk_fwd	firearms	yes	loop	in library	crouch_pistol_aim_walk_fwd	-
+crouch_pistol_aim_walk_back	firearms	no	loop	in library	crouch_pistol_aim_walk_back	-
+crouch_pistol_aim_walk_left	firearms	no	loop	in library	crouch_pistol_aim_walk_left	-
+crouch_pistol_aim_walk_right	firearms	no	loop	in library	crouch_pistol_aim_walk_right	-
+crouch_pistol_fire	firearms	yes	one-shot	in library	crouch_pistol_fire	-
+crouch_pistol_reload	firearms	yes	one-shot	in library	crouch_pistol_reload	-
 crouch_pistol_bash	firearms	no	one-shot	missing	-	-
 stand_pistol_walk_fwd	firearms	yes	loop	in library	stand_pistol_walk_fwd	-
 stand_pistol_run_fwd	firearms	yes	loop	in library	stand_pistol_run_fwd	-

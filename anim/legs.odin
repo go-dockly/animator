@@ -45,6 +45,42 @@ clip_legs :: proc(rt: ^Retarget, from: Retarget, loop: bool, skel: Skeleton, all
 	}
 }
 
+// Bend a clip's back forward by so many degrees, a third at each joint of the spine, and
+// the neck back by as much, so he goes on looking where he looked: a standing man's upper body
+// comes down to where a crouching one has his. Negative straightens it.
+LEAN_BONES := [?]struct {
+	name:  string,
+	share: f32,
+}{{"Spine", 1.0 / 3}, {"Spine1", 1.0 / 3}, {"Spine2", 1.0 / 3}, {"Neck", -0.5}, {"Head", -0.5}}
+clip_lean :: proc(c: ^Clip, degrees: f32) {
+	nb := len(c.bones)
+	hip_l, hip_r := find_clip_bone(c^, "LeftUpLeg"), find_clip_bone(c^, "RightUpLeg")
+	if min(hip_l, hip_r) < 0 do return
+	joints: [len(LEAN_BONES)]int
+	for l, i in LEAN_BONES {
+		joints[i] = find_clip_bone(c^, l.name)
+		if joints[i] < 0 do return
+	}
+	for f in 0 ..< c.frame_count {
+		pose := c.frames[f * nb:(f + 1) * nb]
+		axis := pose[hip_l].t - pose[hip_r].t // from his right to his left: turning about it bends him forward
+		axis.y = 0
+		if linalg.length(axis) < 1e-4 do continue
+		axis = linalg.normalize(axis)
+		for l, i in LEAN_BONES {
+			q := quaternion128(linalg.quaternion_angle_axis_f32(math.to_radians(degrees * l.share), axis))
+			pivot := pose[joints[i]].t
+			for &p, b in pose {
+				hangs := false
+				for a := b; a >= 0; a = c.bones[a].parent do if a == joints[i] do hangs = true
+				if !hangs do continue
+				p.t = pivot + linalg.mul(q, p.t - pivot)
+				p.r = q * p.r
+			}
+		}
+	}
+}
+
 // Whether a clip whose legs come from a loop is one too: as long as the loop or a number
 // of times that, and ending in the pose it begins with.
 LEGS_LOOP_GAP :: 0.03 // metres the bones may be apart

@@ -6,7 +6,7 @@ December 2026) nor, as far as they were looked at, Meshy, CMU and Rokoko have it
 `assets/plan/shotlist.md` is the other view of it: every open slot of the plan, 139 of them, made from the tables. This
 list is shorter, as it leaves out what [needs no filming](#no-need-to-film).
 
-**★** = the game needs it (core slot): 11. Everything else makes it richer. Put an x in the box when the clip is in `assets/game_ready`.
+**★** = the game needs it (core slot): 10. Everything else makes it richer. Put an x in the box when the clip is in `assets/game_ready`.
 
 ## For every take
 
@@ -83,11 +83,9 @@ A mat.
 
 | | clip | plays | seconds | what to do |
 |---|---|---|---|---|
-| [ ] | ★ `crouch_pistol_aim_walk_fwd` | ∞ | 1.2 | crouched on both feet, both hands on it, aiming all the way. Go 2 m; back and left as well, right is a mirror |
 | [ ] | ★ `stand_rifle_mounted_gun_fire` | ∞ | 1 | feet apart behind a gun at chest height, both hands on its grips, shaking. Also swing it to each side |
 | [ ] | `stand_pistol_reload` | 1 | 2.5 | standing still (walking we have) |
 | [ ] | `stand_pistol_aim_walk_back` | ∞ | 1.2 | aiming, backwards. Go 2 m |
-| [ ] | `crouch_pistol_draw` | 1 | 1 | hand to the hip, up into the aim; backwards it is the holster |
 | [ ] | `stand_pistol_flare_fire` | 1 | 2 | arm straight up, fires, looks after it |
 | [ ] | `prone_sniper_scope_in` | 1 | 1.5 | lying behind the rifle, cheek down to the scope; `prone_sniper_hold_breath` straight on from it, `prone_sniper_bipod_in` before it |
 | [ ] | `stand_knife_walk_fwd` | ∞ | 1.2 | creeping up like that. Go 2 m |
@@ -147,10 +145,11 @@ Open in the shot list, but there in the chains already or to be made from what w
 | ★ `crouch_unarmed_death` | a standing death from the knees on, `death.low_fwd` |
 | ★ `crouch_unarmed_cover_idle` | `crouch_unarmed_idle`, in `commando_cover` |
 | ★ `crouch_rifle_reload` | `kneel_rifle_reload` |
-| ★ `crouch_pistol_fire`, `crouch_pistol_reload` | the standing ones from the hips up on kneeling legs, in `chains.json` |
+| ★ `crouch_pistol_aim_walk_fwd`, `crouch_pistol_fire`, `crouch_pistol_aim_idle` | MoCap Online (`docs/06-datasets.md`), in `commando_pistol`; `crouch_pistol_aim_walk_back` is the walk backwards, `_left` and `_right` are the aim on a rifleman's legs |
+| ★ `crouch_pistol_reload`, `crouch_pistol_draw`, `crouch_pistol_holster` | the standing ones from the hips up on crouched legs, bent forward, in `chains.json` |
 | ★ `stand_unarmed_guard_smoke` | `stand_unarmed_smoke`, in `guard_idle` |
 | ★ `ladder_unarmed_climb_down`, `ladder_unarmed_to_stand_bottom` | the climb up and the way on to the ladder, backwards. Both look right in the sandbox; the chain is still to be built |
-| `crouch_unarmed_turn_right_90`, `prone_rifle_crawl_right`, `crouch_pistol_aim_walk_right` | mirrors, once the left ones are there |
+| `crouch_unarmed_turn_right_90`, `prone_rifle_crawl_right` | mirrors, once the left ones are there |
 | `stand_sniper_*`, `crouch_sniper_fire`, `stand_rifle_fire_burst` | the rifle's, a burst is `stand_rifle_fire` again and again |
 | `stand_unarmed_officer_binoculars` | `stand_unarmed_binoculars` |
 | `climb_unarmed_wall_sideways` | `climb_unarmed_wall_right` and its mirror |

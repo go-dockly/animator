@@ -286,7 +286,8 @@ The commando is steered the same way, by `chain_fire`:
 
 | chain | flags |
 |---|---|
-| `commando_crouch` | `move` (sneak), `fast`, `back`, `halt`, `prone`, `stand` (ends the chain) |
+| `commando_crouch` | `move` (sneak), `fast`, `back`, `halt`, `prone`, `aim` (draws his pistol), `stand` (ends the chain) |
+| `commando_pistol` | `move`, `back`, `move_left`, `move_right`, `halt`, `fire`, `reload`, `lower` (puts it away). On the move he plants his feet first: the shot goes off when the state `fire` begins |
 | `commando_prone` | `move`, `back`, `halt`, `turn_left`, `turn_right`, `throw`, `crouch` |
 | `commando_cover` | `move_left`, `move_right`, `halt`, `peek_left`, `peek_right`, `leave` (ends the chain) |
 
@@ -392,6 +393,8 @@ More on the file:
 - `"travel": "feet"` on a clip downloaded in place gives it back the way it goes, worked out from the feet that
   stand; `"hands"` from the hands on a ledge. See `docs/04-in-place-clips.md`.
 - `"hands_down": 0.35` brings a clip's hands down by so many metres, the arms stretched and the back bent for it.
+- `"lean": 25` bends him forward from the hips by so many degrees, his eyes staying level: with `"legs"`, what was done
+  standing is done crouched, without his head coming up over the wall (`crouch_pistol_draw`).
 - Leave a gait on `"loop": true` when the state only lasts one round of it (`"on": "end"` fires at the end of a cycle
   too): a clip that has ended stands still during the crossfade, one that loops keeps walking (`hit_run`, `stumble`).
 - `"at": "cycle_end"` latches the flag and switches at the end of the current

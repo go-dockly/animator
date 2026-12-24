@@ -17,6 +17,11 @@ gestures and children's games were passed over by name.
 (by the arm, his heels dug in), `guards_chat`, `guards_bottle`, `guards_quarrel`; `stand_unarmed_march_attacker` and
 `_victim`, side by side in step, without a scene so far.
 
+**A pistol in both hands, crouched**: `crouch_pistol_aim_walk_fwd`, `crouch_pistol_aim_idle` and `crouch_pistol_fire` in the chain
+`commando_pistol`. They are MoCap Online's (`W1_CrouchWalk_Aim_F_Loop`, `W1_Crouch_Aim_Idle`, `W1_Crouch_Fire_Single`): they may be
+in a game, but **the FBX files must not be public**, so this repo has to stay private while they are in it. Their rest pose
+is whatever the exporter was left in; the converter takes the T-pose from the skin instead and says so.
+
 **Cut out of long takes.** They lie whole in `assets/takes`; `cuts.tsv` says which seconds make which clip, and
 fbx2anim cuts them and closes the loops (`fbxclip/cut.odin`). `sources.tsv` says where each take is from. To cut one more:
 
@@ -39,7 +44,7 @@ Not in a chain yet: `stand_unarmed_binoculars`, `crouch_unarmed_lockpick`, `knee
 
 | for | file |
 |---|---|
-| ★ `crouch_pistol_aim_walk_fwd` | `mco_v2/pistol/Root_Motion/W1_CrouchWalk_Aim_F_Loop`, exactly it. Only once the repo isn't public |
+| a pistol aimed on the run, a combat roll | `mco_v2/pistol/Root_Motion/W1_Jog_Aim_F_Loop`, `mco_v2/Ninja/Ninja1_Combat_Forward_Roll_v1` |
 | ★ `swim_unarmed_under_fwd` | `cmu/sports/swim/swim_breaststroke_1`, 9 - 20 s; the pool is short, the legs are rough |
 | ★ `stand_unarmed_carry_box_walk` | `cmu/objects/pick_up_box_walk`, a step or two only |
 | dive roll, duck under a barrier | `cmu/locomotion/run/run_dive_roll_run_1`, `run_duck_under_1` |

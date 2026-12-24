@@ -17,6 +17,9 @@ climb_unarmed_wall_up_2	copy	assets/mixamo_todo/Climbing_Up_A_Wall.fbx	climb_una
 crouch_knife_slash_1	rename	assets/game_ready/slash_knife.fbx	-	-
 crouch_knife_slash_2	rename	assets/game_ready/slash_knife_1.fbx	-	-
 crouch_knife_slash_3	copy	assets/meshy_todo/Right_Hand_Sword_Slash.fbx	crouch_knife_slash	a sword slash: check the hand
+crouch_pistol_aim_idle	copy	assets/todo/mco_v2/pistol/Root_Motion/W1_Crouch_Aim_Idle.fbx	crouch_pistol_aim_idle	-
+crouch_pistol_aim_walk_fwd	copy	assets/todo/mco_v2/pistol/Root_Motion/W1_CrouchWalk_Aim_F_Loop.fbx	crouch_pistol_aim_walk_fwd	-
+crouch_pistol_fire	copy	assets/todo/mco_v2/pistol/Fire/W1_Crouch_Fire_Single.fbx	crouch_pistol_fire	-
 crouch_pistol_pick_up_aim	copy	assets/meshy_todo/Female_Crouch_Pick_Gun_Point_Forward.fbx	crouch_pistol_pick_up_aim	female
 crouch_rifle_aim_idle	copy	assets/packs/Rifle 8-Way Locomotion Pack/idle crouching aiming.fbx	crouch_rifle_aim_idle	-
 crouch_rifle_aim_walk_fwd	copy	assets/mixamo_todo/Crouched_Walking_While_Aiming_Rifle.fbx	crouch_rifle_aim_walk_fwd	-

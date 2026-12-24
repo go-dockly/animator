@@ -43,6 +43,8 @@ package anim
 //                    Applied first of all; a clip made from it needs one of its own.
 //             hands_down  metres his hands are brought down, the arms stretched and the back
 //                    bent for it (clip_reach_down): pulling at something lower.
+//             lean   degrees he bends forward from the hips, looking where he looked
+//                    (clip_lean): with "legs", what was done standing, done crouched.
 //             turn   degrees: turn the whole clip about the hips' start (clip_turn_by), for
 //                    a clip recorded facing another way than the clips around it.
 //                    Applied before the rest; positive turns towards +X (left), 180 faces it round.
@@ -246,6 +248,7 @@ Json_Clip :: struct {
 	legs:                 string, // hips and legs from this clip
 	travel:               string, // "feet" or "hands"
 	hands_down:           f32,    // metres
+	lean:                 f32,    // degrees
 }
 
 @(private)
@@ -593,6 +596,10 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			down := make([]f32, clips[i].frame_count, context.temp_allocator)
 			for &d in down do d = opt.hands_down
 			clip_reach_down(&clips[i], down)
+		}
+		if opt.lean != 0 {
+			if abs(opt.lean) > 60 do fail(&errors, "clips: %q: \"lean\" is -60 to 60 degrees, not %.0f", name, opt.lean)
+			else do clip_lean(&clips[i], opt.lean)
 		}
 		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
 		if opt.legs != "" {

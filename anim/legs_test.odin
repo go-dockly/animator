@@ -3,6 +3,8 @@ package anim
 // One clip's upper body on another's legs (legs.odin), on a four-bone model: hips, two
 // thighs, spine.
 
+import "core:math"
+import "core:math/linalg"
 import "core:strings"
 import "core:testing"
 
@@ -64,5 +66,41 @@ rejects_bad_legs :: proc(t: ^testing.T) {
 	for bad in ([]string{`"a": { "legs": "x" }`, `"a": { "legs": "a" }`, `"a": { "legs": "b" }, "b": { "legs": "c" }`}) {
 		_, loaded := load_json(t, strings.concatenate({`{ "clips": { `, bad, ` }, ` + CHAIN}), clips)
 		testing.expectf(t, !loaded, "%s: loaded", bad)
+	}
+}
+
+// Bent forward from the hips: the legs stay, the hands come forward and down with the chest,
+// nothing is stretched, and the head looks on as it did.
+@(test)
+leans_forward :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	BODY := [?]struct {
+		name:   string,
+		parent: int,
+		t:      [3]f32,
+	}{
+		{"Hips", -1, {0, 1, 0}}, {"LeftUpLeg", 0, {0.1, 0.95, 0}}, {"RightUpLeg", 0, {-0.1, 0.95, 0}},
+		{"Spine", 0, {0, 1.1, 0}}, {"Spine1", 3, {0, 1.2, 0}}, {"Spine2", 4, {0, 1.3, 0}},
+		{"Neck", 5, {0, 1.5, 0}}, {"Head", 6, {0, 1.6, 0}}, {"LeftHand", 5, {0.2, 1.4, 0.4}},
+	}
+	nb := len(BODY)
+	c := test_clip("stands", 0.1)
+	c.bones = make([]Clip_Bone, nb)
+	c.frames = make([]Pose, c.frame_count * nb)
+	for b, i in BODY {
+		c.bones[i] = {name = b.name, parent = b.parent, rest = {t = b.t, r = 1}}
+		for f in 0 ..< c.frame_count do c.frames[f * nb + i] = {t = b.t, r = 1}
+	}
+	clip_lean(&c, 30)
+	last := c.frames[(c.frame_count - 1) * nb:]
+	for i in 0 ..< 3 do testing.expect(t, last[i].t == BODY[i].t)
+	testing.expectf(t, last[7].t.z > 0.15 && last[7].t.y < 1.57, "head at %v", last[7].t)
+	testing.expectf(t, last[8].t.y < 1.2, "hand at %v", last[8].t)
+	testing.expect(t, abs(last[7].r.w) > 0.9999)
+	testing.expect(t, abs(last[5].r.x - math.sin(f32(math.PI) / 12)) < 1e-4)
+	for i in 1 ..< nb {
+		p := BODY[i].parent
+		testing.expect(t, abs(linalg.length(last[i].t - last[p].t) - linalg.length(BODY[i].t - BODY[p].t)) < 1e-4)
 	}
 }

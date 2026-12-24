@@ -99,9 +99,14 @@
     "stand_rifle_shield":            { "from": "stand_rifle_shield_to_kneel", "trim": [0.93, 0] }, // without the walk before it
     "stand_rifle_death_shot_left":   { "from": "stand_rifle_death_shot_right", "mirror": true },
     // Moves nobody recorded, made from ones somebody did.
-    // The standing man from the hips up on a kneeling one's legs.
-    "crouch_pistol_fire":            { "from": "stand_pistol_fire_2", "legs": "kneel_pistol_aim_idle" },
-    "crouch_pistol_reload":          { "from": "stand_pistol_walk_reload", "legs": "kneel_pistol_aim_idle" },
+    // The standing man from the hips up on the legs of the one who crouches there aiming.
+    "crouch_pistol_draw":            { "from": "stand_pistol_draw", "trim": [0.2, 1.4], "lean": 25, "legs": "crouch_pistol_aim_idle" },
+    "crouch_pistol_holster":         { "from": "stand_pistol_draw", "trim": [0.2, 1.4], "reverse": true, "lean": 25, "legs": "crouch_pistol_aim_idle" },
+    "crouch_pistol_reload":          { "from": "stand_pistol_walk_reload", "lean": 25, "legs": "crouch_pistol_aim_idle" },
+    "crouch_pistol_brace":           { "from": "crouch_pistol_aim_idle", "trim": [0, 0.4] },
+    "crouch_pistol_aim_walk_back":   { "from": "crouch_pistol_aim_walk_fwd", "reverse": true },
+    "crouch_pistol_aim_walk_left":   { "from": "crouch_pistol_aim_idle", "trim": [0, 1], "legs": "crouch_rifle_walk_left" },
+    "crouch_pistol_aim_walk_right":  { "from": "crouch_pistol_aim_idle", "trim": [0, 1], "legs": "crouch_rifle_walk_right" },
     // Dragging: down for the wrists, stooped, backwards in short steps. haul.odin has the hands.
     "stand_unarmed_drag_body_take":  { "from": "stand_unarmed_search_ground", "trim": [0.9, 3.0] },
     "stand_unarmed_drag_body_rise":  { "from": "stand_unarmed_drag_heavy_take", "trim": [1.5, 3.6] },
@@ -625,6 +630,7 @@
             { "to": "sneak", "on": "move", "align": "horizontal", "blend": 0.25 },
             { "to": "fast", "on": "fast", "align": "horizontal", "blend": 0.25 },
             { "to": "back", "on": "back", "align": "horizontal", "blend": 0.25 },
+            { "to": "@commando_pistol", "on": "aim", "align": "horizontal", "blend": 0.4 },
             { "to": "@commando_prone", "on": "prone", "align": "horizontal", "blend": 0.2 },
             { "to": "up", "on": "stand", "align": "horizontal", "blend": 0.15 }
           ]
@@ -633,6 +639,7 @@
           "clip": ["crouch_unarmed_walk_fwd", "crouch_unarmed_walk_fwd_cautious"], "reroll": true, "interruptible": true,
           "next": [
             { "to": "idle", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "@commando_pistol", "on": "aim", "align": "horizontal", "blend": 0.4 },
             { "to": "fast", "on": "fast", "at": "cycle_end", "align": "horizontal", "blend": 0.25 },
             { "to": "back", "on": "back", "align": "horizontal", "blend": 0.35 }
           ]
@@ -659,6 +666,82 @@
             { "to": "done", "on": "end" }
           ]
         }
+      }
+    },
+    // Crouched with the pistol up; "aim" brings him here from commando_crouch, "lower" back. The
+    // muzzle stays on the target whichever way he goes: "move", "back", "move_left", "move_right" and
+    // "halt". He stops to "fire", and stands still to "reload".
+    "commando_pistol": {
+      "start": "draw",
+      "interrupts": [
+        { "to": "@death.low_back", "on": "kill_front", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_fwd", "on": "kill_back", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_back", "on": "kill_left", "align": "horizontal", "blend": 0.15 },
+        { "to": "@death.low_back", "on": "kill_right", "align": "horizontal", "blend": 0.15 },
+        { "to": "@hit.front", "on": "hit_front", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.back", "on": "hit_back", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.left", "on": "hit_left", "align": "horizontal", "blend": 0.2 },
+        { "to": "@hit.right", "on": "hit_right", "align": "horizontal", "blend": 0.2 }
+      ],
+      "states": {
+        "draw": { "clip": "crouch_pistol_draw", "loop": false, "interruptible": true, "next": [ { "to": "aim", "on": "end", "align": "horizontal", "blend": 0.25 } ] },
+        "aim": {
+          "clip": "crouch_pistol_aim_idle", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "walk", "on": "move", "align": "horizontal", "blend": 0.25 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "left", "on": "move_left", "align": "horizontal", "blend": 0.4 },
+            { "to": "right", "on": "move_right", "align": "horizontal", "blend": 0.4 },
+            { "to": "fire", "on": "fire", "align": "horizontal", "blend": 0.05 },
+            { "to": "reload", "on": "reload", "align": "horizontal", "blend": 0.3 },
+            { "to": "away", "on": "lower", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "walk": {
+          "clip": "crouch_pistol_aim_walk_fwd", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.3 },
+            { "to": "left", "on": "move_left", "align": "horizontal", "blend": 0.4 },
+            { "to": "right", "on": "move_right", "align": "horizontal", "blend": 0.4 },
+            { "to": "brace", "on": "fire", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "back": {
+          "clip": "crouch_pistol_aim_walk_back", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.3 },
+            { "to": "walk", "on": "move", "align": "horizontal", "blend": 0.25 },
+            { "to": "left", "on": "move_left", "align": "horizontal", "blend": 0.4 },
+            { "to": "right", "on": "move_right", "align": "horizontal", "blend": 0.4 },
+            { "to": "brace", "on": "fire", "align": "horizontal", "blend": 0.3 }
+          ]
+        },
+        "left": {
+          "clip": "crouch_pistol_aim_walk_left", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.4 },
+            { "to": "walk", "on": "move", "align": "horizontal", "blend": 0.4 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.4 },
+            { "to": "right", "on": "move_right", "align": "horizontal", "blend": 0.4 },
+            { "to": "brace", "on": "fire", "align": "horizontal", "blend": 0.4 }
+          ]
+        },
+        "right": {
+          "clip": "crouch_pistol_aim_walk_right", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.4 },
+            { "to": "walk", "on": "move", "align": "horizontal", "blend": 0.4 },
+            { "to": "back", "on": "back", "align": "horizontal", "blend": 0.4 },
+            { "to": "left", "on": "move_left", "align": "horizontal", "blend": 0.4 },
+            { "to": "brace", "on": "fire", "align": "horizontal", "blend": 0.4 }
+          ]
+        },
+        // Told to shoot on the move: his feet first, so that he is still when it goes off.
+        "brace": { "clip": "crouch_pistol_brace", "loop": false, "interruptible": true, "next": [ { "to": "fire", "on": "end", "align": "horizontal", "blend": 0.05 } ] },
+        "fire": { "clip": "crouch_pistol_fire", "loop": false, "interruptible": true, "next": [ { "to": "aim", "on": "end", "align": "horizontal", "blend": 0.15 } ] },
+        "reload": { "clip": "crouch_pistol_reload", "loop": false, "interruptible": true, "next": [ { "to": "aim", "on": "end", "align": "horizontal", "blend": 0.3 } ] },
+        "away": { "clip": "crouch_pistol_holster", "loop": false, "interruptible": true, "next": [ { "to": "@commando_crouch.idle", "on": "end", "align": "horizontal", "blend": 0.3 } ] }
       }
     },
     // On his belly: "move" and "back" crawl, "halt" stops, "turn_left" and "turn_right" turn him about

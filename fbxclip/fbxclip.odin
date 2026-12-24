@@ -31,6 +31,7 @@ Info :: struct {
 	keyed:     bool,   // the time range came from the keyframes: the take's own range was shorter (Rokoko)
 	tpose:     int,    // leading T-pose frames cut off (CMU and Rokoko exports start with one)
 	core:      int,    // how many of anim.MIXAMO_CORE the skeleton has, after renaming
+	bound:     bool,   // the file's rest pose wasn't somebody standing: taken from the skin instead (MoCap Online)
 	renamed:   int,    // bones given a Mixamo name by anim.mixamo_names
 }
 
@@ -210,8 +211,10 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 	// root_track). What's left stays on the bones, so pose + root motion reproduces
 	// the original clip exactly.
 	root: []V
+	// Some skeletons (MoCap Online's) have a bone above the hips that stays behind while the
+	// hips walk off: it is the hips that travel.
+	for n, i in names do if n == "Hips" do root_bone = i
 	root, info.loops = root_track(frames, nf, nb, root_bone, fps)
-
 
 	to32 :: proc(p: Pose64) -> anim.Pose {
 		return anim.Pose{
@@ -223,14 +226,11 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 	clip.fps = f32(fps)
 	clip.frame_count = nf
 	clip.loop = .Loops if info.loops else .Once
+	rest := make([]Xform, nb, context.temp_allocator)
+	for b, i in bones do rest[i] = world_of(&stack.anim, b, 0, false)
+	info.bound = !stands(rest, names) && rest_from_skin(scene, bones[:], parents, names, rest)
 	clip.bones = make([]anim.Clip_Bone, nb, allocator)
-	for b, i in bones {
-		clip.bones[i] = {
-			name   = names[i],
-			parent = parents[i],
-			rest   = to32(to_pose(world_of(&stack.anim, b, 0, false), basis, unit)),
-		}
-	}
+	for x, i in rest do clip.bones[i] = {name = names[i], parent = parents[i], rest = to32(to_pose(x, basis, unit))}
 	clip.root_motion = make([][3]f32, nf, allocator)
 	for r, f in root do clip.root_motion[f] = {f32(r.x), f32(r.y), f32(r.z)}
 	clip.frames = make([]anim.Pose, nf * nb, allocator)
@@ -242,6 +242,64 @@ load :: proc(path: string, name: string, take := 0, allocator := context.allocat
 		}
 	}
 	return clip, info, "", true
+}
+
+// Whether a rest pose is somebody standing: both legs straight (hip to ankle at least 95 %
+// of the leg's length). True as well if the skeleton lacks the leg bones: nothing to tell by.
+@(private)
+stands :: proc(rest: []Xform, names: []string) -> bool {
+	at :: proc(rest: []Xform, names: []string, n: string) -> (t: V, ok: bool) {
+		for name, i in names do if name == n do return rest[i].t, true
+		return
+	}
+	for side in ([2][3]string{{"LeftUpLeg", "LeftLeg", "LeftFoot"}, {"RightUpLeg", "RightLeg", "RightFoot"}}) {
+		h, k := at(rest, names, side[0]) or_continue, at(rest, names, side[1]) or_continue
+		a := at(rest, names, side[2]) or_continue
+		if vlen(a - h) < 0.95 * (vlen(k - h) + vlen(a - k)) do return false
+	}
+	return true
+}
+
+// MoCap Online's files rest in whatever pose the exporter was left in: a stride, a crouch.
+// The skin in them remembers the T-pose it was bound in, bone by bone; one it doesn't move
+// keeps its place under its parent. Leaves `rest` alone and returns false if there is no
+// skin or that pose doesn't stand either.
+@(private)
+rest_from_skin :: proc(scene: ^fbx.Scene, bones: []^fbx.Node, parents: []int, names: []string, rest: []Xform) -> bool {
+	bind := make([]Maybe(Xform), len(bones), context.temp_allocator)
+	for i in 0 ..< scene.skin_cluster.count {
+		c := scene.skin_cluster.data[i]
+		for b, j in bones do if b == c.bone_node {
+			m := c.bind_to_world
+			x := fbx.matrix_to_transform(&m)
+			bind[j] = Xform{t = x.translation, r = x.rotation, s = x.scale}
+		}
+	}
+	moved := make([]Xform, len(bones), context.temp_allocator)
+	done := make([]bool, len(bones), context.temp_allocator)
+	place :: proc(i: int, parents: []int, rest: []Xform, bind: []Maybe(Xform), moved: []Xform, done: []bool) {
+		if done[i] do return
+		done[i] = true
+		moved[i] = rest[i]
+		p := parents[i]
+		if b, bound := bind[i].?; bound {
+			moved[i] = b
+		} else if p >= 0 {
+			place(p, parents, rest, bind, moved, done)
+			back := Q{-rest[p].r.x, -rest[p].r.y, -rest[p].r.z, rest[p].r.w}
+			turn := qmul(moved[p].r, back)
+			moved[i].t = moved[p].t + qrot(turn, rest[i].t - rest[p].t)
+			moved[i].r = qmul(turn, rest[i].r)
+		}
+	}
+	bound := 0
+	for i in 0 ..< len(bones) {
+		if bind[i] != nil do bound += 1
+		place(i, parents, rest, bind, moved, done)
+	}
+	if bound == 0 || !stands(moved, names) do return false
+	copy(rest, moved)
+	return true
 }
 
 // How many frames at the start are a calibration T-pose: both arms straight (shoulder

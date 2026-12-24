@@ -86,7 +86,8 @@ convert :: proc(in_path, out_dir, stem: string) -> (ok, failed: int) {
 		fmt.printfln("%-28s %4d frames @ %2.0f fps, %3d bones, travel (%.2f, %.2f) m%s%s%s",
 			out_path, clip.frame_count, clip.fps, len(clip.bones), travel.x, travel.z, ", pose (nothing moves)" if info.still else "" if info.loops else ", one-shot",
 			fmt.tprintf(", %d bones renamed", info.renamed) if info.renamed > 0 else "",
-			fmt.tprintf(", %d T-pose frame%s cut", info.tpose, "" if info.tpose == 1 else "s") if info.tpose > 0 else "")
+			fmt.tprintf(", %d T-pose frame%s cut", info.tpose, "" if info.tpose == 1 else "s") if info.tpose > 0 else "",
+			", rest pose from the skin" if info.bound else "")
 		if info.core < len(anim.MIXAMO_CORE) {
 			fmt.eprintfln("%s: only %d of %d core Mixamo bones found; it will retarget partly", out_path, info.core, len(anim.MIXAMO_CORE))
 		}
