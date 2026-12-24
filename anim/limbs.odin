@@ -96,12 +96,12 @@ lerp_transform :: proc(a, b: Transform, k: f32) -> Transform {
 
 // A chain player's pose, blended if a crossfade is running, into `out`.
 chain_sample :: proc(p: ^Chain_Player, rts: []Retarget, out: []Transform) {
-	a, fa, b, fb, w := chain_pose(p, rts)
-	sample_pose(rts[b], fb, out)
+	part_sample(part_now(p), rts, p.time, chain_current(p).loop, out)
+	w := chain_weight(p)
 	if w >= 1 do return
 	from := make([]Transform, len(out), context.temp_allocator)
-	sample_pose(rts[a], fa, from)
-	if p.from_yaw != 0 do turn_pose(rts[a], p.from_yaw, from)
+	part_sample(p.from_part, rts, p.from_time, p.from_loop, from)
+	if p.from_yaw != 0 do turn_pose(rts[p.from_clip], p.from_yaw, from)
 	for &t, n in out do t = lerp_transform(from[n], t, w)
 }
 

@@ -32,6 +32,8 @@ Retarget :: struct {
 	poses:       [][]Transform,     // per frame, one Transform per bone, model space (sample_pose blends them)
 	root_motion: [][3]f32,          // per frame, model space and units
 	root_yaw:    []f32,             // per frame, heading turned since frame 0, radians (Clip.root_yaw); nil: the clip doesn't turn
+	skel:        Skeleton,          // borrowed: whose poses these are (rig_make); its bones' parents, for part_sample
+	legs:        [2][3]int,         // thigh, shin, foot, left and right (rig_make); for part_sample
 	facing:      []f32,             // per frame, which way the body faces against the heading, radians (rig_make); nil: not measured
 	fps:         f32,
 	duration:    f32,

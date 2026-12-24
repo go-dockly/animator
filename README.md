@@ -301,6 +301,14 @@ middle of his loop. Rare surprises are ordinary random exits with a small weight
 `guard_patrol`). To see one without waiting for it, start the chain there: `-chain=guard_patrol.trip`;
 `-squad` shows five men at once, `-cam=high` looks down as a game would.
 
+**Any way without turning.** A state with `"ways": "stand_rifle_ready_walk_*"` instead of a clip plays eight clips
+of one gait, one for each direction, blended two at a time: a soldier keeps his rifle on you while he steps
+aside or backs off. `animator_go(&soldier, direction)` every frame says where to, in the world;
+`animator_look(&soldier, target, dt)` turns him to face something. `"phase": "keep"` on a transition carries on
+at the same part of the step, from walk to run or into a crouch. A `*` in the name of a clip option stands for all
+eight as well: that is how `soldier` aims on the move, the aiming idle's upper body on the walking legs. See
+`anim/ways.odin`; in the sandbox `-chain=soldier.aim_walk -circle=8 -fire=fire@99`.
+
 **Two characters.** `"scenes"` holds clips recorded together: `pipe_takedown`, `shoulder_throw`,
 `chase_uppercut` (running) and `sneak_uppercut` (walking). `scene_start` puts both on one clock, the stage laid around the victim, and slips the
 attacker onto his spot; `scene_update` keeps them to each other as the actors were, with hands held on by

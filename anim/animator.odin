@@ -38,6 +38,10 @@ Rig :: struct {
 rig_make :: proc(skel: Skeleton, clips: []Clip, units_per_metre: f32 = 1, allocator := context.allocator) -> (rig: Rig, ok: bool) {
 	if len(clips) == 0 do return {}, false
 	rig.skel = skel
+	legs := [2][3]int{
+		{model_bone(skel, "LeftUpLeg"), model_bone(skel, "LeftLeg"), model_bone(skel, "LeftFoot")},
+		{model_bone(skel, "RightUpLeg"), model_bone(skel, "RightLeg"), model_bone(skel, "RightFoot")},
+	}
 	rig.clips = clips
 	rig.scale = 1 / units_per_metre
 	rig.rts = make([]Retarget, len(clips), allocator)
@@ -47,6 +51,7 @@ rig_make :: proc(skel: Skeleton, clips: []Clip, units_per_metre: f32 = 1, alloca
 			rig_destroy(&rig, allocator)
 			return {}, false
 		}
+		rt.skel, rt.legs = skel, legs
 		rig.rts[i] = rt
 	}
 	for c, i in clips do if c.legs > 0 do clip_legs(&rig.rts[i], rig.rts[c.legs - 1], clips[c.legs - 1].loop != .Once, skel, allocator)
@@ -236,10 +241,11 @@ animator_hips :: proc(a: ^Animator) -> [3]f32 {
 animator_facing :: proc(a: ^Animator) -> f32 {
 	rts := a.rig.rts
 	if !a.in_chain do return wrap_angle(a.yaw + rt_facing(rts[a.clip], frame_at(rts[a.clip], a.time, a.loop)))
-	ca, fa, cb, fb, w := chain_pose(&a.player, rts)
-	to := rt_facing(rts[cb], fb)
+	p := &a.player
+	to := part_facing(part_now(p), rts, p.time, chain_current(p).loop)
+	w := chain_weight(p)
 	if w >= 1 do return wrap_angle(a.yaw + to)
-	from := a.player.from_yaw + rt_facing(rts[ca], fa)
+	from := p.from_yaw + part_facing(p.from_part, rts, p.from_time, p.from_loop)
 	return wrap_angle(a.yaw + from + wrap_angle(to - from) * w)
 }
 
@@ -251,10 +257,12 @@ Body_Side :: enum u8 {
 }
 
 // Which side of the body something comes from: where the shot was fired, where the noise
-// was. For picking the flag to fire (hit_front, kill_back, ...).
-animator_side :: proc(a: ^Animator, from: [3]f32) -> Body_Side {
+// was. For picking the flag to fire (hit_front, kill_back, ...). With `by_heading` which
+// side of where he is headed: for a soldier behind his rifle, whose body stands bladed 50
+// degrees to it and whose clips are named by where the rifle points.
+animator_side :: proc(a: ^Animator, from: [3]f32, by_heading := false) -> Body_Side {
 	d := from - animator_hips(a)
-	turn := math.to_degrees(wrap_angle(math.atan2(d.x, d.z) - animator_facing(a)))
+	turn := math.to_degrees(wrap_angle(math.atan2(d.x, d.z) - (a.yaw if by_heading else animator_facing(a))))
 	switch {
 	case abs(turn) <= 45:  return .Front
 	case abs(turn) >= 135: return .Back
@@ -271,11 +279,11 @@ yaw_rotation :: proc(yaw: f32) -> quaternion128 {
 // blends.
 pose_bone :: proc(p: ^Chain_Player, rts: []Retarget, bone: int) -> [3]f32 {
 	if bone < 0 do return {}
-	a, fa, b, fb, w := chain_pose(p, rts)
-	pa := key_bone(rts[a], fa, bone)
-	if w < 1 do pa = turn_model(rts[a], p.from_yaw, pa)
-	pb := key_bone(rts[b], fb, bone)
-	return pa + (pb - pa) * w
+	to := part_bone(part_now(p), rts, p.time, chain_current(p).loop, bone)
+	w := chain_weight(p)
+	if w >= 1 do return to
+	from := turn_model(rts[p.from_clip], p.from_yaw, part_bone(p.from_part, rts, p.from_time, p.from_loop, bone))
+	return from + (to - from) * w
 }
 
 // A bone's model-space position at a fractional keyframe.

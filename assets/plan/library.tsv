@@ -1,4 +1,6 @@
 name	action	source	slot	note
+air_rifle_fall	copy	assets/packs/Rifle 8-Way Locomotion Pack/jump loop.fbx	-	-
+air_rifle_land	copy	assets/packs/Rifle 8-Way Locomotion Pack/jump down.fbx	-	-
 air_unarmed_fall	rename	assets/game_ready/fall_idle.fbx	-	loop
 air_unarmed_land	rename	assets/game_ready/fall_land.fbx	-	-
 air_unarmed_land_2	copy	assets/mixamo_todo/Landing_From_Jump.fbx	stand_unarmed_jump_fwd	-
@@ -15,10 +17,23 @@ crouch_knife_slash_1	rename	assets/game_ready/slash_knife.fbx	-	-
 crouch_knife_slash_2	rename	assets/game_ready/slash_knife_1.fbx	-	-
 crouch_knife_slash_3	copy	assets/meshy_todo/Right_Hand_Sword_Slash.fbx	crouch_knife_slash	a sword slash: check the hand
 crouch_pistol_pick_up_aim	copy	assets/meshy_todo/Female_Crouch_Pick_Gun_Point_Forward.fbx	crouch_pistol_pick_up_aim	female
+crouch_rifle_aim_idle	copy	assets/packs/Rifle 8-Way Locomotion Pack/idle crouching aiming.fbx	crouch_rifle_aim_idle	-
 crouch_rifle_aim_walk_fwd	copy	assets/mixamo_todo/Crouched_Walking_While_Aiming_Rifle.fbx	crouch_rifle_aim_walk_fwd	-
 crouch_rifle_aim_walk_left	copy	assets/meshy_todo/Crouch_Walk_Left_with_Gun.fbx	crouch_rifle_aim_walk_left	check: rifle or pistol
+crouch_rifle_death_headshot_front	copy	assets/packs/Rifle 8-Way Locomotion Pack/death crouching headshot front.fbx	-	-
 crouch_rifle_fire	copy	assets/mixamo_todo/Repeatedly_Firing_A_Rifle_While_Crouch_Walking.fbx	crouch_rifle_fire	-
 crouch_rifle_gesture	copy	assets/meshy_todo/Gesture_with_Hand_on_Gun.fbx	crouch_rifle_gesture	-
+crouch_rifle_idle	copy	assets/packs/Rifle 8-Way Locomotion Pack/idle crouching.fbx	-	-
+crouch_rifle_turn_left_90	copy	assets/packs/Rifle 8-Way Locomotion Pack/crouching turn 90 left.fbx	-	-
+crouch_rifle_turn_right_90	copy	assets/packs/Rifle 8-Way Locomotion Pack/crouching turn 90 right.fbx	-	-
+crouch_rifle_walk_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching backward.fbx	crouch_rifle_aim_walk_back	-
+crouch_rifle_walk_back_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching backward left.fbx	-	-
+crouch_rifle_walk_back_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching backward right.fbx	-	-
+crouch_rifle_walk_fwd	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching forward.fbx	-	-
+crouch_rifle_walk_fwd_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching forward left.fbx	-	-
+crouch_rifle_walk_fwd_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching forward right.fbx	-	-
+crouch_rifle_walk_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching left.fbx	-	-
+crouch_rifle_walk_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk crouching right.fbx	crouch_rifle_aim_walk_right	-
 crouch_unarmed_cover_sneak_left	copy	assets/mixamo_todo/Crouched_Cover_Sneaking_Left.fbx	crouch_unarmed_cover_idle	-
 crouch_unarmed_cover_sneak_right	copy	assets/mixamo_todo/Crouched_Cover_Sneaking_Right.fbx	crouch_unarmed_cover_idle	-
 crouch_unarmed_cover_to_stand_left	rename	assets/game_ready/cover_crouch_stand_turn_left.fbx	-	-
@@ -133,6 +148,7 @@ stand_pistol_holster	copy	assets/mixamo_todo/Pistol_Aim_To_Holster_Idle.fbx	stan
 stand_pistol_walk_fwd	rename	assets/game_ready/walk_pistol.fbx	-	-
 stand_rifle_aim_idle	rename	assets/game_ready/rifle_aim_idle.fbx	-	-
 stand_rifle_aim_idle_2	copy	assets/mixamo_todo/Rifle_Standing_Idle_Aiming.fbx	stand_shotgun_aim_idle	-
+stand_rifle_aim_idle_3	copy	assets/packs/Rifle 8-Way Locomotion Pack/idle aiming.fbx	stand_rifle_aim_idle	-
 stand_rifle_aim_run_back	copy	assets/mixamo_todo/Running_Backwards_While_Aiming_Rifle.fbx	stand_sniper_aim_idle	-
 stand_rifle_aim_step_fwd	copy	assets/mixamo_todo/Taking_A_Step_Forward_With_Aiming_Rifle.fbx	stand_shotgun_aim_idle	-
 stand_rifle_aim_throw	copy	assets/mixamo_todo/Throwing_Something_Holding_Rifle_Aimed.fbx	stand_smg_aim_idle	-
@@ -146,6 +162,11 @@ stand_rifle_bash_2	copy	assets/mixamo_todo/Smash_With_Back_Of_Rifle_Or_Staff.fbx
 stand_rifle_bayonet_slash	copy	assets/mixamo_todo/Slashing_Forward_With_A_Bayonet.fbx	stand_knife_slash	-
 stand_rifle_bayonet_stab	copy	assets/mixamo_todo/Advancing_And_Stabbing_With_Rifle_Bayonet_Or_Spear.fbx	stand_rifle_bayonet_stab	-
 stand_rifle_block	rename	assets/game_ready/stand_rifle_block.fbx	-	-
+stand_rifle_death_headshot_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/death from back headshot.fbx	-	-
+stand_rifle_death_headshot_front	copy	assets/packs/Rifle 8-Way Locomotion Pack/death from front headshot.fbx	-	-
+stand_rifle_death_shot_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/death from the back.fbx	-	-
+stand_rifle_death_shot_front	copy	assets/packs/Rifle 8-Way Locomotion Pack/death from the front.fbx	-	-
+stand_rifle_death_shot_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/death from right.fbx	-	-
 stand_rifle_fire	rename	assets/game_ready/fire_rifle.fbx	-	-
 stand_rifle_hit_fall_back	rename	assets/game_ready/rifle_hit_back.fbx	-	-
 stand_rifle_holster	copy	assets/mixamo_todo/Grabbing_Rifle_From_Back_And_Putting_Away.fbx	stand_rifle_holster	-
@@ -155,6 +176,26 @@ stand_rifle_idle_3	copy	assets/mixamo_todo/Rifle_Standing_Idle.fbx	stand_shotgun
 stand_rifle_idle_4	copy	assets/mixamo_todo/Two_Hand_Rifle_Idle.fbx	stand_smg_aim_idle	-
 stand_rifle_idle_look_around	copy	assets/mixamo_todo/Rifle_Idle_Looking_Around.fbx	stand_smg_aim_idle	-
 stand_rifle_idle_lowered	copy	assets/mixamo_todo/Two_Hand_Lowered_Gun_Rifle_Idle.fbx	stand_pistol_aim_idle	-
+stand_rifle_jump_up	copy	assets/packs/Rifle 8-Way Locomotion Pack/jump up.fbx	-	-
+stand_rifle_ready_idle	copy	assets/packs/Rifle 8-Way Locomotion Pack/idle.fbx	-	-
+stand_rifle_ready_run_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/run backward.fbx	-	-
+stand_rifle_ready_run_back_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/run backward left.fbx	-	-
+stand_rifle_ready_run_back_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/run backward right.fbx	-	-
+stand_rifle_ready_run_fwd	copy	assets/packs/Rifle 8-Way Locomotion Pack/run forward.fbx	-	-
+stand_rifle_ready_run_fwd_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/run forward left.fbx	-	-
+stand_rifle_ready_run_fwd_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/run forward right.fbx	-	-
+stand_rifle_ready_run_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/run left.fbx	-	-
+stand_rifle_ready_run_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/run right.fbx	-	-
+stand_rifle_ready_turn_left_90	copy	assets/packs/Rifle 8-Way Locomotion Pack/turn 90 left.fbx	-	-
+stand_rifle_ready_turn_right_90	copy	assets/packs/Rifle 8-Way Locomotion Pack/turn 90 right.fbx	-	-
+stand_rifle_ready_walk_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk backward.fbx	-	-
+stand_rifle_ready_walk_back_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk backward left.fbx	-	-
+stand_rifle_ready_walk_back_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk backward right.fbx	-	-
+stand_rifle_ready_walk_fwd	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk forward.fbx	-	-
+stand_rifle_ready_walk_fwd_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk forward left.fbx	-	-
+stand_rifle_ready_walk_fwd_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk forward right.fbx	-	-
+stand_rifle_ready_walk_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk left.fbx	-	-
+stand_rifle_ready_walk_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/walk right.fbx	-	-
 stand_rifle_reload	copy	assets/mixamo_todo/Reloading_Rifle_While_Standing.fbx	stand_rifle_reload	-
 stand_rifle_run_fire	copy	assets/mixamo_todo/Repeatedly_Firing_While_Running_With_Rifle.fbx	stand_rifle_fire	-
 stand_rifle_run_fire_2	copy	assets/mixamo_todo/Running_While_Firing_Rifle.fbx	stand_shotgun_fire	-
@@ -162,6 +203,14 @@ stand_rifle_run_fwd	copy	assets/meshy_todo/Rifle_Charge.fbx	stand_rifle_run_fwd	
 stand_rifle_run_hit	copy	assets/mixamo_todo/Getting_Shot_While_Running_With_An_Aimed_Rifle.fbx	stand_shotgun_fire	-
 stand_rifle_run_shoot	copy	assets/meshy_todo/Run_and_Shoot.fbx	stand_rifle_run_shoot	check: weapon
 stand_rifle_run_stop	rename	assets/game_ready/run_rifle_stop.fbx	-	-
+stand_rifle_sprint_back	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint backward.fbx	-	-
+stand_rifle_sprint_back_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint backward left.fbx	-	-
+stand_rifle_sprint_back_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint backward right.fbx	-	-
+stand_rifle_sprint_fwd	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint forward.fbx	-	-
+stand_rifle_sprint_fwd_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint forward left.fbx	-	-
+stand_rifle_sprint_fwd_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint forward right.fbx	-	-
+stand_rifle_sprint_left	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint left.fbx	-	-
+stand_rifle_sprint_right	copy	assets/packs/Rifle 8-Way Locomotion Pack/sprint right.fbx	-	-
 stand_rifle_turn_left	copy	assets/meshy_todo/Gun_Hold_Left_Turn.fbx	stand_rifle_turn_left	check: weapon
 stand_rifle_walk_back_in_place	rename	assets/game_ready/walk_rifle_backward.fbx	-	in place
 stand_rifle_walk_fire	copy	assets/mixamo_todo/Firing_While_Walking_With_Rifle.fbx	stand_rifle_fire	-

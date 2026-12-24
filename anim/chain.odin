@@ -154,6 +154,7 @@ Transition :: struct {
 	blend:    f32,
 	weight:   f32,      // for .Random, > 0
 	repeat:   bool,     // for .Random: may be taken twice in a row though there are others (NO_REPEAT_MIN)
+	in_phase: bool,     // the next clip goes on at the same part of its cycle ("phase": "keep")
 	to_body:  bool,     // the heading becomes the way the body faces ("heading": "body")
 }
 
@@ -165,6 +166,7 @@ State :: struct {
 	rerolls:       bool,
 	loop:          bool,
 	interruptible: bool,
+	ways:          bool, // clips are the WAYS directions of one gait, not a pool (ways.odin)
 	speed:         f32,
 	next:          []Transition,
 	chance:        f32, // that a random exit is taken at a cycle end (1 for a one-shot, 0 without random exits)
@@ -192,7 +194,7 @@ Chain_Set :: struct {
 
 @(private)
 Json_Transition :: struct {
-	to, on, at, align, heading: string,
+	to, on, at, align, heading, phase: string,
 	blend:  f32,
 	weight: Maybe(f32),
 	repeat: Maybe(bool),
@@ -201,6 +203,7 @@ Json_Transition :: struct {
 @(private)
 Json_State :: struct {
 	clip:          json.Value, // a name, or an array of names / { "name", "weight" }
+	ways:          string,     // instead of clip: the names of eight, with * for the direction
 	loop:          Maybe(bool),
 	reroll:        bool,
 	reroll_blend:  Maybe(f32),
@@ -337,6 +340,23 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			v = 50
 		}
 		return v, v != 50
+	}
+
+	// "walk_*" is eight clips, one for each way (ways.odin), and so is a * in what they are
+	// made from.
+	starred := make([dynamic]string, context.temp_allocator)
+	for name in file.clips do if strings.contains(name, "*") do append(&starred, name)
+	for name in starred {
+		opt := file.clips[name]
+		delete_key(&file.clips, name)
+		for way in WAY_NAMES {
+			one := opt
+			own, _ := strings.replace(name, "*", way, 1, context.temp_allocator)
+			one.from, _ = strings.replace(opt.from, "*", way, 1, context.temp_allocator)
+			one.legs, _ = strings.replace(opt.legs, "*", way, 1, context.temp_allocator)
+			if own in file.clips do fail(&errors, "clips: %q is in %q already", own, name)
+			else do file.clips[own] = one
+		}
 	}
 
 	// Derived clips, before any option changes what they are made from. In name order, so
@@ -495,7 +515,9 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			case j < 0:                    fail(&errors, "clips: %q: no clip named %q to take the legs from", name, opt.legs)
 			case j == i:                   fail(&errors, "clips: %q: \"legs\" must be another clip", name)
 			case file.clips[opt.legs].legs != "": fail(&errors, "clips: %q: %q has its legs from another clip itself", name, opt.legs)
-			case:                          clips[i].legs = j + 1
+			case:
+				clips[i].legs = j + 1
+				if clip_loops_on(clips[i], clips[j]) do clips[i].loop = .Loops
 			}
 		}
 		if opt.vertical_root_motion do clip_extract_vertical(&clips[i])
@@ -630,6 +652,14 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			fail(errors, "%s: \"heading\" must be keep or body, not %q", where_, jt.heading)
 		}
 
+		switch jt.phase {
+		case "", "start":
+		case "keep":
+			t.in_phase = true
+		case:
+			fail(errors, "%s: \"phase\" must be start or keep, not %q", where_, jt.phase)
+		}
+
 		if jt.blend < 0 do fail(errors, "%s: negative blend", where_)
 		t.blend = max(jt.blend, 0)
 		return
@@ -663,7 +693,25 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 				append(pool, i)
 				append(weights, weight)
 			}
-			#partial switch v in js.clip {
+			if js.ways != "" {
+				s.ways = true
+				if js.clip != nil do fail(&errors, "%s: \"ways\" or \"clip\", not both", where_)
+				if strings.count(js.ways, "*") != 1 do fail(&errors, "%s: \"ways\" needs one * for the direction", where_)
+				for way in WAY_NAMES {
+					name, _ := strings.replace(js.ways, "*", way, 1, context.temp_allocator)
+					add(&pool, &weights, clips, name, 1, where_, &errors)
+				}
+				if len(pool) == WAYS do for i in pool {
+					a, b := clips[pool[0]], clips[i]
+					if abs(clip_duration(a) - clip_duration(b)) > 0.01 do fail(&errors, "%s: %s and %s are not equally long, %.2f and %.2f s", where_, a.name, b.name, clip_duration(a), clip_duration(b))
+					if b.root_yaw != nil do fail(&errors, "%s: %s turns the heading (turn_root_motion); ways can't", where_, b.name)
+				}
+				for len(pool) < WAYS { // placeholders, so the rest of the file is checked too
+					append(&pool, 0)
+					append(&weights, 1)
+				}
+				if js.reroll do fail(&errors, "%s: ways are no pool to \"reroll\"", where_)
+			} else do #partial switch v in js.clip {
 			case json.String:
 				add(&pool, &weights, clips, string(v), 1, where_, &errors)
 			case json.Array:
@@ -732,6 +780,7 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 					ci, fmt.tprintf("%s reroll", where_), chain_names[:], state_names, &flags, known_flags, &errors,
 				)
 			}
+			if s.ways && !s.loop do fail(&errors, "%s: \"ways\" must loop", where_)
 			s.interruptible = js.interruptible
 			s.speed = js.speed if js.speed > 0 else 1
 			s.next = make([]Transition, len(js.next))
@@ -836,7 +885,9 @@ Chain_Player :: struct {
 	set:      ^Chain_Set,
 	chain:    int,
 	state:    int,
-	clip:     int,   // the current state's pick from its pool (index into the clips)
+	clip:     int,   // the current state's pick from its pool (index into the clips); with ways, the nearest
+	way:      f32,   // which way he goes in a state with ways, radians from the heading (ways.odin),
+	way_want: f32,   // and which way he is to: set it with chain_go
 	rng:      u64,   // picks; seeded by chain_start, so a run with the same seed replays exactly
 	time:     f32,   // seconds into the current state's clip (playback speed applied)
 	cycles:   int,   // loop cycles finished in this state before the current pick (rerolls)
@@ -852,7 +903,8 @@ Chain_Player :: struct {
 	clip_memory: [MAX_STATES]i32,
 
 	// Crossfade from the previous state, which keeps playing until the blend ends.
-	from_clip:   int,
+	from_clip:   int,    // -1: no crossfade
+	from_part:   Part,   // what it played
 	from_time:   f32,
 	from_loop:   bool,
 	from_speed:  f32,
@@ -866,6 +918,7 @@ Chain_Player :: struct {
 	// space) and how much of that the transition's "align" moved the root.
 	last_jump:   [3]f32,
 	last_align:  [3]f32,
+	last_start:  f32,    // where in the new clip it began, seconds ("phase": "keep")
 	last_turn:   f32,    // how far the heading jumped to face the body's way
 	// and which clip it left, where (time) and whether that one looped, to measure the
 	// facing jump at the seam (inspect.odin).
@@ -902,6 +955,7 @@ chain_rand :: proc(p: ^Chain_Player) -> f32 {
 // A clip from the state's pool by weight, other than `avoid` when there is a choice.
 @(private)
 chain_pick :: proc(p: ^Chain_Player, st: ^State, avoid: int) -> int {
+	if st.ways do return part_main(way_part(st, p.way))
 	if len(st.clips) == 1 do return st.clips[0]
 	total: f32 = 0
 	for c, k in st.clips do if c != avoid do total += st.weights[k]
@@ -999,8 +1053,8 @@ chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32
 		if p.waiting != 0 do p.blend_time = min(p.blend_time + dt * (HURRY - 1), p.blend_len)
 		rt_a := rts[p.from_clip]
 		t1 := p.from_time + dt * p.from_speed
-		from_turn = root_yaw_at(rt_a, t1, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
-		from = turn_model(rt_a, p.from_yaw + from_turn * 0.5, root_motion_at(rt_a, t1, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
+		from, from_turn = part_move(p.from_part, rts, p.from_time, t1, p.from_loop)
+		from = turn_model(rt_a, p.from_yaw + from_turn * 0.5, from)
 		p.from_time = t1
 
 		w = blend_weight(p.blend_time + dt * 0.5, p.blend_len)
@@ -1013,6 +1067,7 @@ chain_step :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]f32
 			p.from_clip = -1
 		}
 	}
+	way_ease(p, dt)
 	own, own_turn, jumped := chain_advance(p, rts, dt)
 	return delta + from * (1 - w) + own * w, from_turn * (1 - w) + own_turn * w + jumped
 }
@@ -1032,6 +1087,7 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 	remaining := dt
 	for _ in 0 ..< 8 {
 		st := chain_current(p)
+		if st.ways do p.clip = part_main(way_part(st, p.way))
 		rt := rts[p.clip]
 		chain := &p.set.chains[p.chain]
 		dur := max(rt.duration, 1e-4)
@@ -1106,8 +1162,8 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 		}
 
 		// Movement goes the way the heading faces by then (halfway through its own turn).
-		piece := root_yaw_at(rt, at, st.loop) - root_yaw_at(rt, t0, st.loop)
-		delta += turn_model(rt, jumped + turn + piece * 0.5, root_motion_at(rt, at, st.loop) - root_motion_at(rt, t0, st.loop))
+		move, piece := part_move(part_now(p), rts, t0, at, st.loop)
+		delta += turn_model(rt, jumped + turn + piece * 0.5, move)
 		turn += piece
 		p.time = at
 		if pick == nil {
@@ -1130,8 +1186,8 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 			// the step moves like the outgoing clip; the new clip's time runs on silently.
 			rt_a := rts[p.from_clip]
 			ta := p.from_time + remaining * p.from_speed
-			rest := root_yaw_at(rt_a, ta, p.from_loop) - root_yaw_at(rt_a, p.from_time, p.from_loop)
-			delta += turn_model(rt_a, jumped + p.from_yaw + turn + rest * 0.5, root_motion_at(rt_a, ta, p.from_loop) - root_motion_at(rt_a, p.from_time, p.from_loop))
+			gone, rest := part_move(p.from_part, rts, p.from_time, ta, p.from_loop)
+			delta += turn_model(rt_a, jumped + p.from_yaw + turn + rest * 0.5, gone)
 			turn += rest
 			p.from_time = ta
 			p.time += remaining * chain_current(p).speed
@@ -1146,6 +1202,7 @@ chain_advance :: proc(p: ^Chain_Player, rts: []Retarget, dt: f32) -> (delta: [3]
 @(private)
 chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: [3]f32, turn: f32) {
 	from := chain_current(p)
+	from_part := part_now(p)
 	rt_a := rts[p.clip]
 	if t.to_state == DONE {
 		p.done = true
@@ -1160,13 +1217,17 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	}
 	same := t.to_chain == p.chain && t.to_state == p.state
 	avoid := p.clip if same else int(p.clip_memory[t.to_state]) - 1 if len(to.clips) >= NO_REPEAT_MIN else -1
+	if to.ways && !from.ways do p.way = p.way_want // off in the right direction from the first step
 	pick := chain_pick(p, to, avoid)
 	p.clip_memory[t.to_state] = i32(pick + 1)
 	rt_b := rts[pick]
+	to_part := way_part(to, p.way) if to.ways else Part{pick, pick, 0}
+	start: f32 = 0 // where in B
+	if t.in_phase && from.loop && to.loop do start = math.mod(p.time / max(rt_a.duration, 1e-4), 1) * rt_b.duration
 
 	// Alignment: the jump between where A leaves the hips and where B starts them.
-	if t.to_body do turn = wrap_angle(rt_facing(rt_a, frame_at(rt_a, p.time, from.loop)) - rt_facing(rt_b, 0))
-	jump := turn_model(rt_a, -turn, hips_at(rt_a, p.time, from.loop)) - hips_at(rt_b, 0, to.loop)
+	if t.to_body do turn = wrap_angle(part_facing(from_part, rts, p.time, from.loop) - part_facing(to_part, rts, start, to.loop))
+	jump := turn_model(rt_a, -turn, part_hips(from_part, rts, p.time, from.loop)) - part_hips(to_part, rts, start, to.loop)
 	up := rotate(rt_a.correction, {0, 1, 0})
 	vertical := up * (jump[0] * up[0] + jump[1] * up[1] + jump[2] * up[2])
 	align: [3]f32
@@ -1176,12 +1237,13 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 	case .Vertical:   align = vertical
 	case .Full:       align = jump
 	}
-	p.last_jump, p.last_align, p.last_turn = jump, align, turn
+	p.last_jump, p.last_align, p.last_turn, p.last_start = jump, align, turn, start
 	p.from_yaw = -turn
 	p.last_from, p.last_from_time, p.last_from_loop = p.clip, p.time, from.loop
 
 	if t.blend > 0 {
 		p.from_clip, p.from_time, p.from_loop, p.from_speed = p.clip, p.time, from.loop, from.speed
+		p.from_part = from_part
 		p.blend_time, p.blend_len = 0, t.blend
 		// Alignment still owed by a blend this one cuts short carries over.
 		p.align_total = turn_model(rt_a, -turn, p.align_total - p.align_done) + align
@@ -1192,7 +1254,7 @@ chain_take :: proc(p: ^Chain_Player, rts: []Retarget, t: Transition) -> (delta: 
 		p.from_clip = -1
 	}
 
-	p.chain, p.state, p.clip, p.time, p.latched, p.waiting, p.rolled, p.cycles = t.to_chain, t.to_state, pick, 0, -1, 0, 0, 0
+	p.chain, p.state, p.clip, p.time, p.latched, p.waiting, p.rolled, p.cycles = t.to_chain, t.to_state, pick, start, -1, 0, 0, 0
 	return
 }
 
@@ -1201,17 +1263,9 @@ chain_cycles :: proc(p: ^Chain_Player, rts: []Retarget) -> int {
 	return p.cycles + int(p.time / max(rts[p.clip].duration, 1e-4))
 }
 
-// The pose to show: clip b at frame fb, crossfaded from clip a at frame fa by weight
-// w (1 = all b). a == b and w == 1 when not blending.
-chain_pose :: proc(p: ^Chain_Player, rts: []Retarget) -> (a: int, fa: f32, b: int, fb: f32, w: f32) {
-	st := chain_current(p)
-	b, fb, w = p.clip, frame_at(rts[p.clip], p.time, st.loop), 1
-	a, fa = b, fb
-	if p.from_clip >= 0 && p.blend_len > 0 {
-		a, fa = p.from_clip, frame_at(rts[p.from_clip], p.from_time, p.from_loop)
-		w = blend_weight(p.blend_time, p.blend_len)
-	}
-	return
+// The weight of the current state's pose; what is left is the outgoing one's.
+chain_weight :: proc(p: ^Chain_Player) -> f32 {
+	return blend_weight(p.blend_time, p.blend_len) if p.from_clip >= 0 && p.blend_len > 0 else 1
 }
 
 // Crossfade weight: smoothstep, so the weight starts and stops changing gently and the

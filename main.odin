@@ -21,6 +21,8 @@
 // the pool picks and random exits of that seed, as chaincheck names them.
 // -chain=guard_patrol.trip starts in that state, however rarely the chain gets there by
 // itself, and -squad shows four more of them beside, each his own man.
+// -way=90 sends him to his left in the states with ways (anim/ways.odin), -circle=8 round
+// all the ways in eight seconds, facing where he faces.
 // -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
 // Events section does the same with buttons.
 package main
@@ -167,6 +169,7 @@ Args :: struct {
 	seed:                   u64,
 	fire:                   string,
 	squad:                  bool,
+	way, circle:            f32,
 	scene:                  string,
 }
 
@@ -184,8 +187,10 @@ parse_args :: proc() -> (a: Args) {
 		case "-scene": a.scene = value
 		case "-fire":  a.fire = value
 		case "-squad": a.squad = true
+		case "-way":   a.way, _ = strconv.parse_f32(value)
+		case "-circle": a.circle, _ = strconv.parse_f32(value)
 		case "-seed":  a.seed, _ = strconv.parse_u64(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -squad -fire= -clip= -file= -source= -at= -cam=front|side|3/4|high -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -squad -way= -circle= -fire= -clip= -file= -source= -at= -cam=front|side|3/4|high -shot=)", arg)
 		}
 	}
 	return
@@ -292,6 +297,8 @@ main :: proc() {
 				if s.opts.start == 0 do fmt.eprintfln("no state %s in %s", state, name)
 			}
 			s.squad = args.squad
+			s.opts.way = math.to_radians(args.way)
+			s.opts.way_turns = 2 * math.PI / args.circle if args.circle != 0 else 0
 			record_run(&s)
 			script_events(&s, args.fire)
 		} else do fmt.eprintfln("no chain %s", args.chain)
@@ -372,6 +379,10 @@ main :: proc() {
 		if s.mode != .Scene && s.pose != nil {
 			place := anim.rig_place(&s.rig, position, s.heading)
 			if s.show_mesh do skin.add(&v.skins, &v.man, s.pose, place)
+			playing := -1
+			if s.mode == .Clip do playing = s.clip
+			if s.mode == .Chain && len(s.run.steps) > 0 do playing = s.run.steps[anim.run_step_at(&s.run, s.t)].player.clip
+			draw_rifle(&v, &s, playing, s.pose, place)
 			if s.show_bones do draw_bones(&v, s.model.skeleton, s.pose, place)
 		}
 		if s.mode == .Scene do draw_scene(&v, &s)
@@ -501,14 +512,42 @@ record_squad :: proc(s: ^Sandbox) {
 			for &a in men do anim.chain_fire_id(&a.player, s.opts.script[next].flag)
 			next += 1
 		}
-		for &a in men do anim.animator_update(&a, anim.RUN_DT)
+		for &a in men {
+			anim.chain_go(&a.player, s.opts.way + s.opts.way_turns * f32(step) * anim.RUN_DT)
+			anim.animator_update(&a, anim.RUN_DT)
+		}
 	}
 }
 
 draw_squad :: proc(v: ^View, s: ^Sandbox) {
 	if len(s.squad_steps) == 0 do return
 	men := s.squad_steps[clamp(anim.run_step_at(&s.run, s.t), 0, len(s.squad_steps) - 1)]
-	for &a in men do skin.add(&v.skins, &v.man, anim.animator_pose(&a), anim.animator_place(&a))
+	for &a in men {
+		pose, place := anim.animator_pose(&a), anim.animator_place(&a)
+		skin.add(&v.skins, &v.man, pose, place)
+		draw_rifle(v, s, a.player.clip, pose, place)
+	}
+}
+
+// Something like a rifle through both hands, in clips made for one: to see where it points.
+draw_rifle :: proc(v: ^View, s: ^Sandbox, clip: int, pose: []anim.Transform, place: matrix[4, 4]f32) {
+	if !s.show_mesh || clip < 0 || clip >= len(s.clips) || !strings.contains(s.clips[clip].name, "_rifle_") do return
+	palm :: proc(s: ^Sandbox, pose: []anim.Transform, place: matrix[4, 4]f32, side: string) -> (at: [3]f32, ok: bool) {
+		i := anim.model_bone(s.model.skeleton, fmt.tprintf("%sHandMiddle1", side))
+		if i < 0 do i = anim.model_bone(s.model.skeleton, fmt.tprintf("%sHand", side))
+		if i < 0 do return
+		p := pose[i].translation
+		return (place * [4]f32{p.x, p.y, p.z, 1}).xyz, true
+	}
+	grip, ok := palm(s, pose, place, "Right")
+	fore, fore_ok := palm(s, pose, place, "Left")
+	d := fore - grip
+	if !ok || !fore_ok || linalg.length(d) < 0.12 || linalg.length(d) > 0.75 do return // a hand is off it
+	d = linalg.normalize(d)
+	WOOD, STEEL :: [4]u8{140, 98, 58, 255}, [4]u8{88, 92, 100, 255}
+	draw.shape_cylinder(&v.solid, grip - d * 0.32, grip - d * 0.02, 0.032, 6, WOOD)
+	draw.shape_cylinder(&v.solid, grip - d * 0.02, grip + d * 0.45, 0.024, 6, WOOD)
+	draw.shape_cylinder(&v.solid, grip + d * 0.45, grip + d * 0.8, 0.011, 6, STEEL)
 }
 
 draw_scene :: proc(v: ^View, s: ^Sandbox) {

@@ -110,6 +110,40 @@ check_pool :: proc(rig: ^anim.Rig, clips: []anim.Clip, c: anim.Chain, st: ^anim.
 	}
 }
 
+// A state with ways: how fast he goes in each of the eight directions, and whether
+// changing direction, a full circle in WAY_CIRCLE seconds, moves the hips smoothly.
+check_ways :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, ci, si: int, problems: ^[dynamic]string) {
+	WAY_CIRCLE :: 6
+	st := &set.chains[ci].states[si]
+	fmt.printf("  ways %s, m/s:", st.name)
+	lo, hi := max(f32), f32(0)
+	for k, i in st.clips {
+		rt := rig.rts[k]
+		m := anim.rig_to_world(rig, rt.root_motion[len(rt.root_motion) - 1]) / rt.duration * st.speed
+		v := math.sqrt(m.x * m.x + m.z * m.z)
+		lo, hi = min(lo, v), max(hi, v)
+		fmt.printf(" %s %.1f", anim.WAY_NAMES[i], v)
+		off := math.atan2(m.x, m.z) - f32(i) * 2 * math.PI / anim.WAYS
+		off = math.to_degrees(math.atan2(math.sin(off), math.cos(off)))
+		if v < 0.1 do append(problems, fmt.tprintf("%s: %s goes nowhere (downloaded in place?)", st.name, rig.clips[k].name))
+		else if abs(off) > 15 do append(problems, fmt.tprintf("%s: %s goes %.0f deg off its name", st.name, rig.clips[k].name, off))
+	}
+	if hi > lo * 1.5 do append(problems, fmt.tprintf("%s: he goes %.1f m/s one way and %.1f another", st.name, lo, hi))
+
+	o: anim.Run_Options
+	anim.run_options_reset(&o, set, ci)
+	defer anim.run_options_destroy(&o)
+	o.start, o.way_turns, o.limit = si + 1, 2 * math.PI / WAY_CIRCLE, WAY_CIRCLE
+	append(&o.script, anim.Run_Event{1000, 0}) // nothing is to happen
+	r: anim.Run
+	defer anim.run_destroy(&r)
+	anim.run_record(&r, set, ci, &o, rig)
+	worst: f32
+	for i in 2 ..< len(r.hips) do worst = max(worst, linalg.length(r.hips[i] - 2 * r.hips[i - 1] + r.hips[i - 2]))
+	fmt.printfln("; round a circle the hips jerk %.1f cm at most", worst * 100)
+	if worst >= anim.POP_BAD do append(problems, fmt.tprintf("%s: changing direction pops %.1f cm", st.name, worst * 100))
+}
+
 // The states from which no exit or interrupt ever leads to "done" or another chain.
 dead_ends :: proc(c: ^anim.Chain, ci: int) -> []string {
 	out := make([]bool, len(c.states), context.temp_allocator)
@@ -195,6 +229,7 @@ check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip,
 		o: anim.Run_Options
 		o.seed = seed
 		anim.run_options_reset(&o, set, ci)
+		o.way = f32(seed) * math.PI * 2 / 12 // a different way each, for states with ways
 		p: anim.Chain_Player
 		anim.chain_start(&p, set, ci, seed)
 		dur := rig.rts[p.clip].duration / st.speed
@@ -265,7 +300,7 @@ check_branches :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, clips: []anim.Clip,
 		st := &c.states[b.state]
 		// A flag that cuts a one-shot short can find the body turned anyhow, like an interrupt.
 		t := st.next[b.exit]
-		limit := f32(CUT_IN_TURN_BAD) if t.trigger == .Flag && t.at == .Now && !st.loop else anim.TURN_BAD
+		limit := f32(CUT_IN_TURN_BAD) if t.trigger == .Flag && t.at == .Now && !st.loop else anim.turn_bad(t.blend)
 		print(set, ci, b, t, st.name, fmt.tprintf("random %.0f%%", anim.exit_share(st, b.exit) * 100), limit, problems)
 	}
 	for st in c.states do if st.loop && st.chance > 0 {
@@ -425,7 +460,7 @@ main :: proc() {
 				fmt.printf("   seam pop %.1f cm%s", seg.pop * 100, mark)
 				if seg.facing_ok {
 					turn_mark := ""
-					if abs(seg.facing) >= anim.TURN_BAD {
+					if anim.seg_spins(&r, seg) {
 						turn_mark = "  <-- TURN"
 						append(&problems, fmt.tprintf("seam into %s turns the body %.0f deg", name, seg.facing))
 					}
@@ -471,6 +506,10 @@ main :: proc() {
 			}
 			if len(st.clips) < 2 do continue
 			pooled = true
+			if st.ways {
+				check_ways(&rig, set, ci, si, &problems)
+				continue
+			}
 			check_pool(&rig, clips[:], c, &st, si, &problems)
 		}
 		if pooled || random {
@@ -480,11 +519,12 @@ main :: proc() {
 				o2: anim.Run_Options
 				o2.seed = seed
 				anim.run_options_reset(&o2, set, ci)
+				o2.way = f32(seed) * math.PI * 2 / 16
 				r2: anim.Run
 				anim.run_record(&r2, set, ci, &o2, &rig)
 				branches_add(branches, &r2, ci, clips[:])
 				for seg, k in r2.segments {
-					if k > 0 && abs(seg.facing) > abs(worst_turn) {
+					if k > 0 && abs(seg.facing) > abs(worst_turn) && anim.seg_spins(&r2, seg) {
 						worst_turn = seg.facing
 						worst_turn_at = fmt.tprintf("seed %d, into %s (%s)", seed, set.chains[seg.chain].states[seg.state].name, clips[seg.clip].name)
 					}
@@ -503,7 +543,7 @@ main :: proc() {
 				}
 				fmt.println()
 			}
-			if abs(worst_turn) >= anim.TURN_BAD {
+			if worst_turn != 0 {
 				append(&problems, fmt.tprintf("with other picks a seam turns the body %.0f deg (%s)", worst_turn, worst_turn_at))
 			}
 		}

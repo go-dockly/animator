@@ -97,21 +97,21 @@ stand_smg_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Q
 stand_smg_run_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Run_Forward | mixamo_todo/Rifle_Run_Left
 stand_rifle_draw	firearms	yes	one-shot	missing	-	-
 stand_rifle_holster	firearms	no	one-shot	in library	stand_rifle_holster	-
-stand_rifle_aim_idle	firearms	yes	loop	in library	stand_rifle_aim_idle stand_rifle_aim_idle_2	-
-stand_rifle_aim_walk_fwd	firearms	yes	loop	re-download with root motion	-	mixamo_todo/Firing_While_Walking_With_Rifle | mixamo_todo/Hit_Reaction_When_Walking_While_Aiming_Rifle
+stand_rifle_aim_idle	firearms	yes	loop	in library	stand_rifle_aim_idle stand_rifle_aim_idle_2 stand_rifle_aim_idle_3	-
+stand_rifle_aim_walk_fwd	firearms	yes	loop	in library	stand_rifle_aiming_walk_fwd	made in chains.json from the rifle pack
 stand_rifle_aim_walk_back	firearms	no	loop	in library	stand_rifle_aim_walk_back stand_rifle_aim_walk_back_2	-
-stand_rifle_aim_walk_left	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Backward_Left | mixamo_todo/Rifle_Walk_Left
-stand_rifle_aim_walk_right	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Strafe_Right
+stand_rifle_aim_walk_left	firearms	no	loop	in library	stand_rifle_aiming_walk_left	made in chains.json from the rifle pack
+stand_rifle_aim_walk_right	firearms	no	loop	in library	stand_rifle_aiming_walk_right	made in chains.json from the rifle pack
 stand_rifle_fire	firearms	yes	one-shot	in library	stand_rifle_fire	-
 stand_rifle_reload	firearms	yes	one-shot	in library	stand_rifle_reload	-
 stand_rifle_bash	firearms	no	one-shot	in library	stand_rifle_bash stand_rifle_bash_2	-
 crouch_rifle_draw	firearms	no	one-shot	cut or check	-	mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)
 crouch_rifle_holster	firearms	no	one-shot	missing	-	-
-crouch_rifle_aim_idle	firearms	yes	loop	cut or check	-	mixamo_todo/Rifle_Crouched_Idle (2.1s, low>low, loop; starts low)
+crouch_rifle_aim_idle	firearms	yes	loop	in library	crouch_rifle_aim_idle	-
 crouch_rifle_aim_walk_fwd	firearms	yes	loop	in library	crouch_rifle_aim_walk_fwd	-
-crouch_rifle_aim_walk_back	firearms	no	loop	missing	-	-
+crouch_rifle_aim_walk_back	firearms	no	loop	in library	crouch_rifle_walk_back	-
 crouch_rifle_aim_walk_left	firearms	no	loop	in library	crouch_rifle_aim_walk_left	-
-crouch_rifle_aim_walk_right	firearms	no	loop	missing	-	-
+crouch_rifle_aim_walk_right	firearms	no	loop	in library	crouch_rifle_walk_right	-
 crouch_rifle_fire	firearms	yes	one-shot	in library	crouch_rifle_fire	-
 crouch_rifle_reload	firearms	yes	one-shot	cut or check	-	game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)
 crouch_rifle_bash	firearms	no	one-shot	missing	-	-

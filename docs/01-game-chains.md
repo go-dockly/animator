@@ -14,11 +14,11 @@ loved for readable, characterful animation seen from far above; honour that.
 
 ## Where things stand (12 December 2026)
 
-**Library.** `assets/game_ready` holds 504 FBX clips named by a grammar,
+**Library.** `assets/game_ready` holds 554 FBX clips named by a grammar,
 `<stance>_<weapon>_<action>[_detail][_dir][_take]` (see `assets/plan/README.md`), e.g.
 `stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
 number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
-105 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
+107 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
 studio capture sessions. The raw datasets (CMU, Rokoko, Mixamo/Meshy inboxes) are archived
 off-repo; `assets/plan/library.tsv` records where every clip came from.
 

@@ -140,6 +140,8 @@ Run_Options :: struct {
 	// A script instead: these flags are fired (chain_fire) at their times, in seconds,
 	// and none of the above.
 	script: [dynamic]Run_Event,
+	way:       f32, // which way to go in states with ways (ways.odin), radians from the heading,
+	way_turns: f32, // and how fast that goes round, radians a second
 	start:  int, // state to begin in, plus one; 0 for the chain's own start
 	limit:  f32, // seconds after which the run is cut, 0 for RUN_MAX_STEPS
 }
@@ -250,6 +252,17 @@ chain_flags :: proc(set: ^Chain_Set, chain: int, allocator := context.temp_alloc
 // A facing jump at a seam, degrees, that reads as the character spinning round. Below
 // it, a crossfade hides the difference (a bladed stance against a square one).
 TURN_BAD :: 30
+// Over a crossfade this long or longer it is how fast he turns that counts, degrees a
+// second: a man who stands bladed behind his rifle squares up to sprint.
+TURN_SLOW :: 0.4
+TURN_RATE :: 120
+turn_bad :: proc(blend: f32) -> f32 {return max(TURN_BAD, TURN_RATE * blend) if blend >= TURN_SLOW else TURN_BAD}
+
+// Whether a run's segment began with one.
+seg_spins :: proc(r: ^Run, seg: Run_Segment) -> bool {
+	p := &r.steps[seg.first].player
+	return abs(seg.facing) >= turn_bad(p.blend_len if p.from_clip >= 0 else 0)
+}
 
 run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig: ^Rig) {
 	run_destroy(r)
@@ -261,6 +274,8 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 
 	p: Chain_Player
 	chain_start(&p, set, chain, opts.seed)
+	chain_go(&p, opts.way)
+	p.way = p.way_want
 	if opts.start > 0 {
 		p.state = opts.start - 1
 		p.clip = chain_pick(&p, chain_current(&p), -1)
@@ -301,6 +316,7 @@ run_record :: proc(r: ^Run, set: ^Chain_Set, chain: int, opts: ^Run_Options, rig
 			if !scripted do p.flags = {}
 		}
 		here = chain_cycles(&p, rts) if st.loop else 0
+		chain_go(&p, opts.way + opts.way_turns * f32(step) * RUN_DT)
 		last = p
 		if scripted {
 			t := f32(step) * RUN_DT
@@ -466,7 +482,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 		p := &r.steps[i].player
 		if i > 0 {
 			q := &r.steps[i - 1].player
-			if q.chain == p.chain && q.state == p.state && q.clip == p.clip && p.time >= q.time {
+			if q.chain == p.chain && q.state == p.state && (q.clip == p.clip || chain_current(p).ways) && p.time >= q.time {
 				r.segments[len(r.segments) - 1].count += 1
 				if p.from_clip >= 0 && r.segments[len(r.segments) - 1].blend == i - r.segments[len(r.segments) - 1].first {
 					r.segments[len(r.segments) - 1].blend += 1
@@ -486,7 +502,7 @@ run_segments :: proc(r: ^Run, rig: ^Rig) {
 				fa := frame_at(a, p.last_from_time, p.last_from_loop)
 				if p.last_from_loop && p.last_from_time > 0 && fa < 1e-3 do fa = f32(len(a.poses) - 1)
 				da := describe_at(a, bones, units, fa, clip_floor(a, bones, units))
-				db := describe_at(b, bones, units, 0, clip_floor(b, bones, units))
+				db := describe_at(b, bones, units, p.last_start * b.fps, clip_floor(b, bones, units))
 				da = desc_turned(da, -p.last_turn) // as seen from the new heading
 				seg.facing = math.to_degrees(desc_turn(da, db))
 				seg.cost = desc_cost(da, db)

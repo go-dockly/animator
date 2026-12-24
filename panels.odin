@@ -622,6 +622,24 @@ panel_chain :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.layout_row(ctx, {UI_KEY_W, -1})
 		mu.label(ctx, "")
 		if .CHANGE in mu.checkbox(ctx, "four more beside him", &s.squad) do s.run_dirty = true
+		ways := false
+		for st in c.states do ways |= st.ways
+		if ways {
+			// Which way he goes, from the way he faces, and round all the ways.
+			mu.layout_row(ctx, {UI_KEY_W, -1})
+			coloured(ctx, "goes", COL_DIM)
+			deg := math.round(math.to_degrees(s.opts.way))
+			if .CHANGE in mu.slider(ctx, &deg, -180, 180, 5, "%.0f deg") {
+				s.opts.way = math.to_radians(deg)
+				s.run_dirty = true
+			}
+			mu.label(ctx, "")
+			round := s.opts.way_turns != 0
+			if .CHANGE in mu.checkbox(ctx, "round in a circle", &round) {
+				s.opts.way_turns = 2 * math.PI / 8 if round else 0
+				s.run_dirty = true
+			}
+		}
 		if s.lock {
 			lr := s.lock_rep
 			mu.layout_row(ctx, {UI_KEY_W, -1})

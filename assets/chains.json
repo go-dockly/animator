@@ -27,11 +27,20 @@
     "prone_unarmed_turn_left_90_2":  { "turn_root_motion": true }, // 41 degrees, whatever the name says
     "prone_unarmed_turn_right_90_2": { "turn_root_motion": true }, // 45
     "crouch_unarmed_peek_left":      { "turn": 180 }, // to have the wall behind him like the cover clips
+    "stand_rifle_ready_turn_left_90":  { "turn_root_motion": true },
+    "stand_rifle_ready_turn_right_90": { "turn_root_motion": true },
+    "crouch_rifle_turn_left_90":       { "turn_root_motion": true },
+    "crouch_rifle_turn_right_90":      { "turn_root_motion": true },
     // Bigger, to be seen from a camera high above. It doesn't suit every gesture: looking round gains
     // nothing, and putting the cap on takes the hands off the head.
     "stand_unarmed_alarmed":         { "intensity": 75 },
     // The capture lost his right leg: knee and ankle stuck, the leg stretched out aside.
     "stand_unarmed_put_on_cap":      { "legs": "stand_unarmed_idle_4" },
+    // Aiming on the move, one for each of the eight directions: the aiming idle from the hips up,
+    // cut to the length of a cycle, on the legs of the walk and the run.
+    "stand_rifle_aiming_walk_*":     { "from": "stand_rifle_aim_idle_3", "trim": [0, 1], "legs": "stand_rifle_ready_walk_*" },
+    "stand_rifle_aiming_run_*":      { "from": "stand_rifle_aim_idle_3", "trim": [0, 0.5], "legs": "stand_rifle_ready_run_*" },
+    "stand_rifle_death_shot_left":   { "from": "stand_rifle_death_shot_right", "mirror": true },
     // Moves nobody recorded, made from ones somebody did.
     "stand_unarmed_ready_to_crouch": { "from": "crouch_unarmed_to_stand_2", "reverse": true },
     "crouch_unarmed_to_prone":       { "from": "prone_unarmed_to_crouch", "reverse": true },
@@ -665,6 +674,182 @@
             { "to": "@commando_crouch", "on": "crouch", "align": "horizontal", "blend": 0.25 }
           ]
         }
+      }
+    },
+    // A soldier with a rifle, who goes any way he likes and keeps facing where he looks: the game
+    // calls animator_go with the direction and animator_look with what he watches (anim/ways.odin).
+    // From the "Rifle 8-Way Locomotion Pack", whose gaits are all in step with each other, so a
+    // walk becomes a run or drops to a crouch in the middle of a stride ("phase": "keep").
+    "soldier": {
+      "start": "ready",
+      "interrupts": [
+        { "to": "@soldier_death.head_front", "on": "kill_head_front", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@soldier_death.head_back", "on": "kill_head_back", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@soldier_death.front", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@soldier_death.back", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@soldier_death.left", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.12 },
+        { "to": "@soldier_death.right", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.12 }
+      ],
+      "states": {
+        // Rifle at the ready, level at his waist.
+        "ready": {
+          "clip": "stand_rifle_ready_idle", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "walk", "on": "walk", "align": "horizontal", "blend": 0.4 },
+            { "to": "run", "on": "run", "align": "horizontal", "blend": 0.55 },
+            { "to": "aim", "on": "aim", "align": "horizontal", "blend": 0.25 },
+            { "to": "crouch", "on": "crouch", "align": "horizontal", "blend": 0.3 },
+            { "to": "turn_left", "on": "turn_left", "align": "horizontal", "blend": 0.15 },
+            { "to": "turn_right", "on": "turn_right", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "walk": {
+          "ways": "stand_rifle_ready_walk_*", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "halt", "align": "horizontal", "blend": 0.4 },
+            { "to": "run", "on": "run", "align": "horizontal", "blend": 0.25, "phase": "keep" },
+            { "to": "aim_walk", "on": "aim", "align": "horizontal", "blend": 0.25, "phase": "keep" },
+            { "to": "crouch_walk", "on": "crouch", "align": "horizontal", "blend": 0.3, "phase": "keep" }
+          ]
+        },
+        "run": {
+          "ways": "stand_rifle_ready_run_*", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "halt", "align": "horizontal", "blend": 0.55 },
+            { "to": "walk", "on": "walk", "align": "horizontal", "blend": 0.25, "phase": "keep" },
+            { "to": "sprint", "on": "sprint", "align": "horizontal", "blend": 0.5, "phase": "keep" },
+            { "to": "aim_run", "on": "aim", "align": "horizontal", "blend": 0.25, "phase": "keep" }
+          ]
+        },
+        "sprint": {
+          "ways": "stand_rifle_sprint_*", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "run", "on": "run", "align": "horizontal", "blend": 0.5, "phase": "keep" },
+            { "to": "ready", "on": "halt", "align": "horizontal", "blend": 0.65 }
+          ]
+        },
+        // Rifle at his shoulder.
+        "aim": {
+          "clip": "stand_rifle_aim_idle_3", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "fire", "on": "fire", "align": "horizontal", "blend": 0.08 },
+            { "to": "aim_walk", "on": "walk", "align": "horizontal", "blend": 0.4 },
+            { "to": "aim_run", "on": "run", "align": "horizontal", "blend": 0.45 },
+            { "to": "ready", "on": "lower", "align": "horizontal", "blend": 0.25 },
+            { "to": "crouch_aim", "on": "crouch", "align": "horizontal", "blend": 0.3 },
+            { "to": "reload", "on": "reload", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "fire": {
+          "clip": "stand_rifle_fire", "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "reload": {
+          "clip": "stand_rifle_reload", "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "end", "align": "horizontal", "blend": 0.2 }
+          ]
+        },
+        "aim_walk": {
+          "ways": "stand_rifle_aiming_walk_*", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.4 },
+            { "to": "aim_run", "on": "run", "align": "horizontal", "blend": 0.25, "phase": "keep" },
+            { "to": "walk", "on": "lower", "align": "horizontal", "blend": 0.25, "phase": "keep" }
+          ]
+        },
+        "aim_run": {
+          "ways": "stand_rifle_aiming_run_*", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "aim", "on": "halt", "align": "horizontal", "blend": 0.45 },
+            { "to": "aim_walk", "on": "walk", "align": "horizontal", "blend": 0.25, "phase": "keep" },
+            { "to": "run", "on": "lower", "align": "horizontal", "blend": 0.25, "phase": "keep" }
+          ]
+        },
+        "turn_left": {
+          "clip": "stand_rifle_ready_turn_left_90", "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "turn_right": {
+          "clip": "stand_rifle_ready_turn_right_90", "interruptible": true,
+          "next": [
+            { "to": "ready", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        // Down on one knee or low on his feet he has a death of his own.
+        "crouch": {
+          "clip": "crouch_rifle_idle", "loop": true,
+          "next": [
+            { "to": "crouch_walk", "on": "walk", "align": "horizontal", "blend": 0.4 },
+            { "to": "crouch_aim", "on": "aim", "align": "horizontal", "blend": 0.2 },
+            { "to": "ready", "on": "stand", "align": "horizontal", "blend": 0.3 },
+            { "to": "crouch_left", "on": "turn_left", "align": "horizontal", "blend": 0.15 },
+            { "to": "crouch_right", "on": "turn_right", "align": "horizontal", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.15 }
+          ]
+        },
+        "crouch_walk": {
+          "ways": "crouch_rifle_walk_*", "loop": true,
+          "next": [
+            { "to": "crouch", "on": "halt", "align": "horizontal", "blend": 0.4 },
+            { "to": "walk", "on": "stand", "align": "horizontal", "blend": 0.3, "phase": "keep" },
+            { "to": "@soldier_death.low", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.15 }
+          ]
+        },
+        "crouch_aim": {
+          "clip": "crouch_rifle_aim_idle", "loop": true,
+          "next": [
+            { "to": "crouch", "on": "lower", "align": "horizontal", "blend": 0.2 },
+            { "to": "aim", "on": "stand", "align": "horizontal", "blend": 0.3 },
+            { "to": "@soldier_death.low", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.15 }
+          ]
+        },
+        "crouch_left": {
+          "clip": "crouch_rifle_turn_left_90",
+          "next": [
+            { "to": "@soldier_death.low", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "crouch", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        },
+        "crouch_right": {
+          "clip": "crouch_rifle_turn_right_90",
+          "next": [
+            { "to": "@soldier_death.low", "on": "kill_front", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_back", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_left", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "@soldier_death.low", "on": "kill_right", "align": "horizontal", "heading": "body", "blend": 0.15 },
+            { "to": "crouch", "on": "end", "align": "horizontal", "blend": 0.15 }
+          ]
+        }
+      }
+    },
+    // The rifle stays in his hands as he falls. By the side the shot came from, as "death".
+    "soldier_death": {
+      "start": "front",
+      "states": {
+        "front": { "clip": "stand_rifle_death_shot_front", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "back": { "clip": "stand_rifle_death_shot_back", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "left": { "clip": "stand_rifle_death_shot_left", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "right": { "clip": "stand_rifle_death_shot_right", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "head_front": { "clip": "stand_rifle_death_headshot_front", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "head_back": { "clip": "stand_rifle_death_headshot_back", "loop": false, "next": [ { "to": "done", "on": "end" } ] },
+        "low": { "clip": "crouch_rifle_death_headshot_front", "loop": false, "next": [ { "to": "done", "on": "end" } ] }
       }
     },
     // Dead, by the side the shot came from: from the front he falls on his back, from his left to

@@ -5,10 +5,10 @@ Worked out from the library itself (`library.tsv`): a slot counts as covered whe
 
 | | core | all |
 | --- | ---: | ---: |
-| in the library | 105 | 159 |
-| re-download from Mixamo with root motion | 6 | 25 |
-| something close in the datasets: cut or check | 17 | 37 |
-| missing everywhere | 33 | 137 |
+| in the library | 107 | 165 |
+| re-download from Mixamo with root motion | 5 | 22 |
+| something close in the datasets: cut or check | 16 | 36 |
+| missing everywhere | 33 | 135 |
 | dog: needs a quadruped skeleton | 6 | 17 |
 
 Try Meshy with the search phrase first; what it doesn't have goes to the studio. *(extra)* marks a
@@ -61,14 +61,12 @@ turn, and end a loop in the pose it started in.
 
 ## C. Pistol and weapon handling (pistol and rifle props)
 
-60 slots, 10 core.
+57 slots, 9 core.
 
 - `crouch_pistol_aim_idle` — search: "crouch pistol aim idle"
 - `crouch_pistol_aim_walk_fwd` — search: "crouch pistol aim walk forward"
 - `crouch_pistol_fire` — search: "crouch pistol fire"
 - `crouch_pistol_reload` — search: "crouch pistol reload"
-- `crouch_rifle_aim_idle` — search: "crouch rifle aim idle"
-  - closest: `mixamo_todo/Rifle_Crouched_Idle (2.1s, low>low, loop; starts low)`
 - `crouch_rifle_reload` — search: "crouch rifle reload"
   - closest: `game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)`
 - `stand_pistol_aim_idle` — search: "stand pistol aim idle"
@@ -83,8 +81,6 @@ turn, and end a loop in the pose it started in.
 - `crouch_pistol_draw` *(extra)* — search: "crouch pistol draw"
   - closest: `mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)`
 - `crouch_pistol_holster` *(extra)* — search: "crouch pistol holster"
-- `crouch_rifle_aim_walk_back` *(extra)* — search: "crouch rifle aim walk back"
-- `crouch_rifle_aim_walk_right` *(extra)* — search: "crouch rifle aim walk right"
 - `crouch_rifle_bash` *(extra)* — search: "crouch rifle melee strike"
 - `crouch_rifle_draw` *(extra)* — search: "crouch rifle draw"
   - closest: `mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)`
@@ -287,12 +283,9 @@ These exist, but `mixamograb` stripped their travel (`-inplace` defaults to true
 - `hang_unarmed_shimmy_right`: `Braced_Hang_Hop_Right_To_Another_Braced_Hang`, `Free_Hang_Hop_Right_To_Another_Free_Hang`
 - `stand_pistol_aim_walk_fwd`: `Walking_With_An_Aimed_Pistol`
 - `stand_pistol_run_fwd`: `Running_With_A_Pistol`, `Running_With_Aimed_Pistol`
-- `stand_rifle_aim_walk_fwd`: `Firing_While_Walking_With_Rifle`, `Hit_Reaction_When_Walking_While_Aiming_Rifle`
 - `stand_unarmed_carry_body_walk`: `Walking_While_Carrying_Someone`
 - `crouch_shotgun_aim_walk_fwd` *(extra)*: `Crouched_Walk_With_Rifle`
 - `crouch_smg_aim_walk_fwd` *(extra)*: `Crouched_Walk_With_Rifle`
-- `stand_rifle_aim_walk_left` *(extra)*: `Rifle_Walk_Backward_Left`, `Rifle_Walk_Left`
-- `stand_rifle_aim_walk_right` *(extra)*: `Rifle_Walk_Strafe_Right`
 - `stand_shotgun_aim_walk_back` *(extra)*: `Rifle_Walk_Backward_Left`, `Walking_Backwards_While_Aiming_Rifle`
 - `stand_shotgun_aim_walk_fwd` *(extra)*: `Hit_Reaction_When_Walking_While_Aiming_Rifle`, `Quickly_Walk_Forward_With_Rifle`
 - `stand_shotgun_aim_walk_left` *(extra)*: `Rifle_Walk_Backward_Left`, `Rifle_Walk_Left`

@@ -45,6 +45,18 @@ clip_legs :: proc(rt: ^Retarget, from: Retarget, loop: bool, skel: Skeleton, all
 	}
 }
 
+// Whether a clip whose legs come from a loop is one too: as long as the loop or a number
+// of times that, and ending in the pose it begins with.
+LEGS_LOOP_GAP :: 0.03 // metres the bones may be apart
+clip_loops_on :: proc(c, legs: Clip) -> bool {
+	if legs.loop != .Loops do return false
+	times := clip_duration(c) / clip_duration(legs)
+	if times < 0.99 || abs(times - math.round(times)) > 0.01 do return false
+	n := len(c.bones)
+	for b in 0 ..< n do if linalg.length(c.frames[b].t - c.frames[(c.frame_count - 1) * n + b].t) > LEGS_LOOP_GAP do return false
+	return true
+}
+
 // Joints of the arms and legs that a capture lost: they sit in the rest pose all through
 // a clip in which the rest of him moves. The model's bone names.
 DEAD_JOINT_DEGREES :: 1.5

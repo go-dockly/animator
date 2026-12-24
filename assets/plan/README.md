@@ -14,7 +14,8 @@ What a Commandos-style game needs, what the library holds, and what to capture.
 `tools/libsort` applies `library.tsv`: it renames the 205 `game_ready` clips to the grammar,
 copies 299 dataset clips in under their slot names (218 from `mixamo_todo`,
 75 from `meshy_todo`, 6 from CMU), and rewrites the clip references in `chains.json`.
-That makes 504 clips in `assets/game_ready`.
+Mixamo's "Rifle 8-Way Locomotion Pack" (`assets/packs`) came later, 49 more. With `stand_rifle_walk_left`, added by hand, that makes 554 clips in
+`assets/game_ready`.
 
 ```sh
 go run ./tools/libsort -n        # what would change
@@ -39,14 +40,14 @@ takes fill a slot, so the game has a pool to pick from.
 `slots.tsv` holds 375 slots (167 core) in 15 buckets: locomotion, transitions, firearms, sniper, throws,
 melee, stealth, traversal, world use, vehicles, reactions, guards, civilians, gestures and the dog. They
 follow the buckets of a ~700-clip Commandos-style list, without its 8-way walk and crawl sets (a top-down
-character turns to face where it goes) and without second takes (a take is a pool entry, not a slot).
+character turns to face where it goes; a soldier behind his rifle doesn't, and has the pack's: "ways") and without second takes (a take is a pool entry, not a slot).
 
 | Status | Core | All | Meaning |
 | --- | ---: | ---: | --- |
-| in library | 105 | 159 | a clip named after the slot is in the library |
-| re-download with root motion | 6 | 25 | a Mixamo clip fits, but was downloaded in place |
-| cut or check | 17 | 37 | something close in the datasets: a long take, facing away, or a weak match |
-| missing | 33 | 137 | nothing anywhere: see `shotlist.md` |
+| in library | 107 | 165 | a clip named after the slot is in the library |
+| re-download with root motion | 5 | 22 | a Mixamo clip fits, but was downloaded in place |
+| cut or check | 16 | 36 | something close in the datasets: a long take, facing away, or a weak match |
+| missing | 33 | 135 | nothing anywhere: see `shotlist.md` |
 | needs a dog rig | 6 | 17 | the dog's clips need a quadruped skeleton |
 
 ## Naming grammar
