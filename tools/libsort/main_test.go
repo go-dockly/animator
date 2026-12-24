@@ -66,6 +66,29 @@ func TestRewriteChainsTouchesOnlyClips(t *testing.T) {
 	}
 }
 
+// The file is JSON5: comments stay, even with quotes in them, and what a clip is made from is
+// a reference too.
+func TestRewriteChainsKeepsComments(t *testing.T) {
+	wd, _ := os.Getwd()
+	defer os.Chdir(wd)
+	os.Chdir(t.TempDir())
+	os.MkdirAll("assets", 0o755)
+	const before = `{
+  // "walk" isn't renamed here, nor "run
+  "clips": { "limp": { "from": "walk", "legs": "walk" /* "walk" */ } },
+  "scenes": { "s": { "victim": { "clip": "walk", "from": "@walk" } } }, // http://walk
+  "chains": { "walk": { "states": { "a": { "clip": "walk" } } } }
+}`
+	want := strings.NewReplacer(`"from": "walk"`, `"from": "stroll"`, `"legs": "walk"`, `"legs": "stroll"`, `"clip": "walk"`, `"clip": "stroll"`).Replace(before)
+	os.WriteFile(chainsFile, []byte(before), 0o644)
+	if n, err := rewriteChains(map[string]string{"walk": "stroll"}, false); err != nil || n != 4 {
+		t.Fatalf("%d references changed, want 4: %v", n, err)
+	}
+	if got, _ := os.ReadFile(chainsFile); string(got) != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+}
+
 func TestRunRenamesCopiesAndUndoes(t *testing.T) {
 	dir := t.TempDir()
 	wd, _ := os.Getwd()

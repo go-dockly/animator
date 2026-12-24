@@ -38,9 +38,12 @@ package anim
 // Clip options (applied to the clips when the file loads):
 //             vertical_root_motion  the root's net rise or drop moves the root, not the
 //                    body (clip_extract_vertical): ladders, climbs, stairs.
+//             travel  "feet" or "hands": a clip downloaded "in place" gets the way it goes
+//                    from what holds still on the ground, or on the ledge (clip_travel).
+//                    Applied first of all; a clip made from it needs one of its own.
 //             turn   degrees: turn the whole clip about the hips' start (clip_turn_by), for
 //                    a clip recorded facing another way than the clips around it.
-//                    Applied first; positive turns towards +X (left), 180 faces it round.
+//                    Applied before the rest; positive turns towards +X (left), 180 faces it round.
 //             intensity  0..100, 50 as recorded: how big the movements are around their
 //                    average (Tune.intensity), the feet kept where they were. 65 makes a
 //                    small gesture readable from a camera high above.
@@ -238,6 +241,7 @@ Json_Clip :: struct {
 	trim:                 [2]f32, // seconds
 	intensity:            Maybe(f32), // 0 .. 100, 50 as recorded
 	legs:                 string, // hips and legs from this clip
+	travel:               string, // "feet" or "hands"
 }
 
 @(private)
@@ -507,6 +511,20 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			made.loop = clips[i].loop
 			clip_destroy(&clips[i], clip_allocator)
 			clips[i] = made
+		}
+		if opt.travel != "" {
+			by: Travel_By
+			switch opt.travel {
+			case "feet":  by = .Feet
+			case "hands": by = .Hands
+			case:         fail(&errors, "clips: %q: \"travel\" must be feet or hands, not %q", name, opt.travel)
+			}
+			r := clips[i].root_motion[clips[i].frame_count - 1]
+			if r.x * r.x + r.z * r.z > TRAVEL_HAS * TRAVEL_HAS {
+				fail(&errors, "clips: %q travels %.2f m as it is: it needs no \"travel\"", name, math.sqrt(r.x * r.x + r.z * r.z))
+			} else if _, _, moved := clip_travel(&clips[i], by); !moved {
+				fail(&errors, "clips: %q: its %s never stand still, so there is no travel to work out", name, opt.travel)
+			}
 		}
 		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
 		if opt.legs != "" {

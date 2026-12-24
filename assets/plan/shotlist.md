@@ -5,10 +5,9 @@ Worked out from the library itself (`library.tsv`): a slot counts as covered whe
 
 | | core | all |
 | --- | ---: | ---: |
-| in the library | 107 | 165 |
-| re-download from Mixamo with root motion | 5 | 22 |
-| something close in the datasets: cut or check | 16 | 36 |
-| missing everywhere | 33 | 135 |
+| in the library | 133 | 219 |
+| something close in the datasets: cut or check | 10 | 25 |
+| missing everywhere | 18 | 114 |
 | dog: needs a quadruped skeleton | 6 | 17 |
 
 Try Meshy with the search phrase first; what it doesn't have goes to the studio. *(extra)* marks a
@@ -22,15 +21,10 @@ turn, and end a loop in the pose it started in.
 
 ## A. Floor work (alone, on mats, rifle-length prop)
 
-16 slots, 5 core.
+11 slots, 1 core.
 
 - `crouch_unarmed_to_prone` — search: "crouch to prone"
   - closest: `mixamo_todo/Crouching_To_Laying_Prone_Transition (1.8s, low>floor; starts low)`
-- `prone_rifle_crawl_fwd` — search: "prone rifle crawl forward"
-- `prone_sniper_aim_idle` — search: "prone sniper aim idle"
-- `prone_unarmed_crawl_fwd` — search: "prone crawl forward"
-  - closest: `game_ready/crouch_unarmed_crawl_fwd (1.8s, crouch>crouch, loop; starts crouch, outside the connected core)`
-- `prone_unarmed_idle` — search: "prone idle"
 - `lie_unarmed_wounded_crawl` *(extra)* — search: "lie wounded crawl"
 - `prone_knife_stab` *(extra)* — search: "prone knife stab"
 - `prone_rifle_crawl_left` *(extra)* — search: "prone rifle crawl left"
@@ -39,8 +33,6 @@ turn, and end a loop in the pose it started in.
 - `prone_sniper_hold_breath` *(extra)* — search: "prone sniper hold breath"
 - `prone_sniper_scope_in` *(extra)* — search: "prone sniper scope in"
   - closest: `game_ready/stand_unarmed_read_files (14.4s, stand>stand, loop; starts stand, 14 s: cut)`
-- `prone_unarmed_hit` *(extra)* — search: "prone hit"
-  - closest: `mixamo_todo/Receiving_A_Big_Hit_In_The_Stomach (1.4s, stand>stand, loop; starts stand)`
 - `prone_unarmed_plant_charge` *(extra)* — search: "prone plant charge"
 - `prone_unarmed_throw_rock` *(extra)* — search: "prone throw rock"
 - `stand_unarmed_dive_prone` *(extra)* — search: "stand dive prone"
@@ -61,17 +53,13 @@ turn, and end a loop in the pose it started in.
 
 ## C. Pistol and weapon handling (pistol and rifle props)
 
-57 slots, 9 core.
+51 slots, 5 core.
 
-- `crouch_pistol_aim_idle` — search: "crouch pistol aim idle"
 - `crouch_pistol_aim_walk_fwd` — search: "crouch pistol aim walk forward"
 - `crouch_pistol_fire` — search: "crouch pistol fire"
 - `crouch_pistol_reload` — search: "crouch pistol reload"
 - `crouch_rifle_reload` — search: "crouch rifle reload"
   - closest: `game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)`
-- `stand_pistol_aim_idle` — search: "stand pistol aim idle"
-- `stand_pistol_reload` — search: "stand pistol reload"
-- `stand_rifle_draw` — search: "stand rifle draw"
 - `stand_rifle_mounted_gun_fire` — search: "stand rifle mounted gun fire"
 - `crouch_pistol_aim_walk_back` *(extra)* — search: "crouch pistol aim walk back"
 - `crouch_pistol_aim_walk_left` *(extra)* — search: "crouch pistol aim walk left"
@@ -84,7 +72,6 @@ turn, and end a loop in the pose it started in.
 - `crouch_rifle_bash` *(extra)* — search: "crouch rifle melee strike"
 - `crouch_rifle_draw` *(extra)* — search: "crouch rifle draw"
   - closest: `mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)`
-- `crouch_rifle_fire_burst` *(extra)* — search: "crouch rifle fire burst"
 - `crouch_rifle_holster` *(extra)* — search: "crouch rifle holster"
 - `crouch_shotgun_aim_idle` *(extra)* — search: "crouch shotgun aim idle"
   - closest: `mixamo_todo/Rifle_Crouched_Idle (2.1s, low>low, loop; starts low)`
@@ -111,8 +98,6 @@ turn, and end a loop in the pose it started in.
   - closest: `game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)`
 - `crouch_sniper_fire` *(extra)* — search: "crouch sniper fire"
 - `stand_pistol_aim_walk_back` *(extra)* — search: "stand pistol aim walk back"
-- `stand_pistol_aim_walk_left` *(extra)* — search: "stand pistol aim walk left"
-  - closest: `mixamo_todo/Walk_Arc_Left_With_An_Aimed_Pistol (0.8s, stand>stand; one-shot, outside the connected core)`
 - `stand_pistol_flare_fire` *(extra)* — search: "stand pistol flare fire"
 - `stand_rifle_fire_burst` *(extra)* — search: "stand rifle fire burst"
 - `stand_shotgun_aim_idle` *(extra)* — search: "stand shotgun aim idle"
@@ -134,22 +119,13 @@ turn, and end a loop in the pose it started in.
 
 How to film and process pairs: `docs/03-two-person-mocap.md`.
 
-15 slots, 10 core.
+9 slots, 4 core.
 
-- `kneel_unarmed_search_body` — search: "kneel search body"
-  - closest: `mixamo_todo/Searching_Front_And_Back_Pockets (5.0s, stand>stand, loop; starts stand)`
 - `kneel_unarmed_tie_up` — search: "kneel tie up"
 - `kneel_unarmed_tied_idle` — search: "kneel tied idle"
   - closest: `mixamo_todo/Armed_Villain_Holding_A_Hostage_From_Behind (5.0s, stand>stand, loop; starts stand)`
-- `stand_unarmed_carry_body_drop` — search: "stand carry body drop"
-- `stand_unarmed_drag_body_start` — search: "stand drag body start"
-- `stand_unarmed_drag_body_stop` — search: "stand drag body stop"
-- `stand_unarmed_drag_body_walk` — search: "stand drag body walk"
-  - closest: `CMU/objects/drag_heavy_2 (11.6s, stand>stand; one-shot, faces -92 deg)`
 - `stand_unarmed_hands_up` — search: "stand hands up"
   - closest: `rokoko/legacy/Combat/Robbery_BeingHeldUp_HUMANIK_769 (40.6s, stand>stand; one-shot, 41 s: cut)`
-- `stand_unarmed_kill_strangle` — search: "stand kill strangle"
-  - closest: `mixamo_todo/Sneaking_Up_From_Behind_And_Strangling (17.6s, stand>stand, loop; 18 s: cut)`
 - `stand_unarmed_surrender_enter` — search: "stand surrender enter"
 - `crouch_unarmed_kill_knife` *(extra)* — search: "crouch kill knife"
 - `kneel_unarmed_gag` *(extra)* — search: "kneel gag"
@@ -160,7 +136,7 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 
 ## E. Sabotage and stealth (small props: pliers, lockpick, a box as a charge)
 
-15 slots, 7 core.
+14 slots, 7 core.
 
 - `crouch_unarmed_cover_idle` — search: "crouch cover idle"
 - `crouch_unarmed_cut_wire` — search: "crouch cut wire"
@@ -172,7 +148,6 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
   - closest: `CMU/locomotion/walk_style/walk_jaunty_1 (51.6s, stand>stand; 52 s: cut, faces 167 deg)`
 - `crouch_unarmed_hide_bush` *(extra)* — search: "crouch hide bush"
 - `crouch_unarmed_throw_rock` *(extra)* — search: "crouch throw rock"
-- `kneel_unarmed_defuse` *(extra)* — search: "kneel defuse"
 - `stand_unarmed_detonator` *(extra)* — search: "stand detonator"
 - `stand_unarmed_distract_knock` *(extra)* — search: "stand distract knock"
 - `stand_unarmed_gesture_cover` *(extra)* — search: "stand gesture cover"
@@ -181,23 +156,18 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 
 ## F. Guards and gestures (torch, binoculars)
 
-21 slots, 8 core.
+17 slots, 5 core.
 
 - `stand_unarmed_binoculars` — search: "stand binoculars"
-- `stand_unarmed_flashlight_walk` — search: "stand flashlight walk"
-- `stand_unarmed_gesture_come` — search: "stand gesture come"
 - `stand_unarmed_gesture_halt` — search: "stand gesture halt"
   - closest: `CMU/sequence/mix_vignette_yawn_walk_run (78.5s, stand>stand; 78 s: cut, faces -61 deg)`
 - `stand_unarmed_gesture_quiet` — search: "stand gesture quiet"
 - `stand_unarmed_guard_smoke` — search: "stand guard smoke"
   - closest: `game_ready/stand_unarmed_smoke (17.9s, stand>stand, loop; 18 s: cut)`
-- `stand_unarmed_guard_watch` — search: "stand guard watch"
-  - closest: `rokoko/legacy/Movement/Idle_WatchingSomething_Loop_HUMANIK_769_segment (27.1s, stand>stand, loop; outside the connected core, 27 s: cut)`
 - `stand_unarmed_guard_yawn` — search: "stand guard yawn"
   - closest: `CMU/sequence/mix_vignette_punch_skip_leap (56.5s, stand>stand; one-shot, 56 s: cut)`
 - `stand_unarmed_attention` *(extra)* — search: "stand attention"
 - `stand_unarmed_checkpoint_halt` *(extra)* — search: "stand checkpoint halt"
-- `stand_unarmed_flashlight_sweep` *(extra)* — search: "stand flashlight sweep"
 - `stand_unarmed_gesture_point_map` *(extra)* — search: "stand gesture point map"
 - `stand_unarmed_gesture_thumbs_down` *(extra)* — search: "stand gesture thumbs down"
 - `stand_unarmed_gesture_wait` *(extra)* — search: "stand gesture wait"
@@ -213,23 +183,17 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 
 ## G. World, doors and vehicles (a door frame, a chair)
 
-17 slots, 4 core.
+12 slots, 2 core.
 
 - `crouch_unarmed_death` — search: "crouch death"
-- `sit_unarmed_chair_enter` — search: "sit chair enter"
 - `stand_unarmed_carry_box_walk` — search: "stand carry box walk"
-- `stand_unarmed_vehicle_exit` — search: "stand vehicle exit"
 - `kneel_unarmed_bandage` *(extra)* — search: "kneel bandage"
   - closest: `mixamo_todo/Casting_A_Healing_Spell_With_One_Hand (2.7s, stand>stand, loop; starts stand)`
-- `sit_unarmed_floor_idle` *(extra)* — search: "sit floor idle"
-  - closest: `mixamo_todo/Kicking_While_Sitting_On_Ground (1.6s, floor>floor, loop; starts floor)`
 - `sit_unarmed_read_paper` *(extra)* — search: "sit read paper"
 - `sit_unarmed_rowboat` *(extra)* — search: "sit rowboat"
 - `stand_unarmed_bike_ride` *(extra)* — search: "stand bike ride"
-- `stand_unarmed_death_fall_high` *(extra)* — search: "stand death fall high"
 - `stand_unarmed_death_run` *(extra)* — search: "stand death run"
 - `stand_unarmed_door_close` *(extra)* — search: "stand door close"
-- `stand_unarmed_door_kick` *(extra)* — search: "stand door kick"
 - `stand_unarmed_give` *(extra)* — search: "stand give"
 - `stand_unarmed_grenade_pull_pin` *(extra)* — search: "stand grenade pull pin"
 - `stand_unarmed_read_map` *(extra)* — search: "stand read map"
@@ -237,12 +201,9 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 
 ## H. Reactions and deaths (alone, on mats)
 
-5 slots, 1 core.
+4 slots, 0 core.
 
-- `stand_unarmed_civil_run_fear` — search: "stand civil run fear"
-  - closest: `mixamo_todo/Turn_To_Silly_Run_Away (1.6s, stand>stand; one-shot, outside the connected core, style: silly)`
-- `crouch_unarmed_hit` *(extra)* — search: "crouch hit"
-  - closest: `mixamo_todo/Swing_In_Hit_Wall_To_Crouched_Land (3.0s, stand>stand; starts stand, outside the connected core)`
+- `stand_unarmed_on_fire_run` *(extra)* — search: "stand on fire run"
 - `stand_unarmed_blinded` *(extra)* — search: "stand blinded"
 - `stand_unarmed_cough_gas` *(extra)* — search: "stand cough gas"
   - closest: `meshy_todo/Cough_While_Sleeping (1.7s, floor>floor, loop; starts floor)`
@@ -250,14 +211,10 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 
 ## I. Everything else
 
-19 slots, 2 core.
+15 slots, 1 core.
 
-- `stand_unarmed_run_start` — search: "stand run start"
 - `swim_unarmed_under_fwd` — search: "swim under forward"
-- `air_unarmed_land_hard` *(extra)* — search: "air land hard"
 - `crouch_knife_stab` *(extra)* — search: "crouch knife stab"
-- `crouch_unarmed_run_fwd` *(extra)* — search: "crouch run forward"
-  - closest: `mixamo_todo/Crouch_To_Run_Backwards (1.1s, low>stand; starts low, one-shot)`
 - `crouch_unarmed_turn_left_90` *(extra)* — search: "crouch turn left 90"
 - `crouch_unarmed_turn_right_90` *(extra)* — search: "crouch turn right 90"
 - `stand_knife_block` *(extra)* — search: "stand knife block"
@@ -266,41 +223,12 @@ How to film and process pairs: `docs/03-two-person-mocap.md`.
 - `stand_unarmed_bartender` *(extra)* — search: "stand bartender"
 - `stand_unarmed_carry_tray_walk` *(extra)* — search: "stand carry tray walk"
 - `stand_unarmed_shove` *(extra)* — search: "stand shove"
-- `stand_unarmed_sprint_fwd` *(extra)* — search: "stand sprint forward"
 - `stand_unarmed_spy_show_papers` *(extra)* — search: "stand spy show papers"
 - `stand_unarmed_sweep_floor` *(extra)* — search: "stand sweep floor"
 - `stand_unarmed_to_swim` *(extra)* — search: "stand to swim"
   - closest: `CMU/sequence/mix_vignette_walk_drink_run (61.3s, stand>stand; 61 s: cut)`
 - `swim_unarmed_surface` *(extra)* — search: "swim surface"
 - `swim_unarmed_to_stand` *(extra)* — search: "swim to stand"
-
-## Re-download from Mixamo with root motion
-
-These exist, but `mixamograb` stripped their travel (`-inplace` defaults to true). Fetch them again with
-`go run ./tools/mixamograb -inplace=false -query="<title>"`, then add them to `library.tsv`:
-
-- `hang_unarmed_shimmy_left`: `Free_Hang_Hop_Left_To_Another_Free_Hang`, `Free_Hanging_Shimmy_Left`
-- `hang_unarmed_shimmy_right`: `Braced_Hang_Hop_Right_To_Another_Braced_Hang`, `Free_Hang_Hop_Right_To_Another_Free_Hang`
-- `stand_pistol_aim_walk_fwd`: `Walking_With_An_Aimed_Pistol`
-- `stand_pistol_run_fwd`: `Running_With_A_Pistol`, `Running_With_Aimed_Pistol`
-- `stand_unarmed_carry_body_walk`: `Walking_While_Carrying_Someone`
-- `crouch_shotgun_aim_walk_fwd` *(extra)*: `Crouched_Walk_With_Rifle`
-- `crouch_smg_aim_walk_fwd` *(extra)*: `Crouched_Walk_With_Rifle`
-- `stand_shotgun_aim_walk_back` *(extra)*: `Rifle_Walk_Backward_Left`, `Walking_Backwards_While_Aiming_Rifle`
-- `stand_shotgun_aim_walk_fwd` *(extra)*: `Hit_Reaction_When_Walking_While_Aiming_Rifle`, `Quickly_Walk_Forward_With_Rifle`
-- `stand_shotgun_aim_walk_left` *(extra)*: `Rifle_Walk_Backward_Left`, `Rifle_Walk_Left`
-- `stand_shotgun_aim_walk_right` *(extra)*: `Rifle_Walk_Strafe_Right`
-- `stand_shotgun_run_fwd` *(extra)*: `Rifle_Run_Forward`, `Rifle_Run_Left`
-- `stand_shotgun_walk_fwd` *(extra)*: `Quickly_Walk_Forward_With_Rifle`, `Rifle_Walk_Forward`
-- `stand_smg_aim_walk_back` *(extra)*: `Rifle_Walk_Backward_Left`, `Walking_Backwards_While_Aiming_Rifle`
-- `stand_smg_aim_walk_fwd` *(extra)*: `Hit_Reaction_When_Walking_While_Aiming_Rifle`, `Quickly_Walk_Forward_With_Rifle`
-- `stand_smg_aim_walk_left` *(extra)*: `Rifle_Walk_Backward_Left`, `Rifle_Walk_Left`
-- `stand_smg_aim_walk_right` *(extra)*: `Rifle_Walk_Strafe_Right`
-- `stand_smg_run_fwd` *(extra)*: `Rifle_Run_Forward`, `Rifle_Run_Left`
-- `stand_smg_walk_fwd` *(extra)*: `Quickly_Walk_Forward_With_Rifle`, `Rifle_Walk_Forward`
-- `stand_unarmed_carry_body_run` *(extra)*: `Running_While_Carrying_Someone`
-- `stand_unarmed_on_fire_run` *(extra)*: `Standing_Shooting_Rapid_Fire`
-- `stand_unarmed_push_cart` *(extra)*: `Walking_With_A_Full_Wheelbarrow`, `Walking_With_An_Empty_Wheelbarrow`
 
 ## Dog
 

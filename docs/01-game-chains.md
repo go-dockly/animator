@@ -14,11 +14,11 @@ loved for readable, characterful animation seen from far above; honour that.
 
 ## Where things stand (12 December 2026)
 
-**Library.** `assets/game_ready` holds 554 FBX clips named by a grammar,
+**Library.** `assets/game_ready` holds 695 FBX clips named by a grammar,
 `<stance>_<weapon>_<action>[_detail][_dir][_take]` (see `assets/plan/README.md`), e.g.
 `stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
 number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
-107 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
+133 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
 studio capture sessions. The raw datasets (CMU, Rokoko, Mixamo/Meshy inboxes) are archived
 off-repo; `assets/plan/library.tsv` records where every clip came from.
 
@@ -49,8 +49,7 @@ timeline, and the pool seed.
    no entry clip. chaincheck doesn't catch it: it measures the hips, not facing.
 3. ~~*No random branches.*~~ Done (step 4).
 4. ~~*Two-actor scenes*~~ Done (step 7).
-5. 25 Mixamo clips fit slots but were downloaded in place (no root motion); `shotlist.md`
-   lists their exact titles for `mixamograb -inplace=false`. 21 clips in `library.tsv` carry a
+5. ~~*Clips downloaded in place.*~~ Done (step 9): their travel is worked out from the feet. 21 clips in `library.tsv` carry a
    "check" note (weapon or content unclear from the name): look at them in the sandbox, rename
    where needed.
 
@@ -128,9 +127,18 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    he starts at nothing, straightens his cap, drops his cigarette and stoops for it. `animator_individual`
    gives each man his own picks and pace, `animator_scatter` his own place in the loop. `"intensity"` is a
    clip option: only the startle uses it, as looking round gained nothing from it and the cap came off his
-   hands. In the sandbox: `-chain=guard_patrol.trip`, `-squad`, `-cam=high`. Left for new downloads: a stumble he
-   catches himself from (`stand_unarmed_stumble` came without its travel).
+   hands. In the sandbox: `-chain=guard_patrol.trip`, `-squad`, `-cam=high`.
 9. **Fill gaps** as studio captures arrive (`shotlist.md`), re-download the 25 in-place clips.
+   *Done, as far as Mixamo goes:* the re-downloads came in place again, so `"travel": "feet"` works the way out from the
+   feet (`docs/04-in-place-clips.md`), and 141 clips came in from the whole collection. New: scene
+   `knife_takedown` (step 7's victim turned up); `soldier` flinches standing, crouched and on the move in all
+   eight directions (`hit_*`), goes down on a knee and on his belly (`soldier_down`: `kneel`, `prone`, `stand`), and
+   shields his face from a blast or is thrown by it (`blast`, `blast_near`); `carry`, a man over his arms; a
+   guard who flees stumbles and catches himself. Next in line, with their clips here already: the man who is
+   carried (`stand_unarmed_carry_body_drop` with `air_unarmed_victim_put_down`, one recording), the hostage
+   (`stand_pistol_hostage_take`, `_hold`, `_release` with `stand_unarmed_victim_hostage`), and dragging
+   (`stand_unarmed_pull_heavy`, `_walk`, `_stop`). Not in Mixamo at all: cutting wire, tying up, binoculars,
+   a yawn, the dog.
 
 ## How to work in this repo
 

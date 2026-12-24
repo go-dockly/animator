@@ -193,6 +193,9 @@ clip:
   the line of travel, smoothed over 0.15 s, so the root brakes and speeds up with
   the body. Crossfades into and out of them then don't show a speed jump.
 
+Clips downloaded "in place" have no travel to separate. `"travel": "feet"` in `chains.json` works it out
+from the feet, within a few per cent (`docs/04-in-place-clips.md`).
+
 Either way pose + root motion is exactly the original clip. `anim.root_motion_at(rt, t, loop)` returns the travel
 in model space; `rt.root_motion[last] / rt.duration` is the speed the clip was
 animated for. Driving your movement at that speed (or picking the playback rate
@@ -310,7 +313,7 @@ eight as well: that is how `soldier` aims on the move, the aiming idle's upper b
 `anim/ways.odin`; in the sandbox `-chain=soldier.aim_walk -circle=8 -fire=fire@99`.
 
 **Two characters.** `"scenes"` holds clips recorded together: `pipe_takedown`, `shoulder_throw`,
-`chase_uppercut` (running) and `sneak_uppercut` (walking). `scene_start` puts both on one clock, the stage laid around the victim, and slips the
+`chase_uppercut` (running), `sneak_uppercut` (walking) and `knife_takedown`. `scene_start` puts both on one clock, the stage laid around the victim, and slips the
 attacker onto his spot; `scene_update` keeps them to each other as the actors were, with hands held on by
 IK, until each goes on to his next chain. See `anim/scene.odin`, and `docs/03-two-person-mocap.md` for filming your
 own. In the sandbox: `-scene=pipe_takedown`.
@@ -320,6 +323,10 @@ More on the file:
 - `"legs": "stand_unarmed_idle_4"` on a clip puts its upper body on another clip's hips and legs: for a gesture
   whose legs the capture lost (the cap), or one to be made while walking. chaincheck fails on a clip with
   a joint that never leaves the rest pose while the rest of him moves.
+- `"travel": "feet"` on a clip downloaded in place gives it back the way it goes, worked out from the feet that
+  stand; `"hands"` from the hands on a ledge. See `docs/04-in-place-clips.md`.
+- Leave a gait on `"loop": true` when the state only lasts one round of it (`"on": "end"` fires at the end of a cycle
+  too): a clip that has ended stands still during the crossfade, one that loops keeps walking (`hit_run`, `stumble`).
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
   loop cycle, so hands and feet are where the next clip expects them.
 - `"align"` keeps the hips where they are at the seam and moves the root
@@ -465,6 +472,7 @@ the exact fit.
 | `anim/clip.odin` | `.anim` loading and saving |
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
+| `anim/travel.odin` | travel for clips downloaded in place, from the feet or the hands |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK |
 | `anim/skeleton.odin` | a character's bones and poses, as plain data |

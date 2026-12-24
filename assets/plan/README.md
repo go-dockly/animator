@@ -7,15 +7,17 @@ What a Commandos-style game needs, what the library holds, and what to capture.
 | `library.tsv` | every clip of the game library: its name, and where it comes from (a `game_ready` clip to rename, or a dataset clip to copy in) |
 | `names.tsv` | every original `game_ready` clip: its old name, its new one, and what libgraph measured |
 | `slots.tsv` | the slots the game needs, which library clips fill each one, and leads for the rest |
-| `shotlist.md` | what the library still lacks, as Meshy searches and studio sessions, plus Mixamo clips to re-download with root motion |
+| `shotlist.md` | what the library still lacks, as Meshy searches and studio sessions |
 
 ## Building the library
 
 `tools/libsort` applies `library.tsv`: it renames the 205 `game_ready` clips to the grammar,
 copies 299 dataset clips in under their slot names (218 from `mixamo_todo`,
 75 from `meshy_todo`, 6 from CMU), and rewrites the clip references in `chains.json`.
-Mixamo's "Rifle 8-Way Locomotion Pack" (`assets/packs`) came later, 49 more. With `stand_rifle_walk_left`, added by hand, that makes 554 clips in
-`assets/game_ready`.
+Mixamo's "Rifle 8-Way Locomotion Pack" (`assets/packs`) came later, 49 more. With `stand_rifle_walk_left`, added by hand, that made 554.
+Then the whole Mixamo collection went by (`assets/mixamo`, 1,755 clips): 219 were here already, frame for frame, and
+141 more came in, picked by looking at them. That makes 695 clips in `assets/game_ready`. The collection is in place throughout;
+48 of the clips that should go somewhere have `"travel"` in `chains.json` (`docs/04-in-place-clips.md`).
 
 ```sh
 go run ./tools/libsort -n        # what would change
@@ -32,7 +34,7 @@ How the clips were chosen: every clip in all five sources was measured with `too
 start, loops as the slot needs, length, facing, connectivity). Every dataset pick was then read by
 hand: wrong matches were dropped (a cartwheel for "push a cart"), misfiled ones renamed (rifle
 clips in shotgun slots), re-exports of `game_ready` clips skipped, and Mixamo clips downloaded in
-place left out (they're on the re-download list). The Meshy clips were assigned by hand. Up to three
+place left out (they came later, with their travel worked out). The Meshy clips were assigned by hand. Up to three
 takes fill a slot, so the game has a pool to pick from.
 
 ## Where we stand
@@ -44,10 +46,9 @@ character turns to face where it goes; a soldier behind his rifle doesn't, and h
 
 | Status | Core | All | Meaning |
 | --- | ---: | ---: | --- |
-| in library | 107 | 165 | a clip named after the slot is in the library |
-| re-download with root motion | 5 | 22 | a Mixamo clip fits, but was downloaded in place |
-| cut or check | 16 | 36 | something close in the datasets: a long take, facing away, or a weak match |
-| missing | 33 | 135 | nothing anywhere: see `shotlist.md` |
+| in library | 133 | 219 | a clip named after the slot is in the library |
+| cut or check | 10 | 25 | something close in the datasets: a long take, facing away, or a weak match |
+| missing | 18 | 114 | nothing anywhere: see `shotlist.md` |
 | needs a dog rig | 6 | 17 | the dog's clips need a quadruped skeleton |
 
 ## Naming grammar
@@ -67,7 +68,7 @@ Every name has a stance and a weapon, so the first two words always split the sa
 - **take:** a trailing number. Takes of the same motion are a pool the game picks from
   (`stand_unarmed_death_back_1` .. `_5`), so variation comes for free.
 
-Sorted by name, the stances group together and the gaps are obvious: there are 16 `prone_` clips,
+Sorted by name, the stances group together and the gaps are obvious: there are 23 `prone_` clips,
 against hundreds of `stand_` ones.
 
 Sequences (door enter + close) and two-actor scenes (shoulder throw attacker + victim) keep

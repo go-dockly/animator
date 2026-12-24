@@ -279,7 +279,7 @@ func copyFile(from, to string) error {
 }
 
 // rewriteChains renames clip references in chains.json and nothing else: the
-// keys of the top-level "clips" object, "clip" values, the names in a "clip"
+// keys of the top-level "clips" object and the "from" and "legs" in it, "clip" values, the names in a "clip"
 // pool (strings, or "name" in { "name", "weight" }). A chain or state that
 // happens to share a clip's name keeps its name. The file's layout is kept:
 // only those strings are replaced, in place.
@@ -312,7 +312,7 @@ func rewriteChains(renames map[string]string, dry bool) (int, error) {
 	for _, e := range edits {
 		data = append(data[:e.start], append([]byte(`"`+e.to+`"`), data[e.end:]...)...)
 	}
-	if err := json.Unmarshal(data, new(any)); err != nil {
+	if err := json.Unmarshal(blankComments(data), new(any)); err != nil {
 		return 0, fmt.Errorf("%s: rewrite broke the JSON: %w", chainsFile, err)
 	}
 	return len(edits), os.WriteFile(chainsFile, data, 0o644)
@@ -324,6 +324,7 @@ type span struct {
 }
 
 func clipRefs(data []byte) ([]span, error) {
+	data = blankComments(data)
 	dec := json.NewDecoder(bytes.NewReader(data))
 	type frame struct {
 		object bool
@@ -385,6 +386,8 @@ func clipRefs(data []byte) ([]span, error) {
 			switch {
 			case f.object && f.key == "clip":
 				ref = true
+			case len(stack) == 3 && stack[0].key == "clips" && (f.key == "from" || f.key == "legs"):
+				ref = true // what a clip is made from
 			case !f.object && f.inClip:
 				ref = true
 			case f.object && f.inClip && f.key == "name":
@@ -398,4 +401,44 @@ func clipRefs(data []byte) ([]span, error) {
 			expectKey = true
 		}
 	}
+}
+
+// blankComments puts spaces in place of the // and /* */ comments chains.json has (it is
+// JSON5), which encoding/json can't read. Everything else stays where it is, so offsets
+// into the result are offsets into data.
+func blankComments(data []byte) []byte {
+	out := bytes.Clone(data)
+	inString := false
+	for i := 0; i < len(out); i++ {
+		switch {
+		case inString:
+			if out[i] == '\\' {
+				i++
+			} else if out[i] == '"' {
+				inString = false
+			}
+		case out[i] == '"':
+			inString = true
+		case out[i] == '/' && i+1 < len(out) && (out[i+1] == '/' || out[i+1] == '*'):
+			end := "\n"
+			if out[i+1] == '*' {
+				end = "*/"
+			}
+			n := bytes.Index(out[i+2:], []byte(end))
+			stop := len(out)
+			if n >= 0 {
+				stop = i + 2 + n
+				if end == "*/" {
+					stop += 2
+				}
+			}
+			for ; i < stop; i++ {
+				if out[i] != '\n' {
+					out[i] = ' '
+				}
+			}
+			i--
+		}
+	}
+	return out
 }

@@ -1,14 +1,14 @@
 slot	bucket	core	plays	status	in_library	leads
-stand_unarmed_idle	locomotion	yes	loop	in library	stand_unarmed_idle_1 stand_unarmed_idle_2 stand_unarmed_idle_3 stand_unarmed_idle_4 stand_unarmed_idle_5 stand_unarmed_idle_6 stand_unarmed_idle_7 stand_unarmed_idle_8 stand_unarmed_idle_9 stand_unarmed_idle_briefcase stand_unarmed_idle_drunk stand_unarmed_idle_look_around stand_unarmed_idle_look_around_2 stand_unarmed_idle_torch stand_unarmed_idle_turned	-
+stand_unarmed_idle	locomotion	yes	loop	in library	stand_unarmed_idle_1 stand_unarmed_idle_2 stand_unarmed_idle_3 stand_unarmed_idle_4 stand_unarmed_idle_5 stand_unarmed_idle_6 stand_unarmed_idle_7 stand_unarmed_idle_8 stand_unarmed_idle_9 stand_unarmed_idle_briefcase stand_unarmed_idle_drunk stand_unarmed_idle_injured_leg stand_unarmed_idle_look_around stand_unarmed_idle_look_around_2 stand_unarmed_idle_torch stand_unarmed_idle_turned	-
 stand_unarmed_idle_look_around	locomotion	yes	loop	in library	stand_unarmed_idle_look_around stand_unarmed_idle_look_around_2	-
 stand_unarmed_idle_cold	locomotion	no	loop	cut or check	-	CMU/gesture/emote_cold_1 (9.8s, stand>stand; one-shot)
-stand_unarmed_walk_fwd	locomotion	yes	loop	in library	stand_unarmed_walk_fwd_1 stand_unarmed_walk_fwd_2 stand_unarmed_walk_fwd_3 stand_unarmed_walk_fwd_angry stand_unarmed_walk_fwd_slow	-
+stand_unarmed_walk_fwd	locomotion	yes	loop	in library	stand_unarmed_walk_fwd_1 stand_unarmed_walk_fwd_2 stand_unarmed_walk_fwd_3 stand_unarmed_walk_fwd_angry stand_unarmed_walk_fwd_drunk stand_unarmed_walk_fwd_female stand_unarmed_walk_fwd_slow	-
 stand_unarmed_walk_back	locomotion	yes	loop	in library	stand_unarmed_walk_back stand_unarmed_walk_back_drunk	-
-stand_unarmed_run_fwd	locomotion	yes	loop	in library	stand_unarmed_run_fwd_1 stand_unarmed_run_fwd_2 stand_unarmed_run_fwd_3	-
-stand_unarmed_sprint_fwd	locomotion	no	loop	missing	-	-
+stand_unarmed_run_fwd	locomotion	yes	loop	in library	stand_unarmed_run_fwd_1 stand_unarmed_run_fwd_2 stand_unarmed_run_fwd_3 stand_unarmed_run_fwd_female	-
+stand_unarmed_sprint_fwd	locomotion	no	loop	in library	stand_unarmed_sprint_fwd	-
 stand_unarmed_walk_start	locomotion	yes	one-shot	in library	stand_unarmed_walk_start_1 stand_unarmed_walk_start_2 stand_unarmed_walk_start_turn_180	-
 stand_unarmed_walk_stop	locomotion	yes	one-shot	in library	stand_unarmed_walk_stop stand_unarmed_walk_stop_2 stand_unarmed_walk_stop_3	-
-stand_unarmed_run_start	locomotion	yes	one-shot	missing	-	-
+stand_unarmed_run_start	locomotion	yes	one-shot	in library	stand_unarmed_run_start	-
 stand_unarmed_run_stop	locomotion	yes	one-shot	in library	stand_unarmed_run_stop stand_unarmed_run_stop_2 stand_unarmed_run_stop_out_of_breath	-
 stand_unarmed_turn_left_45	locomotion	no	one-shot	in library	stand_unarmed_turn_left_45 stand_unarmed_turn_left_45_2 stand_unarmed_turn_left_45_3	-
 stand_unarmed_turn_right_45	locomotion	no	one-shot	in library	stand_unarmed_turn_right_45	-
@@ -22,11 +22,11 @@ crouch_unarmed_idle	locomotion	yes	loop	in library	crouch_unarmed_idle crouch_un
 crouch_unarmed_idle_look_around	locomotion	no	loop	in library	crouch_unarmed_idle_look_around	-
 crouch_unarmed_walk_fwd	locomotion	yes	loop	in library	crouch_unarmed_walk_fwd crouch_unarmed_walk_fwd_cautious	-
 crouch_unarmed_walk_back	locomotion	no	loop	in library	crouch_unarmed_walk_back	-
-crouch_unarmed_run_fwd	locomotion	no	loop	cut or check	-	mixamo_todo/Crouch_To_Run_Backwards (1.1s, low>stand; starts low, one-shot)
+crouch_unarmed_run_fwd	locomotion	no	loop	in library	crouch_unarmed_run_fwd	-
 crouch_unarmed_turn_left_90	locomotion	no	one-shot	missing	-	-
 crouch_unarmed_turn_right_90	locomotion	no	one-shot	missing	-	-
-prone_unarmed_idle	locomotion	yes	loop	missing	-	-
-prone_unarmed_crawl_fwd	locomotion	yes	loop	cut or check	-	game_ready/crouch_unarmed_crawl_fwd (1.8s, crouch>crouch, loop; starts crouch, outside the connected core)
+prone_unarmed_idle	locomotion	yes	loop	in library	prone_sniper_fire	-
+prone_unarmed_crawl_fwd	locomotion	yes	loop	in library	prone_rifle_crawl_fwd	-
 prone_unarmed_crawl_back	locomotion	no	loop	in library	prone_unarmed_crawl_back prone_unarmed_crawl_back_2	-
 prone_unarmed_turn_left_90	locomotion	no	one-shot	in library	prone_unarmed_turn_left_90 prone_unarmed_turn_left_90_2	-
 prone_unarmed_turn_right_90	locomotion	no	one-shot	in library	prone_unarmed_turn_right_90 prone_unarmed_turn_right_90_2	-
@@ -40,7 +40,7 @@ ladder_unarmed_climb_down	locomotion	yes	loop	cut or check	-	CMU/climb/climb_lad
 stand_unarmed_to_ladder	locomotion	yes	one-shot	in library	stand_unarmed_to_ladder stand_unarmed_to_ladder_2	-
 ladder_unarmed_to_stand_top	locomotion	yes	one-shot	in library	ladder_unarmed_to_stand_top	-
 ladder_unarmed_to_stand_bottom	locomotion	yes	one-shot	missing	-	-
-stand_unarmed_to_crouch	transition	yes	one-shot	in library	stand_unarmed_to_crouch stand_unarmed_to_crouch_2	-
+stand_unarmed_to_crouch	transition	yes	one-shot	in library	stand_unarmed_to_crouch stand_unarmed_to_crouch_2 stand_unarmed_to_crouch_duck	-
 crouch_unarmed_to_stand	transition	yes	one-shot	in library	crouch_unarmed_to_stand crouch_unarmed_to_stand_2 crouch_unarmed_to_stand_3	-
 stand_unarmed_to_kneel	transition	yes	one-shot	in library	stand_unarmed_to_kneel stand_unarmed_to_kneel_pray	-
 kneel_unarmed_to_stand	transition	yes	one-shot	in library	kneel_unarmed_to_stand_1 kneel_unarmed_to_stand_2 kneel_unarmed_to_stand_3	-
@@ -53,17 +53,17 @@ stand_unarmed_to_swim	transition	no	one-shot	cut or check	-	CMU/sequence/mix_vig
 swim_unarmed_to_stand	transition	no	one-shot	missing	-	-
 stand_pistol_draw	firearms	yes	one-shot	in library	stand_pistol_draw	-
 stand_pistol_holster	firearms	no	one-shot	in library	stand_pistol_holster	-
-stand_pistol_aim_idle	firearms	yes	loop	missing	-	-
-stand_pistol_aim_walk_fwd	firearms	yes	loop	re-download with root motion	-	mixamo_todo/Walking_With_An_Aimed_Pistol
+stand_pistol_aim_idle	firearms	yes	loop	in library	stand_pistol_aim_idle	-
+stand_pistol_aim_walk_fwd	firearms	yes	loop	in library	stand_pistol_walk_fwd	-
 stand_pistol_aim_walk_back	firearms	no	loop	missing	-	-
-stand_pistol_aim_walk_left	firearms	no	loop	cut or check	-	mixamo_todo/Walk_Arc_Left_With_An_Aimed_Pistol (0.8s, stand>stand; one-shot, outside the connected core)
+stand_pistol_aim_walk_left	firearms	no	loop	in library	stand_pistol_aim_walk_right	-
 stand_pistol_aim_walk_right	firearms	no	loop	in library	stand_pistol_aim_walk_right	-
 stand_pistol_fire	firearms	yes	one-shot	in library	stand_pistol_fire stand_pistol_fire_2	-
-stand_pistol_reload	firearms	yes	one-shot	missing	-	-
+stand_pistol_reload	firearms	yes	one-shot	in library	stand_pistol_walk_reload	-
 stand_pistol_bash	firearms	no	one-shot	in library	stand_pistol_bash	-
 crouch_pistol_draw	firearms	no	one-shot	cut or check	-	mixamo_todo/Drawing_Gun_From_Lower_Back (2.0s, stand>stand; starts stand)
 crouch_pistol_holster	firearms	no	one-shot	missing	-	-
-crouch_pistol_aim_idle	firearms	yes	loop	missing	-	-
+crouch_pistol_aim_idle	firearms	yes	loop	in library	kneel_pistol_aim_idle	-
 crouch_pistol_aim_walk_fwd	firearms	yes	loop	missing	-	-
 crouch_pistol_aim_walk_back	firearms	no	loop	missing	-	-
 crouch_pistol_aim_walk_left	firearms	no	loop	cut or check	-	meshy_todo/Crouch_Walk_Left_with_Gun (1.3s, stand>stand, loop; starts stand)
@@ -72,33 +72,33 @@ crouch_pistol_fire	firearms	yes	one-shot	missing	-	-
 crouch_pistol_reload	firearms	yes	one-shot	missing	-	-
 crouch_pistol_bash	firearms	no	one-shot	missing	-	-
 stand_pistol_walk_fwd	firearms	yes	loop	in library	stand_pistol_walk_fwd	-
-stand_pistol_run_fwd	firearms	yes	loop	re-download with root motion	-	mixamo_todo/Running_With_A_Pistol | mixamo_todo/Running_With_Aimed_Pistol
+stand_pistol_run_fwd	firearms	yes	loop	in library	stand_pistol_run_fwd	-
 stand_smg_draw	firearms	no	one-shot	missing	-	-
 stand_smg_holster	firearms	no	one-shot	missing	-	-
 stand_smg_aim_idle	firearms	no	loop	missing	-	-
-stand_smg_aim_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Hit_Reaction_When_Walking_While_Aiming_Rifle | mixamo_todo/Quickly_Walk_Forward_With_Rifle
-stand_smg_aim_walk_back	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Backward_Left | mixamo_todo/Walking_Backwards_While_Aiming_Rifle
-stand_smg_aim_walk_left	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Backward_Left | mixamo_todo/Rifle_Walk_Left
-stand_smg_aim_walk_right	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Strafe_Right
+stand_smg_aim_walk_fwd	firearms	no	loop	in library	stand_rifle_aim_walk_fwd	-
+stand_smg_aim_walk_back	firearms	no	loop	in library	stand_rifle_ready_walk_back	-
+stand_smg_aim_walk_left	firearms	no	loop	in library	stand_rifle_ready_walk_left	-
+stand_smg_aim_walk_right	firearms	no	loop	in library	stand_rifle_ready_walk_right	-
 stand_smg_fire	firearms	no	one-shot	missing	-	-
 stand_smg_reload	firearms	no	one-shot	missing	-	-
 stand_smg_bash	firearms	no	one-shot	missing	-	-
 crouch_smg_draw	firearms	no	one-shot	missing	-	-
 crouch_smg_holster	firearms	no	one-shot	missing	-	-
 crouch_smg_aim_idle	firearms	no	loop	cut or check	-	mixamo_todo/Rifle_Crouched_Idle (2.1s, low>low, loop; starts low)
-crouch_smg_aim_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Crouched_Walk_With_Rifle
+crouch_smg_aim_walk_fwd	firearms	no	loop	in library	crouch_rifle_aim_walk_fwd	-
 crouch_smg_aim_walk_back	firearms	no	loop	missing	-	-
 crouch_smg_aim_walk_left	firearms	no	loop	missing	-	-
 crouch_smg_aim_walk_right	firearms	no	loop	missing	-	-
 crouch_smg_fire	firearms	no	one-shot	missing	-	-
 crouch_smg_reload	firearms	no	one-shot	cut or check	-	game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)
 crouch_smg_bash	firearms	no	one-shot	missing	-	-
-stand_smg_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Quickly_Walk_Forward_With_Rifle | mixamo_todo/Rifle_Walk_Forward
-stand_smg_run_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Run_Forward | mixamo_todo/Rifle_Run_Left
-stand_rifle_draw	firearms	yes	one-shot	missing	-	-
-stand_rifle_holster	firearms	no	one-shot	in library	stand_rifle_holster	-
+stand_smg_walk_fwd	firearms	no	loop	in library	stand_rifle_ready_walk_fwd	-
+stand_smg_run_fwd	firearms	no	loop	in library	stand_rifle_ready_run_fwd	-
+stand_rifle_draw	firearms	yes	one-shot	in library	stand_rifle_draw stand_rifle_draw_2	-
+stand_rifle_holster	firearms	no	one-shot	in library	stand_rifle_holster stand_rifle_holster_2	-
 stand_rifle_aim_idle	firearms	yes	loop	in library	stand_rifle_aim_idle stand_rifle_aim_idle_2 stand_rifle_aim_idle_3	-
-stand_rifle_aim_walk_fwd	firearms	yes	loop	in library	stand_rifle_aiming_walk_fwd	made in chains.json from the rifle pack
+stand_rifle_aim_walk_fwd	firearms	yes	loop	in library	stand_rifle_aim_walk_fwd stand_rifle_aiming_walk_fwd	made in chains.json from the rifle pack
 stand_rifle_aim_walk_back	firearms	no	loop	in library	stand_rifle_aim_walk_back stand_rifle_aim_walk_back_2	-
 stand_rifle_aim_walk_left	firearms	no	loop	in library	stand_rifle_aiming_walk_left	made in chains.json from the rifle pack
 stand_rifle_aim_walk_right	firearms	no	loop	in library	stand_rifle_aiming_walk_right	made in chains.json from the rifle pack
@@ -112,41 +112,41 @@ crouch_rifle_aim_walk_fwd	firearms	yes	loop	in library	crouch_rifle_aim_walk_fwd
 crouch_rifle_aim_walk_back	firearms	no	loop	in library	crouch_rifle_walk_back	-
 crouch_rifle_aim_walk_left	firearms	no	loop	in library	crouch_rifle_aim_walk_left	-
 crouch_rifle_aim_walk_right	firearms	no	loop	in library	crouch_rifle_walk_right	-
-crouch_rifle_fire	firearms	yes	one-shot	in library	crouch_rifle_fire	-
+crouch_rifle_fire	firearms	yes	one-shot	in library	crouch_rifle_fire crouch_rifle_fire_2	-
 crouch_rifle_reload	firearms	yes	one-shot	cut or check	-	game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)
 crouch_rifle_bash	firearms	no	one-shot	missing	-	-
-stand_rifle_walk_fwd	firearms	yes	loop	in library	stand_rifle_walk_fwd	-
+stand_rifle_walk_fwd	firearms	yes	loop	in library	stand_rifle_walk_fwd stand_rifle_walk_fwd_lowered	-
 stand_rifle_run_fwd	firearms	yes	loop	in library	stand_rifle_run_fwd	-
 stand_shotgun_draw	firearms	no	one-shot	missing	-	-
 stand_shotgun_holster	firearms	no	one-shot	missing	-	-
 stand_shotgun_aim_idle	firearms	no	loop	missing	-	-
-stand_shotgun_aim_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Hit_Reaction_When_Walking_While_Aiming_Rifle | mixamo_todo/Quickly_Walk_Forward_With_Rifle
-stand_shotgun_aim_walk_back	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Backward_Left | mixamo_todo/Walking_Backwards_While_Aiming_Rifle
-stand_shotgun_aim_walk_left	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Backward_Left | mixamo_todo/Rifle_Walk_Left
-stand_shotgun_aim_walk_right	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Walk_Strafe_Right
+stand_shotgun_aim_walk_fwd	firearms	no	loop	in library	stand_rifle_aim_walk_fwd	-
+stand_shotgun_aim_walk_back	firearms	no	loop	in library	stand_rifle_ready_walk_back	-
+stand_shotgun_aim_walk_left	firearms	no	loop	in library	stand_rifle_ready_walk_left	-
+stand_shotgun_aim_walk_right	firearms	no	loop	in library	stand_rifle_ready_walk_right	-
 stand_shotgun_fire	firearms	no	one-shot	in library	stand_shotgun_fire	-
 stand_shotgun_reload	firearms	no	one-shot	missing	-	-
 stand_shotgun_bash	firearms	no	one-shot	missing	-	-
 crouch_shotgun_draw	firearms	no	one-shot	missing	-	-
 crouch_shotgun_holster	firearms	no	one-shot	missing	-	-
 crouch_shotgun_aim_idle	firearms	no	loop	cut or check	-	mixamo_todo/Rifle_Crouched_Idle (2.1s, low>low, loop; starts low)
-crouch_shotgun_aim_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Crouched_Walk_With_Rifle
+crouch_shotgun_aim_walk_fwd	firearms	no	loop	in library	crouch_rifle_aim_walk_fwd	-
 crouch_shotgun_aim_walk_back	firearms	no	loop	missing	-	-
 crouch_shotgun_aim_walk_left	firearms	no	loop	missing	-	-
 crouch_shotgun_aim_walk_right	firearms	no	loop	missing	-	-
 crouch_shotgun_fire	firearms	no	one-shot	missing	-	-
 crouch_shotgun_reload	firearms	no	one-shot	cut or check	-	game_ready/kneel_rifle_reload (6.9s, low>low, loop; starts low)
 crouch_shotgun_bash	firearms	no	one-shot	missing	-	-
-stand_shotgun_walk_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Quickly_Walk_Forward_With_Rifle | mixamo_todo/Rifle_Walk_Forward
-stand_shotgun_run_fwd	firearms	no	loop	re-download with root motion	-	mixamo_todo/Rifle_Run_Forward | mixamo_todo/Rifle_Run_Left
+stand_shotgun_walk_fwd	firearms	no	loop	in library	stand_rifle_ready_walk_fwd	-
+stand_shotgun_run_fwd	firearms	no	loop	in library	stand_rifle_ready_run_fwd	-
 stand_smg_fire_burst	firearms	no	one-shot	missing	-	-
 crouch_smg_fire_burst	firearms	no	one-shot	missing	-	-
 stand_rifle_fire_burst	firearms	no	one-shot	missing	-	-
-crouch_rifle_fire_burst	firearms	no	one-shot	missing	-	-
-prone_sniper_aim_idle	sniper	yes	loop	missing	-	-
+crouch_rifle_fire_burst	firearms	no	one-shot	in library	crouch_rifle_fire_burst	-
+prone_sniper_aim_idle	sniper	yes	loop	in library	prone_sniper_fire	-
 prone_sniper_fire	sniper	yes	one-shot	in library	prone_sniper_fire	-
 prone_sniper_reload	sniper	yes	one-shot	in library	prone_sniper_reload	-
-prone_rifle_crawl_fwd	sniper	yes	loop	missing	-	-
+prone_rifle_crawl_fwd	sniper	yes	loop	in library	prone_rifle_crawl_fwd	-
 prone_rifle_crawl_left	sniper	no	loop	missing	-	-
 prone_rifle_crawl_right	sniper	no	loop	missing	-	-
 stand_sniper_aim_idle	sniper	no	loop	missing	-	-
@@ -189,30 +189,30 @@ stand_unarmed_to_cover	stealth	yes	one-shot	in library	stand_unarmed_to_cover_1 
 stand_unarmed_whistle	stealth	yes	one-shot	cut or check	-	CMU/locomotion/walk_style/walk_jaunty_1 (51.6s, stand>stand; 52 s: cut, faces 167 deg)
 stand_unarmed_distract_knock	stealth	no	one-shot	missing	-	-
 stand_unarmed_kill_knife_behind	stealth	yes	one-shot	in library	stand_unarmed_kill_knife_behind	-
-stand_unarmed_kill_strangle	stealth	yes	one-shot	cut or check	-	mixamo_todo/Sneaking_Up_From_Behind_And_Strangling (17.6s, stand>stand, loop; 18 s: cut)
+stand_unarmed_kill_strangle	stealth	yes	one-shot	in library	stand_unarmed_kill_strangle	-
 stand_unarmed_victim_strangled	stealth	yes	one-shot	in library	stand_unarmed_victim_strangled	-
 stand_unarmed_knockout_behind	stealth	yes	one-shot	in library	stand_unarmed_knockout_behind	-
 crouch_unarmed_kill_knife	stealth	no	one-shot	missing	-	-
-stand_unarmed_drag_body_start	stealth	yes	one-shot	missing	-	-
-stand_unarmed_drag_body_walk	stealth	yes	loop	cut or check	-	CMU/objects/drag_heavy_2 (11.6s, stand>stand; one-shot, faces -92 deg)
-stand_unarmed_drag_body_stop	stealth	yes	one-shot	missing	-	-
+stand_unarmed_drag_body_start	stealth	yes	one-shot	in library	stand_unarmed_pull_heavy	-
+stand_unarmed_drag_body_walk	stealth	yes	loop	in library	stand_unarmed_pull_heavy_walk	-
+stand_unarmed_drag_body_stop	stealth	yes	one-shot	in library	stand_unarmed_pull_heavy_stop	-
 stand_unarmed_carry_body_pickup	stealth	yes	one-shot	in library	stand_unarmed_carry_body_pickup	-
 stand_unarmed_carry_body_idle	stealth	yes	loop	in library	stand_unarmed_carry_body_idle	-
-stand_unarmed_carry_body_walk	stealth	yes	loop	re-download with root motion	-	mixamo_todo/Walking_While_Carrying_Someone
-stand_unarmed_carry_body_run	stealth	no	loop	re-download with root motion	-	mixamo_todo/Running_While_Carrying_Someone
-stand_unarmed_carry_body_drop	stealth	yes	one-shot	missing	-	-
+stand_unarmed_carry_body_walk	stealth	yes	loop	in library	stand_unarmed_carry_body_walk	-
+stand_unarmed_carry_body_run	stealth	no	loop	in library	stand_unarmed_carry_body_run	-
+stand_unarmed_carry_body_drop	stealth	yes	one-shot	in library	stand_unarmed_carry_body_drop	-
 kneel_unarmed_tie_up	stealth	yes	one-shot	missing	-	-
 kneel_unarmed_gag	stealth	no	one-shot	missing	-	-
-kneel_unarmed_search_body	stealth	yes	one-shot	cut or check	-	mixamo_todo/Searching_Front_And_Back_Pockets (5.0s, stand>stand, loop; starts stand)
+kneel_unarmed_search_body	stealth	yes	one-shot	in library	stand_unarmed_search_ground	-
 crouch_unarmed_lockpick	stealth	yes	loop	missing	-	-
 crouch_unarmed_cut_wire	stealth	yes	one-shot	missing	-	-
 kneel_unarmed_plant_charge	stealth	yes	one-shot	in library	kneel_unarmed_plant_charge	-
 prone_unarmed_plant_charge	stealth	no	one-shot	missing	-	-
-kneel_unarmed_defuse	stealth	no	loop	missing	-	-
+kneel_unarmed_defuse	stealth	no	loop	in library	kneel_unarmed_defuse	-
 stand_unarmed_detonator	stealth	no	one-shot	missing	-	-
 crouch_unarmed_pick_up_weapon	stealth	yes	one-shot	missing	-	-
 crouch_unarmed_hide_bush	stealth	no	loop	missing	-	-
-stand_unarmed_hostage_hold	stealth	no	loop	in library	stand_unarmed_hostage_hold	-
+stand_unarmed_hostage_hold	stealth	no	loop	in library	stand_pistol_hostage_hold	-
 stand_unarmed_stash_uniform	stealth	no	one-shot	missing	-	-
 stand_unarmed_vault_low	traversal	yes	one-shot	in library	stand_unarmed_vault_low stand_unarmed_vault_low_2 stand_unarmed_vault_low_3	-
 stand_unarmed_climb_ledge	traversal	yes	one-shot	in library	stand_unarmed_climb_ledge stand_unarmed_climb_ledge_2	-
@@ -223,13 +223,13 @@ crouch_unarmed_squeeze	traversal	no	one-shot	missing	-	-
 stand_unarmed_roll_fwd	traversal	yes	one-shot	in library	stand_unarmed_roll_fwd stand_unarmed_roll_fwd_2 stand_unarmed_roll_fwd_3	-
 stand_unarmed_beam_walk	traversal	no	loop	in library	stand_unarmed_beam_walk	-
 hang_unarmed_idle	traversal	yes	loop	in library	hang_unarmed_idle	-
-hang_unarmed_shimmy_left	traversal	yes	loop	re-download with root motion	-	mixamo_todo/Free_Hang_Hop_Left_To_Another_Free_Hang | mixamo_todo/Free_Hanging_Shimmy_Left
-hang_unarmed_shimmy_right	traversal	yes	loop	re-download with root motion	-	mixamo_todo/Braced_Hang_Hop_Right_To_Another_Braced_Hang | mixamo_todo/Free_Hang_Hop_Right_To_Another_Free_Hang
+hang_unarmed_shimmy_left	traversal	yes	loop	in library	hang_unarmed_shimmy_left	-
+hang_unarmed_shimmy_right	traversal	yes	loop	in library	hang_unarmed_shimmy_right	-
 hang_unarmed_climb_up	traversal	yes	one-shot	in library	hang_unarmed_climb_up hang_unarmed_climb_up_left hang_unarmed_climb_up_right	-
-stand_unarmed_to_hang	traversal	yes	one-shot	in library	stand_unarmed_to_hang stand_unarmed_to_hang_2	-
+stand_unarmed_to_hang	traversal	yes	one-shot	in library	stand_unarmed_to_hang stand_unarmed_to_hang_2 stand_unarmed_to_hang_down	-
 air_unarmed_fall	traversal	yes	loop	in library	air_unarmed_fall	-
 air_unarmed_land	traversal	yes	one-shot	in library	air_unarmed_land air_unarmed_land_2 air_unarmed_land_roll	-
-air_unarmed_land_hard	traversal	no	one-shot	missing	-	-
+air_unarmed_land_hard	traversal	no	one-shot	in library	air_unarmed_land	-
 stand_unarmed_jump_fwd	traversal	no	one-shot	in library	stand_unarmed_jump_fwd_long	-
 stand_unarmed_slide_fwd	traversal	no	one-shot	in library	stand_unarmed_slide_fwd stand_unarmed_slide_fwd_2 stand_unarmed_slide_fwd_3	-
 climb_unarmed_wall_up	traversal	yes	loop	in library	climb_unarmed_wall_up climb_unarmed_wall_up_2	-
@@ -240,10 +240,10 @@ climb_unarmed_rope_down	traversal	no	loop	cut or check	-	mixamo_todo/Falling_Ove
 stand_unarmed_door_open	world	yes	one-shot	in library	stand_unarmed_door_open_check_close stand_unarmed_door_open_enter_close stand_unarmed_door_open_inward	-
 stand_unarmed_door_close	world	no	one-shot	missing	-	-
 stand_unarmed_door_locked	world	yes	one-shot	in library	stand_unarmed_door_locked	-
-stand_unarmed_door_kick	world	no	one-shot	missing	-	-
+stand_unarmed_door_kick	world	no	one-shot	in library	stand_rifle_door_kick	-
 stand_unarmed_crate_open	world	no	one-shot	in library	stand_unarmed_crate_open	-
-stand_unarmed_push_heavy	world	yes	loop	in library	stand_unarmed_push_heavy	-
-stand_unarmed_pull_heavy	world	no	loop	in library	stand_unarmed_pull_heavy	-
+stand_unarmed_push_heavy	world	yes	loop	in library	stand_unarmed_push_heavy stand_unarmed_push_heavy_stop stand_unarmed_push_heavy_walk	-
+stand_unarmed_pull_heavy	world	no	loop	in library	stand_unarmed_pull_heavy stand_unarmed_pull_heavy_stop stand_unarmed_pull_heavy_walk	-
 stand_unarmed_use_lever	world	yes	one-shot	in library	stand_unarmed_use_lever	-
 stand_unarmed_press_button	world	no	one-shot	in library	stand_unarmed_press_button	-
 stand_unarmed_radio_talk	world	yes	loop	in library	stand_unarmed_radio_talk	-
@@ -251,11 +251,11 @@ stand_unarmed_read_map	world	no	loop	missing	-	-
 stand_unarmed_binoculars	world	yes	loop	missing	-	-
 kneel_unarmed_bandage	world	no	one-shot	cut or check	-	mixamo_todo/Casting_A_Healing_Spell_With_One_Hand (2.7s, stand>stand, loop; starts stand)
 kneel_unarmed_revive	world	yes	one-shot	in library	kneel_unarmed_revive	-
-sit_unarmed_chair_enter	world	yes	one-shot	missing	-	-
+sit_unarmed_chair_enter	world	yes	one-shot	in library	sit_unarmed_chair_enter	-
 sit_unarmed_chair_idle	world	yes	loop	in library	sit_unarmed_chair_idle	-
 sit_unarmed_chair_exit	world	yes	one-shot	in library	sit_unarmed_chair_exit	-
-sit_unarmed_floor_idle	world	no	loop	cut or check	-	mixamo_todo/Kicking_While_Sitting_On_Ground (1.6s, floor>floor, loop; starts floor)
-lie_unarmed_sleep	world	yes	loop	in library	lie_unarmed_sleep lie_unarmed_sleep_cough	-
+sit_unarmed_floor_idle	world	no	loop	in library	sit_unarmed_floor_idle	-
+lie_unarmed_sleep	world	yes	loop	in library	lie_unarmed_sleep lie_unarmed_sleep_cough lie_unarmed_sleep_restless	-
 stand_unarmed_eat_drink	world	no	one-shot	in library	stand_unarmed_eat_drink stand_unarmed_eat_drink_2	-
 stand_unarmed_pick_up_low	world	yes	one-shot	in library	stand_unarmed_pick_up_low stand_unarmed_pick_up_low_2 stand_unarmed_pick_up_low_3	-
 stand_unarmed_give	world	no	one-shot	missing	-	-
@@ -268,7 +268,7 @@ stand_unarmed_escort_prisoner	world	yes	loop	in library	stand_unarmed_escort_pri
 stand_unarmed_hands_bound_walk	world	no	loop	cut or check	-	mixamo_todo/Receiver_Catch_On_Boundary_Line (3.5s, stand>floor; one-shot, outside the connected core)
 sit_unarmed_rowboat	world	no	loop	missing	-	-
 stand_unarmed_vehicle_enter	vehicles	yes	one-shot	in library	stand_unarmed_vehicle_enter	-
-stand_unarmed_vehicle_exit	vehicles	yes	one-shot	missing	-	-
+stand_unarmed_vehicle_exit	vehicles	yes	one-shot	in library	stand_unarmed_vehicle_exit	-
 sit_unarmed_drive	vehicles	yes	loop	in library	sit_unarmed_drive	-
 sit_unarmed_passenger	vehicles	no	loop	in library	sit_unarmed_passenger	-
 stand_rifle_mounted_gun_fire	vehicles	yes	loop	missing	-	-
@@ -277,8 +277,8 @@ stand_unarmed_hit_front	reactions	yes	one-shot	in library	stand_unarmed_hit_fron
 stand_unarmed_hit_back	reactions	yes	one-shot	in library	stand_unarmed_hit_back stand_unarmed_hit_back_2 stand_unarmed_hit_back_3	-
 stand_unarmed_hit_left	reactions	no	one-shot	in library	stand_unarmed_hit_left stand_unarmed_hit_left_2	-
 stand_unarmed_hit_right	reactions	no	one-shot	in library	stand_unarmed_hit_right stand_unarmed_hit_right_2 stand_unarmed_hit_right_3	-
-crouch_unarmed_hit	reactions	no	one-shot	cut or check	-	mixamo_todo/Swing_In_Hit_Wall_To_Crouched_Land (3.0s, stand>stand; starts stand, outside the connected core)
-prone_unarmed_hit	reactions	no	one-shot	cut or check	-	mixamo_todo/Receiving_A_Big_Hit_In_The_Stomach (1.4s, stand>stand, loop; starts stand)
+crouch_unarmed_hit	reactions	no	one-shot	in library	crouch_rifle_hit	-
+prone_unarmed_hit	reactions	no	one-shot	in library	prone_rifle_hit	-
 stand_unarmed_stumble	reactions	no	one-shot	in library	stand_unarmed_stumble stand_unarmed_stumble_2 stand_unarmed_stumble_3	-
 stand_unarmed_stunned	reactions	yes	loop	in library	stand_unarmed_stunned	-
 stand_unarmed_death_fwd	reactions	yes	one-shot	in library	stand_unarmed_death_fwd_1 stand_unarmed_death_fwd_2 stand_unarmed_death_fwd_3 stand_unarmed_death_fwd_4	-
@@ -291,9 +291,9 @@ stand_unarmed_death_knees	reactions	no	one-shot	in library	stand_unarmed_death_k
 crouch_unarmed_death	reactions	yes	one-shot	missing	-	-
 prone_unarmed_death	reactions	yes	one-shot	in library	prone_unarmed_death	-
 stand_unarmed_death_run	reactions	no	one-shot	missing	-	-
-stand_unarmed_death_fall_high	reactions	no	one-shot	missing	-	-
+stand_unarmed_death_fall_high	reactions	no	one-shot	in library	stand_unarmed_death_fall_high	-
 swim_unarmed_drown	reactions	no	one-shot	missing	-	-
-stand_unarmed_on_fire_run	reactions	no	loop	re-download with root motion	-	mixamo_todo/Standing_Shooting_Rapid_Fire
+stand_unarmed_on_fire_run	reactions	no	loop	missing	-	mixamo_todo/Standing_Shooting_Rapid_Fire
 lie_unarmed_dead	reactions	yes	loop	in library	lie_unarmed_dead	-
 lie_unarmed_wounded_crawl	reactions	no	loop	missing	-	-
 stand_unarmed_knocked_out	reactions	yes	one-shot	in library	stand_unarmed_knocked_out_1 stand_unarmed_knocked_out_2 stand_unarmed_knocked_out_3 stand_unarmed_knocked_out_4 stand_unarmed_knocked_out_5	-
@@ -312,10 +312,10 @@ stand_unarmed_guard_talk	guards	yes	loop	in library	stand_unarmed_guard_talk sta
 stand_unarmed_guard_listen	guards	no	loop	missing	-	-
 stand_unarmed_guard_warm_hands	guards	no	loop	missing	-	-
 stand_unarmed_guard_pee	guards	no	loop	missing	-	-
-stand_unarmed_guard_watch	guards	yes	loop	cut or check	-	rokoko/legacy/Movement/Idle_WatchingSomething_Loop_HUMANIK_769_segment (27.1s, stand>stand, loop; outside the connected core, 27 s: cut)
+stand_unarmed_guard_watch	guards	yes	loop	in library	stand_unarmed_guard_watch stand_unarmed_guard_watch_2	-
 stand_unarmed_patrol_walk	guards	yes	loop	in library	stand_unarmed_patrol_walk	-
-stand_unarmed_flashlight_walk	guards	yes	loop	missing	-	-
-stand_unarmed_flashlight_sweep	guards	no	loop	missing	-	-
+stand_unarmed_flashlight_walk	guards	yes	loop	in library	stand_unarmed_flashlight_walk	-
+stand_unarmed_flashlight_sweep	guards	no	loop	in library	stand_unarmed_flashlight_sweep	-
 stand_unarmed_search_area	guards	yes	loop	in library	stand_unarmed_search_area	-
 crouch_unarmed_investigate	guards	no	one-shot	in library	crouch_unarmed_investigate	-
 stand_unarmed_raise_alarm	guards	yes	one-shot	in library	stand_unarmed_raise_alarm stand_unarmed_raise_alarm_2	-
@@ -330,7 +330,7 @@ stand_unarmed_officer_yell	guards	no	one-shot	missing	-	-
 stand_unarmed_officer_binoculars	guards	no	loop	missing	-	-
 stand_unarmed_civil_idle	civilians	no	loop	in library	stand_unarmed_civil_idle stand_unarmed_civil_idle_2	-
 stand_unarmed_civil_walk	civilians	no	loop	in library	stand_unarmed_civil_walk stand_unarmed_civil_walk_2	-
-stand_unarmed_civil_run_fear	civilians	yes	loop	cut or check	-	mixamo_todo/Turn_To_Silly_Run_Away (1.6s, stand>stand; one-shot, outside the connected core, style: silly)
+stand_unarmed_civil_run_fear	civilians	yes	loop	in library	stand_unarmed_civil_run_fear	-
 stand_unarmed_civil_cower	civilians	yes	loop	in library	stand_unarmed_civil_cower stand_unarmed_civil_cower_2	-
 stand_unarmed_carry_tray_walk	civilians	no	loop	missing	-	-
 stand_unarmed_sweep_floor	civilians	no	loop	missing	-	-
@@ -341,11 +341,11 @@ stand_unarmed_spy_pickpocket	civilians	no	one-shot	missing	-	-
 stand_unarmed_spy_inject	civilians	no	one-shot	missing	-	-
 stand_unarmed_spy_distract_talk	civilians	yes	loop	in library	stand_unarmed_spy_distract_talk	-
 stand_unarmed_civil_phone	civilians	no	loop	in library	stand_unarmed_civil_phone	-
-stand_unarmed_push_cart	civilians	no	loop	re-download with root motion	-	mixamo_todo/Walking_With_A_Full_Wheelbarrow | mixamo_todo/Walking_With_An_Empty_Wheelbarrow
+stand_unarmed_push_cart	civilians	no	loop	in library	stand_unarmed_carry_stretcher_walk	-
 stand_unarmed_gesture_go	gestures	yes	one-shot	in library	stand_unarmed_gesture_go	-
 stand_unarmed_gesture_halt	gestures	yes	one-shot	cut or check	-	CMU/sequence/mix_vignette_yawn_walk_run (78.5s, stand>stand; 78 s: cut, faces -61 deg)
 stand_unarmed_gesture_quiet	gestures	yes	one-shot	missing	-	-
-stand_unarmed_gesture_come	gestures	yes	one-shot	missing	-	-
+stand_unarmed_gesture_come	gestures	yes	one-shot	in library	crouch_unarmed_gesture_come	-
 stand_unarmed_gesture_cover	gestures	no	one-shot	missing	-	-
 stand_unarmed_gesture_look	gestures	no	one-shot	in library	stand_unarmed_gesture_look	-
 stand_unarmed_gesture_wait	gestures	no	one-shot	missing	-	-
