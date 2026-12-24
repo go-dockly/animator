@@ -265,7 +265,7 @@ main :: proc() {
 		else do fmt.eprintfln("%s not loaded, no chains", CHAINS_PATH)
 		// Last, so that it isn't lost above a page of clips the chains miss.
 		if n, one := unconverted(s.clips); n > 0 {
-			fmt.eprintfln("%s/ is out of date: %d clips of %s/ are not converted, such as %s. To convert:\n  odin run tools/fbx2anim -- %s %s", ANIM_DIR, n, DEFAULT_SOURCE_DIR, one, DEFAULT_SOURCE_DIR, ANIM_DIR)
+			fmt.eprintfln("%s/ is out of date: %d clips are not converted, such as %s. To convert:\n  odin run tools/fbx2anim -- %s %s", ANIM_DIR, n, one, DEFAULT_SOURCE_DIR, ANIM_DIR)
 		}
 
 		rig_ok: bool

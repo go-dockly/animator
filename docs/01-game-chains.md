@@ -14,7 +14,7 @@ loved for readable, characterful animation seen from far above; honour that.
 
 ## Where things stand (12 December 2026)
 
-**Library.** `assets/game_ready` holds 699 FBX clips named by a grammar,
+**Library.** `assets/game_ready` holds 711 FBX clips, and 36 more are cut out of `assets/takes`, all named by a grammar,
 `<stance>_<weapon>_<action>[_detail][_dir][_take]` (see `assets/plan/README.md`), e.g.
 `stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
 number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
@@ -158,6 +158,11 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    `carry_start(held = true)` keep him in his place on his own feet; both back away in step, as they walk on the same
    legs (`"legs"`). Not there yet: forwards and sideways with him, guards who hold their fire because of him, knocking him
    out. Next: `guard_alert` and `soldier` reacting to a hostage, or the medic's and the diver's own moves.
+
+12. **The datasets.** *Done:* CMU, Rokoko, Meshy and MoCap Online gone through (`docs/06-datasets.md`): 48 clips more, five scenes of
+   two people recorded together, `surrender`, `guard_meal`, a body dragged by somebody who drags. New: `assets/takes` with
+   `cuts.tsv`, and a limp body's waist no longer turns right round. Next: guards who react to a hostage, and a
+   checkpoint out of `stand_rifle_guard_check_papers` and `stand_unarmed_show_papers`.
 
 ## How to work in this repo
 

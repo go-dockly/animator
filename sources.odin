@@ -14,6 +14,7 @@ import "anim"
 import "fbxclip"
 
 DEFAULT_SOURCE_DIR :: "assets/game_ready"
+TAKES_TABLE        :: "assets/takes/cuts.tsv"
 
 Source_File :: struct {
 	path:  string, // as opened
@@ -35,7 +36,7 @@ Source_Clip :: struct {
 	take: string, // take name
 }
 
-// How many files of assets/game_ready/ have no clip yet, and the first of them.
+// How many files of assets/game_ready/ and cuts of assets/takes/ have no clip yet, and the first of them.
 unconverted :: proc(clips: []anim.Clip) -> (n: int, one: string) {
 	files := anim.files_list(DEFAULT_SOURCE_DIR, ".fbx", false)
 	defer anim.files_destroy(files)
@@ -43,6 +44,15 @@ unconverted :: proc(clips: []anim.Clip) -> (n: int, one: string) {
 		name := os.stem(path)
 		for c in clips do if c.name == name do continue next
 		if n == 0 do one = fmt.tprint(name)
+		n += 1
+	}
+	// And of the clips cut out of assets/takes/.
+	text, err := os.read_entire_file(TAKES_TABLE, context.temp_allocator)
+	if err != nil do return
+	cuts, _ := fbxclip.cuts_parse(string(text), context.temp_allocator)
+	next_cut: for cut in cuts {
+		for c in clips do if c.name == cut.name do continue next_cut
+		if n == 0 do one = fmt.tprint(cut.name)
 		n += 1
 	}
 	return

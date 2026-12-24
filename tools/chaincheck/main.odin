@@ -469,8 +469,9 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 		{.Left_Hip, .Left_Knee}, {.Left_Knee, .Left_Ankle}, {.Right_Hip, .Right_Knee}, {.Right_Knee, .Right_Ankle}, {.Neck, .Head}, {.Hips, .Belly}}
 	gives, fast, through, off, near, moved, rest: f32 = 0, 0, 0, 0, max(f32), max(f32), 0
 	runs, restless := 0, 0
-	gives_at, fast_at, folded_at, high_at, through_at: string
+	gives_at, fast_at, folded_at, high_at, through_at, belly_at: string
 	high: f32
+	belly := max(f32)
 	folded := max(f32)
 	for st, si in set.chains[death].states do for seed in u64(1) ..= 2 {
 		r: anim.Scene_Run
@@ -517,6 +518,7 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 		}
 		last := &r.steps[len(r.steps) - 1][.Victim]
 		if !anim.limp_asleep(last) do restless += 1
+		if up := linalg.mul(anim.limp_pelvis(last), [3]f32{0, 0, 1}).y; up < belly do belly, belly_at = up, fmt.tprintf("%s, seed %d", st.name, seed)
 		for p, point in last.limp.p do if p.y > high do high, high_at = p.y, fmt.tprintf("%v, %s, seed %d", point, st.name, seed)
 		rest = max(rest, last.limp.p[.Hips].y)
 		straight := proc(p: [anim.Limp_Point][3]f32) -> f32 {
@@ -544,6 +546,7 @@ check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: boo
 	bad(&failed, moved < 1, "every body moved %.1f m or more", moved)
 	bad(&failed, restless > 0 || rest > 0.35, "%d still moving in the end, hips up to %.0f cm high", restless, rest * 100)
 	bad(&failed, high > 0.4, "nothing of him higher than %.0f cm then (%s)", high * 100, high_at)
+	bad(&failed, belly < 0.3, "ends up on his back (%s is the furthest from it, %.0f deg)", belly_at, math.to_degrees(math.acos(clamp(belly, -1, 1))))
 	bad(&failed, folded < HAUL_FOLDED, "lies stretched out to %.0f%% or more (%s)", folded * 100, folded_at)
 	return
 }

@@ -35,6 +35,21 @@ load :: proc(t: ^testing.T, json: string) -> (set: ^Chain_Set, rig: Rig, ok: boo
 	return
 }
 
+// Some files (CMU's) have the rest pose where the actor stood, not at the origin: the two still
+// stand apart as recorded.
+@(test)
+scene_rest_pose_elsewhere :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	att := test_clip("att", 2, Motion{proc(f, n: int) -> [3]f32 {return {0.2, 1, -3}}, proc(f, n: int) -> [3]f32 {return {}}})
+	att.bones[0].rest.t += {0.3, 0, -2.9}
+	hips := find_clip_bone(att, "Hips")
+	made, spot, _ := scene_clip(att, "role", 0, att.frame_count - 1, false)
+	testing.expectf(t, near(spot.x, 0.2, 1e-5) && near(spot.y, -3, 1e-5), "spot %v", spot)
+	at, rest := made.frames[hips].t, made.bones[hips].rest.t
+	testing.expectf(t, near(at.x, rest.x, 1e-5) && near(at.z, rest.z, 1e-5), "he stands at %v, his rest pose at %v", at, rest)
+}
+
 // Wherever the two stand and face in the world, from the settling on they are to each
 // other as recorded; the victim never jumps; and afterwards both are on their own.
 @(test)

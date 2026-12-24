@@ -164,6 +164,9 @@ scene_clip :: proc(src: Clip, name: string, first, last: int, reverse: bool, all
 	if hips < 0 do return
 	at := c.frames[hips].t
 	for &p in c.frames do p.t -= {at.x, 0, at.z}
+	// And the rest pose: CMU's has it where the actor stood, and retargeting takes that off again.
+	rest := c.bones[hips].rest.t
+	for &b in c.bones do b.rest.t -= {rest.x, 0, rest.z}
 	spot = {from.x + at.x, from.z + at.z}
 	if f, ok := clip_facing(c, 0); ok && abs(f) > math.PI / 2 {
 		clip_turn_by(&c, -f)

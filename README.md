@@ -339,7 +339,7 @@ If the carrier is shot, or anything else takes him out of his chain, the body fa
 
 He lifts the way a weightlifter does: up to the hips, under it, and up with the weight on him. A man on his face is
 rolled on to his back before he is dragged. Going limp never moves a body by itself: whatever bend the clip left him
-in, he keeps.
+in, he keeps, and his waist only turns so far, so he can't be wrung round like a towel.
 
 **Carrying a wounded comrade.** The scene `lift_wounded` picks up a man who lies there hurt (the chain `wounded`),
 `lay_wounded_down` sets him down where somebody can see to him; in between he lies in the other's arms, one arm round his
@@ -363,6 +363,11 @@ him), `revive` brings back one who doesn't move any more: chest and breath. Eith
 `patched` and favours the leg: `"walk"`, `"halt"`, and `"recovered"` to end it. In the sandbox
 `-scene=first_aid -fire=victim.walk@14` has him limp off (`victim.` fires at the other one). The hands that bind the
 leg once milked a cow; `kneel_unarmed_bandage` is on the list to film.
+
+**Two people who were recorded together.** `lead_prisoner` walks a man off by the elbow, `haul_prisoner` drags him along
+by the arm while he digs his heels in; `guards_chat`, `guards_bottle` and `guards_quarrel` are two guards who aren't
+watching. All are ordinary scenes: `-scene=guards_bottle`. For one man, the chain `surrender` puts his hands up and
+keeps them there until `"down"` (on the floor) or `"run"`; `guard_meal` eats until `"alert"`.
 
 **A hostage.** `take_hostage` grabs a guard from behind, an arm round his neck and the pistol at his head. From then on
 he stands on his own feet, but keeps his place before the commando and turns with him:
@@ -530,7 +535,7 @@ the exact fit.
 | Path | What |
 | --- | --- |
 | `tools/fbx2anim/` | FBX → `.anim` converter: `fbxclip` to read, `anim.clip_save` to write |
-| `fbxclip/` | one FBX take → `anim.Clip` (uses ufbx; tools and sandbox only, not the game) |
+| `fbxclip/` | one FBX take → `anim.Clip` (uses ufbx; tools and sandbox only, not the game); `cut.odin` cuts clips out of a long take |
 | `anim/clip.odin` | `.anim` loading and saving |
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
@@ -558,6 +563,7 @@ the exact fit.
 | `tune.odin` | sandbox Tune: tuning the selection, saving it as .anim |
 | `gui/` | microui on owgpu's canvas (from sandtable) |
 | `ufbx/` | ufbx Odin bindings and prebuilt macOS `ufbx.dylib`; `ufbx/c/` is the C source, to rebuild it |
+| `assets/takes/` | long takes and `cuts.tsv`, the clips cut out of them by the same converter |
 | `assets/game_ready/` | the clips the game uses, converted into `assets/anims/` (generated, not committed) |
 | `assets/CMU/`, `assets/rokoko/` | mocap datasets, archived once `tools/libsort` has built the library (see `assets/README.md`) |
 | `assets/mixamo_todo/`, `assets/meshy_todo/` | inboxes for new downloads; keepers enter `game_ready` through `assets/plan/library.tsv` |
@@ -569,7 +575,8 @@ the exact fit.
 
 ## Adding characters and clips
 
-- **Clips:** drop FBX files into `assets/game_ready/` and re-run the converter. From Mixamo,
+- **Clips:** drop FBX files into `assets/game_ready/` and re-run the converter. A stretch of a long take is a
+  line in `assets/takes/cuts.tsv` instead: `loop` closes it, and it faces forward however he stood. From Mixamo,
   "Without Skin" downloads are enough (only the skeleton is used). A file with
   several takes becomes one `<name>_<take>.anim` per take; an empty take beside a
   real one (some Mixamo files carry a still "Take 001") is skipped. Clips from other

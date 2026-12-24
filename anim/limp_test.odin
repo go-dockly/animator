@@ -129,6 +129,47 @@ limp_bones_follow :: proc(t: ^testing.T) {
 	}
 }
 
+// Falling, his lower half flung round: the waist lets it go only so far against the chest, and
+// that neither shoves him aside nor makes him spin faster.
+@(test)
+waist_twists_only_so_far :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+	context.allocator = context.temp_allocator
+	clips := []Clip{man_clip("stands")}
+	rig := man_rig(clips)
+	a := Animator{rig = &rig, position = {0, 100, 0}}
+	animator_play_clip(&a, 0, false)
+	limp_start(&a)
+	a.limp.floor = -1000
+	middle :: proc(p: [Limp_Point][3]f32) -> (m: [3]f32) {
+		heavy: f32
+		for v, i in p {
+			m += v / LIMP_LIGHT[i]
+			heavy += 1 / LIMP_LIGHT[i]
+		}
+		return m / heavy
+	}
+	for point in ([?]Limp_Point{.Left_Hip, .Right_Hip, .Belly, .Left_Knee, .Right_Knee, .Left_Kneecap, .Right_Kneecap, .Left_Ankle, .Right_Ankle, .Left_Toe, .Right_Toe}) {
+		a.limp.v[point] = linalg.cross([3]f32{0, 14, 0}, a.limp.p[point] - a.limp.p[.Hips])
+	}
+	drift := middle(a.limp.v)
+	for &v in a.limp.v do v -= drift
+	from := middle(a.limp.p)
+	most: f32
+	for i in 1 ..= 60 {
+		limp_update(&a, 1.0 / 60)
+		p := a.limp.p
+		back := linalg.normalize0(p[.Chest] - p[.Hips])
+		low, high := p[.Left_Hip] - p[.Right_Hip], p[.Left_Shoulder] - p[.Right_Shoulder]
+		low, high = linalg.normalize0(low - back * linalg.dot(low, back)), linalg.normalize0(high - back * linalg.dot(high, back))
+		most = max(most, math.acos(clamp(linalg.dot(low, high), -1, 1)))
+		off := middle(p) - from
+		testing.expectf(t, math.sqrt(off.x * off.x + off.z * off.z) < 0.01, "shoved to %v after %d steps", off, i)
+	}
+	testing.expectf(t, most > 0.4 && most < LIMP_TWIST + 0.2, "twisted by %.2f", most)
+	whole(t, &a, "after twisting")
+}
+
 @(test)
 hangs_by_his_wrists :: proc(t: ^testing.T) {
 	defer free_all(context.temp_allocator)

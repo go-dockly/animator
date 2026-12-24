@@ -104,8 +104,8 @@
     "crouch_pistol_reload":          { "from": "stand_pistol_walk_reload", "legs": "kneel_pistol_aim_idle" },
     // Dragging: down for the wrists, stooped, backwards in short steps. haul.odin has the hands.
     "stand_unarmed_drag_body_take":  { "from": "stand_unarmed_search_ground", "trim": [0.9, 3.0] },
-    "stand_unarmed_drag_body_hold":  { "from": "stand_unarmed_walk_injured_back", "trim": [0, 0.1] },
-    "stand_unarmed_drag_body_walk":  { "from": "stand_unarmed_walk_injured_back", "travel": "feet" },
+    "stand_unarmed_drag_body_rise":  { "from": "stand_unarmed_drag_heavy_take", "trim": [1.5, 3.6] },
+    "stand_unarmed_drag_body_hold":  { "from": "stand_unarmed_drag_heavy_walk", "trim": [0, 0.1] },
     // A body on to the shoulder the way a weightlifter does it: down for it, up with it to the
     // hips; under it, and up again with the weight on him. Off it: down with it, and lay it there.
     "stand_unarmed_shoulder_take":   { "from": "stand_unarmed_lift_to_shoulders", "trim": [5.0, 7.05] },
@@ -119,6 +119,7 @@
     "stand_unarmed_hostage_held_2":  { "from": "stand_unarmed_victim_hostage", "trim": [1.4, 0] },
     "stand_unarmed_hostage_back":    { "from": "stand_unarmed_victim_hostage", "trim": [2.0, 0], "legs": "stand_unarmed_walk_back" },
     "stand_unarmed_hostage_shoved":  { "from": "stand_unarmed_stumble_2", "trim": [0.4, 0] },
+    "crouch_unarmed_lockpick":       { "from": "stand_unarmed_lockpick", "legs": "crouch_unarmed_idle" },
     "lie_unarmed_wounded_bandaged":  { "from": "lie_unarmed_wounded_writhe", "trim": [0, 4.5333] },
     // How he hangs in the arms, a moment of being laid down.
     "air_unarmed_victim_carried":    { "from": "air_unarmed_victim_put_down", "trim": [1.5, 1.6] },
@@ -186,6 +187,33 @@
       "victim": { "clip": "lie_unarmed_victim_revive", "at": [0, -0.12], "from": "@death.front", "then": "@patched", "lies": 0.7 },
       "blend": 0.4,
       "events": { "breath": 3.0, "wakes": 7.4 }
+    },
+    // Two people recorded together (CMU), so nothing here is placed by hand.
+    // Led off by the elbow, and dragged off by the arm, his heels dug in
+    // (45 cm closer than they stood, for longer hands; CMU's files are in centimetres).
+    "lead_prisoner": {
+      "attacker": { "clip": "stand_unarmed_lead_prisoner_attacker", "from": "@guard_idle", "then": "@guard_idle" },
+      "victim": { "clip": "stand_unarmed_lead_prisoner_victim", "from": "@guard_idle", "then": "@guard_idle" },
+      "contacts": [ { "hold": "attacker.right_hand", "on": "victim.LeftForeArm", "from": 0.2, "to": 2.3, "gap": 0.08 } ]
+    },
+    "haul_prisoner": {
+      "attacker": { "clip": "stand_unarmed_escort_prisoner", "from": "@guard_idle", "then": "@guard_idle" },
+      "victim": { "clip": "stand_unarmed_haul_prisoner_victim", "at": [0, -45], "from": "@guard_idle", "then": "@guard_idle" },
+      "contacts": [ { "hold": "attacker.right_hand", "on": "victim.RightHand", "from": 1.3, "to": 4.8, "gap": 0.06 } ]
+    },
+    // Off duty: one tells a story, one hands the bottle on, two have words.
+    "guards_chat": {
+      "attacker": { "clip": "stand_unarmed_chat_attacker", "from": "@guard_idle", "then": "@guard_idle" },
+      "victim": { "clip": "stand_unarmed_chat_victim", "from": "@guard_idle", "then": "@guard_idle" }
+    },
+    "guards_bottle": {
+      "attacker": { "clip": "stand_unarmed_share_bottle_attacker", "from": "@guard_idle", "then": "@guard_idle" },
+      "victim": { "clip": "stand_unarmed_share_bottle_victim", "from": "@guard_idle", "then": "@guard_idle" },
+      "events": { "pass": 2.5 }
+    },
+    "guards_quarrel": {
+      "attacker": { "clip": "stand_unarmed_quarrel_attacker", "from": "@guard_idle", "then": "@guard_idle" },
+      "victim": { "clip": "stand_unarmed_quarrel_victim", "from": "@guard_idle", "then": "@guard_idle" }
     },
     // From behind, an arm round his neck and the pistol at his head. Centred one by one: "at" has
     // the forearm under his chin, where his hands go for it.
@@ -336,7 +364,7 @@
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "stretch": {
-          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch", "stand_unarmed_guard_search_pockets"], "loop": false, "interruptible": true,
+          "clip": ["stand_unarmed_guard_stretch", "stand_unarmed_guard_stretch_2", "stand_unarmed_stretch", "stand_unarmed_guard_search_pockets", "stand_unarmed_guard_yawn"], "loop": false, "interruptible": true,
           "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.3 } ]
         },
         "smoke": {
@@ -1174,6 +1202,38 @@
         "lie": { "clip": "lie_unarmed_wounded_writhe", "loop": true, "interruptible": true, "next": [ { "to": "done", "on": "helped" } ] }
       }
     },
+    // Held at gunpoint. "down" sends him to the ground, "run" is his chance.
+    "surrender": {
+      "start": "hands_go_up",
+      "interrupts": [
+        { "to": "@death.front", "on": "kill_front", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.back", "on": "kill_back", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.left", "on": "kill_left", "align": "horizontal", "blend": 0.12 },
+        { "to": "@death.right", "on": "kill_right", "align": "horizontal", "blend": 0.12 }
+      ],
+      "states": {
+        "hands_go_up": { "clip": "stand_unarmed_surrender_enter", "loop": false, "interruptible": true, "next": [ { "to": "hands_up", "on": "end", "align": "horizontal", "blend": 0.4 } ] },
+        "hands_up": {
+          "clip": "stand_unarmed_hands_up", "loop": true, "interruptible": true,
+          "next": [
+            { "to": "down", "on": "down", "align": "horizontal", "blend": 0.4 },
+            { "to": "@guard_flee", "on": "run", "align": "horizontal", "heading": "body", "blend": 0.3 }
+          ]
+        },
+        "down": { "clip": "stand_unarmed_hands_up_to_sit", "loop": false, "next": [ { "to": "done", "on": "end" } ] }
+      }
+    },
+    // A guard at his meal: "alert" and he is up and round to it, whatever was behind him.
+    "guard_meal": {
+      "start": "eat",
+      "states": {
+        "eat": {
+          "clip": "sit_unarmed_guard_eat", "loop": true,
+          "next": [ { "to": "jump_up", "on": "alert", "align": "horizontal", "blend": 0.3 } ]
+        },
+        "jump_up": { "clip": "sit_unarmed_guard_eat_startled", "loop": false, "next": [ { "to": "@guard_flee", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.3 } ] }
+      }
+    },
     // Seen to, he gets up and favours the leg: "walk" and "halt", "recovered" ends it.
     "patched": {
       "start": "up",
@@ -1188,7 +1248,8 @@
     "drag": {
       "start": "take",
       "states": {
-        "take": { "clip": "stand_unarmed_drag_body_take", "loop": false, "next": [ { "to": "hold", "on": "end", "align": "horizontal", "blend": 0.7 } ] },
+        "take": { "clip": "stand_unarmed_drag_body_take", "loop": false, "next": [ { "to": "rise", "on": "end", "align": "horizontal", "blend": 0.6 } ] },
+        "rise": { "clip": "stand_unarmed_drag_body_rise", "loop": false, "next": [ { "to": "hold", "on": "end", "align": "horizontal", "blend": 0.3 } ] },
         "hold": {
           "clip": "stand_unarmed_drag_body_hold", "loop": false,
           "next": [
@@ -1197,7 +1258,7 @@
           ]
         },
         "walk": {
-          "clip": "stand_unarmed_drag_body_walk", "loop": true,
+          "clip": "stand_unarmed_drag_heavy_walk", "loop": true,
           "next": [
             { "to": "hold", "on": "halt", "align": "horizontal", "blend": 0.3 },
             { "to": "let_go", "on": "drop", "align": "horizontal", "blend": 0.35 }

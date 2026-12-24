@@ -327,6 +327,8 @@ stand_unarmed_carry_stretcher_walk	rename	assets/game_ready/walk_stretcher_beare
 stand_unarmed_carry_walk_stop	rename	assets/game_ready/walk_carry_stop.fbx	-	-
 stand_unarmed_chase_uppercut_attacker	copy	assets/mixamo_todo/Attacker_Chase_Down_Give_Surprise_Uppercut.fbx	stand_unarmed_alarmed	-
 stand_unarmed_chase_uppercut_victim	copy	assets/mixamo_todo/Victim_Chased_Down_Given_Surprise_Uppercut.fbx	stand_unarmed_alarmed	-
+stand_unarmed_chat_attacker	copy	assets/todo/cmu/pair/pair_talk_gesture_a.fbx	-	one tells a story; recorded together
+stand_unarmed_chat_victim	copy	assets/todo/cmu/pair/pair_talk_gesture_b.fbx	-	the other of chat
 stand_unarmed_civil_cower	copy	assets/mixamo_todo/Slowly_Backing_Away_In_Fear.fbx	stand_unarmed_civil_cower	-
 stand_unarmed_civil_cower_2	copy	assets/mixamo_todo/Crying_And_Rubbing_Eyes.fbx	stand_unarmed_civil_cower	-
 stand_unarmed_civil_idle	copy	assets/mixamo_todo/Happy_Idle_Variation_1.fbx	stand_unarmed_civil_idle	-
@@ -439,6 +441,7 @@ stand_unarmed_guard_watch_2	copy	assets/mixamo/Looking_Off_Into_The_Distance.fbx
 stand_unarmed_guard_wipe_sweat	copy	assets/mixamo/Wiping_Sweat_Idle.fbx	-	-
 stand_unarmed_handshake	copy	assets/mixamo/2_People_Shaking_Hands_Part_1_-_Female.fbx	-	-
 stand_unarmed_handshake_2	copy	assets/mixamo/2_People_Shaking_Hands_Part_2_-_Male.fbx	-	-
+stand_unarmed_haul_prisoner_victim	copy	assets/todo/cmu/pair/pair_pull_resist_1_a.fbx	-	digs his heels in; recorded together with stand_unarmed_escort_prisoner
 stand_unarmed_headbutt	rename	assets/game_ready/fight_head.fbx	-	check
 stand_unarmed_hit_back	copy	assets/mixamo_todo/Getting_Hit_From_Back.fbx	stand_unarmed_hit_back	-
 stand_unarmed_hit_back_2	copy	assets/mixamo_todo/Large_Hit_Reaction_From_The_Back.fbx	stand_unarmed_hit_back	-
@@ -506,10 +509,14 @@ stand_unarmed_knocked_out_4	copy	assets/mixamo_todo/Knocked_Out_Falling_To_Back.
 stand_unarmed_knocked_out_5	copy	assets/mixamo_todo/Turn_To_Getting_Knocked_Unconscious.fbx	stand_unarmed_distract_knock	-
 stand_unarmed_knockout_behind	copy	assets/mixamo_todo/Attacker_Brutal_Assassination_With_Pipe.fbx	stand_unarmed_knockout_behind	-
 stand_unarmed_laugh	copy	assets/mixamo/Laughing_Standing.fbx	-	-
+stand_unarmed_lead_prisoner_attacker	copy	assets/todo/cmu/pair/pair_lead_by_arm_a.fbx	stand_unarmed_hands_bound_walk	led by the arm; recorded together
+stand_unarmed_lead_prisoner_victim	copy	assets/todo/cmu/pair/pair_lead_by_arm_b.fbx	-	the other of lead_prisoner
 stand_unarmed_leg_sweep	copy	assets/mixamo_todo/Front_Leg_Sweep.fbx	stand_unarmed_sweep_floor	one-shot
 stand_unarmed_lift_to_shoulders	copy	assets/mixamo/Clean_And_Jerk_Workout.fbx	-	a barbell, 5 - 9 s: a body on to the shoulder
 stand_unarmed_look_around_nervous	rename	assets/game_ready/look_around_nervous.fbx	-	-
 stand_unarmed_look_back	rename	assets/game_ready/look_over_shoulder.fbx	-	-
+stand_unarmed_march_attacker	copy	assets/todo/cmu/pair/pair_march_soldiers_1_a.fbx	-	side by side in step; recorded together
+stand_unarmed_march_victim	copy	assets/todo/cmu/pair/pair_march_soldiers_1_b.fbx	-	the other of march
 stand_unarmed_open_cabinet	copy	assets/mixamo/Opening_Cabinet_Door.fbx	-	-
 stand_unarmed_patrol_walk	copy	assets/CMU/locomotion/walk/walk_slow_02.fbx	stand_unarmed_patrol_walk	-
 stand_unarmed_peek_aim	rename	assets/game_ready/peek_aim.fbx	-	starts facing away (174 deg)
@@ -540,6 +547,8 @@ stand_unarmed_push_heavy_stop	copy	assets/mixamo/Stop_Pushing_A_Heavy_Object.fbx
 stand_unarmed_push_heavy_walk	copy	assets/mixamo/Pushing_A_Heavy_Object.fbx	stand_unarmed_push_heavy	in place: "travel": "feet" in chains.json
 stand_unarmed_push_wheelbarrow_turn	copy	assets/mixamo_todo/Walk_Turn_With_An_Empty_Wheelbarrow.fbx	stand_unarmed_push_cart	one-shot
 stand_unarmed_put_on_cap	copy	assets/CMU/daily/dress_cap.fbx	stand_unarmed_stash_uniform	-
+stand_unarmed_quarrel_attacker	copy	assets/todo/cmu/pair/pair_quarrel_2_a.fbx	-	two of them arguing; recorded together
+stand_unarmed_quarrel_victim	copy	assets/todo/cmu/pair/pair_quarrel_2_b.fbx	-	the other of quarrel
 stand_unarmed_radio_talk	copy	assets/mixamo_todo/Male_Talking_On_The_Cell_Phone.fbx	stand_unarmed_radio_talk	-
 stand_unarmed_raise_alarm	copy	assets/mixamo_todo/Stepping_Forward_And_Yelling_Out.fbx	stand_unarmed_raise_alarm	-
 stand_unarmed_raise_alarm_2	copy	assets/mixamo_todo/Yelling_In_Anger.fbx	stand_unarmed_raise_alarm	-
@@ -550,6 +559,7 @@ stand_unarmed_roll_fwd_2	copy	assets/mixamo_todo/Big_Jump_To_Roll.fbx	stand_unar
 stand_unarmed_roll_fwd_3	copy	assets/mixamo_todo/Falling To Roll.fbx	stand_unarmed_roll_fwd	-
 stand_unarmed_roll_to_cover	copy	assets/meshy_todo/Roll_Behind_Cover.fbx	stand_unarmed_roll_to_cover	-
 stand_unarmed_rummage	copy	assets/mixamo/Reaching_To_Rummage_Through_Items.fbx	-	-
+stand_unarmed_run_blast	copy	assets/todo/rokoko/mocap/run_to_blast.fbx	stand_unarmed_death_run	thrown off his feet while running
 stand_unarmed_run_evade	copy	assets/mixamo/Clumsily_Running_To_Evade_A_Threat.fbx	-	-
 stand_unarmed_run_fwd_1	rename	assets/game_ready/run_1.fbx	-	-
 stand_unarmed_run_fwd_2	rename	assets/game_ready/run_2.fbx	-	-
@@ -577,6 +587,8 @@ stand_unarmed_run_turn_right_90	copy	assets/meshy_todo/Run_Sharp_Turn_Right.fbx	
 stand_unarmed_salute	rename	assets/game_ready/give_salute.fbx	-	-
 stand_unarmed_search_area	copy	assets/mixamo_todo/Searching_The_Top_Drawer_Of_A_File_Cabinet.fbx	stand_unarmed_search_area	-
 stand_unarmed_search_ground	copy	assets/mixamo/Squatting_Down_To_Gather_Objects.fbx	-	-
+stand_unarmed_share_bottle_attacker	copy	assets/todo/cmu/pair/pair_pass_soda_a.fbx	-	drinks and passes it on; recorded together
+stand_unarmed_share_bottle_victim	copy	assets/todo/cmu/pair/pair_pass_soda_b.fbx	-	the other of share_bottle
 stand_unarmed_shoulder_throw_attacker	rename	assets/game_ready/throw_shoulder_attacker.fbx	-	pair with _victim: later a scene folder
 stand_unarmed_shoulder_throw_victim	rename	assets/game_ready/throw_shoulder_victim.fbx	-	pair with _attacker
 stand_unarmed_sit_drink	copy	assets/mixamo/Having_A_Seat_And_Drinking_A_Canned_Beverage.fbx	-	-

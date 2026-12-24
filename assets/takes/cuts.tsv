@@ -1,0 +1,37 @@
+name	take	from	to	plays	note
+stand_unarmed_surrender_enter	robbery_held_up	9.5	11.4	once	both hands up
+stand_unarmed_hands_up	robbery_held_up	26.6	30.8	loop	-
+stand_unarmed_hands_up_to_sit	robbery_held_up	31.0	36.4	once	down on the floor
+kneel_unarmed_tied_idle	execution_killed	2.2	7.2	loop	hands on his back
+kneel_unarmed_tied_shot	execution_killed	7.4	11.5	once	-
+stand_knife_idle	knife_fight	6.6	9.4	loop	-
+stand_knife_lunge	knife_fight	10.2	12.4	once	-
+stand_unarmed_binoculars_raise	film_camera	0.5	2.4	once	a film camera; backwards he lowers it
+stand_unarmed_binoculars	film_camera	2.6	8.8	loop	a film camera
+stand_unarmed_drag_heavy_take	drag_heavy	0.6	4.2	once	-
+stand_unarmed_drag_heavy_walk	drag_heavy	5.4	8.8	loop	-
+sit_unarmed_guard_eat	something_behind_me	4.0	12.0	loop	-
+sit_unarmed_guard_eat_startled	something_behind_me	17.4	23.4	once	there is something behind him: jumps up and turns round
+sit_unarmed_play_cards	playing_cards	6.0	19.0	loop	-
+sit_unarmed_rowboat	rowing	14.0	20.0	loop	-
+sit_unarmed_read_paper	read_book	1.0	17.0	loop	turns a page
+stand_unarmed_door_close	close_door	2.4	5.9	once	-
+stand_unarmed_sweep_floor	sweeping	1.0	9.0	loop	-
+stand_unarmed_chop_wood	chop_wood	0.9	2.9	loop	-
+stand_unarmed_guard_look_far	guard_look_far	10.5	17.0	loop	hand over his eyes
+stand_unarmed_officer_yell	bad_cop	22.4	28.2	once	leans over a table
+stand_unarmed_take_off_helmet	take_off_helmet	3.2	10.6	once	backwards he puts it on
+kneel_unarmed_treat	we_need_a_medic	21.4	27.4	loop	hands on the wounded man
+kneel_unarmed_call_medic	we_need_a_medic	11.6	21.0	once	waves for help
+stand_unarmed_death_slow	dying_on_battlefield	1.8	7.0	once	sinks down on his back
+lie_unarmed_wounded_reach	dying_on_battlefield	8.0	14.6	loop	reaches up for help
+crouch_pistol_cover_enter	pistol_behind_cover	0.4	2.8	once	-
+crouch_pistol_cover_idle	pistol_behind_cover	3.0	5.6	loop	-
+crouch_pistol_cover_fire	pistol_behind_cover	6.0	11.2	once	-
+stand_rifle_guard_check_papers	checking_papers	7.6	21.8	once	takes them, reads, gives them back
+stand_unarmed_show_papers	passing_checkpoint	9.8	19.8	once	hands them over, gets them back
+stand_rifle_guard_radio	check_comms	12.6	22.6	once	-
+stand_unarmed_idle_cold	emote_cold	1.6	8.4	loop	-
+stand_unarmed_blinded	blindfold_tag_a	0.8	12.4	loop	gropes about
+stand_unarmed_lockpick	screw	3.4	8.8	loop	a screwdriver
+stand_unarmed_guard_yawn	stretch_yawn	0.1	0	once	both arms out

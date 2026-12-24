@@ -312,7 +312,7 @@ key_range :: proc(stack: ^fbx.Anim_Stack) -> (begin, end: f64, ok: bool) {
 // sit in the pose, where crossfades into and out of the clip show it. Sideways
 // movement off the line of travel stays on the bones either way.
 @(private)
-root_track :: proc(frames: []Pose64, nf, nb, root_bone: int, fps: f64) -> (root: []V, loops: bool) {
+root_track :: proc(frames: []Pose64, nf, nb, root_bone: int, fps: f64, closed := false) -> (root: []V, loops: bool) {
 	root = make([]V, nf, context.temp_allocator)
 	first := frames[root_bone].t
 	last := frames[(nf - 1) * nb + root_bone].t
@@ -326,7 +326,7 @@ root_track :: proc(frames: []Pose64, nf, nb, root_bone: int, fps: f64) -> (root:
 		d := abs(q0.x * q1.x + q0.y * q1.y + q0.z * q1.z + q0.w * q1.w)
 		angle += 2 * math.acos(min(d, 1))
 	}
-	loops = math.to_degrees(angle / f64(nb)) < LOOP_DEGREES
+	loops = closed || math.to_degrees(angle / f64(nb)) < LOOP_DEGREES
 
 	if loops || dist < MIN_TRAVEL {
 		for f in 0 ..< nf {

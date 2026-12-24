@@ -11,12 +11,14 @@ package anim
 // distances (position based dynamics, in small fixed steps, so a run replays exactly). Four more
 // points, his belly, breastbone and kneecaps, tell his front from his back. Joints have rough
 // limits, and those are distances as well: the knee's lies between kneecap and ankle. (Turning a
-// joint back by its angle needs something to push against, or he starts to spin.) The pose he
+// joint back by its angle needs something to push against, or he starts to spin.) Only the waist
+// has an angle, how far it twists, and there the two halves of him push against each other. The pose he
 // went limp in gives every bone its twist; the joints only turn it.
 //
 // Pins hold joints to places: that is how he is dragged and carried (haul.odin). Ground is
 // Animator.ground, or flat at his feet. He runs into nothing else but the capsules he is given.
 
+import "core:math"
 import "core:math/linalg"
 
 Limp_Point :: enum u8 {
@@ -99,7 +101,7 @@ LIMP_LINKS := [?]Limp_Link {
 	{.Chest, .Neck, 1, 1}, {.Chest, .Left_Shoulder, 1, 1}, {.Chest, .Right_Shoulder, 1, 1},
 	{.Neck, .Left_Shoulder, 1, 1}, {.Neck, .Right_Shoulder, 1, 1}, {.Left_Shoulder, .Right_Shoulder, 1, 1},
 	{.Chest, .Breastbone, 1, 1}, {.Neck, .Breastbone, 1, 1}, {.Left_Shoulder, .Breastbone, 1, 1}, {.Right_Shoulder, .Breastbone, 1, 1},
-	// The back between them bends, forward most, and twists a little.
+	// The back between them bends, forward most. How far it twists no distance tells: limp_waist.
 	{.Hips, .Chest, 0.9, 1}, {.Hips, .Neck, 0.7, 1.01}, {.Belly, .Breastbone, 0.5, 1.15},
 	{.Left_Hip, .Chest, 0.75, 1.08}, {.Right_Hip, .Chest, 0.75, 1.08},
 	{.Left_Hip, .Left_Shoulder, 0.7, 1.08}, {.Right_Hip, .Right_Shoulder, 0.7, 1.08},
@@ -130,6 +132,8 @@ LIMP_STIFF    :: 9    // how fast joints stop swinging against each other, a sec
 LIMP_FASTEST  :: 8    // metres a second
 LIMP_SHRUG    :: 0.2  // how much of a link's length comes back a second where it was off
 LIMP_PUSH     :: 0.8  // metres a second at which he is pushed out of what he is in already
+LIMP_TWIST    :: 0.7  // radians the chest turns against the pelvis
+LIMP_UNWIND   :: 1.5  // radians a second at most that it is turned back, each round
 LIMP_REST     :: 0.06 // metres a second under which he counts as still
 LIMP_ASLEEP   :: 0.5  // seconds of that until he isn't moved any more
 
@@ -139,6 +143,7 @@ Limp :: struct {
 	p, v:  [Limp_Point][3]f32, // world
 	still: f32, // seconds
 	floor: f32, // his feet's height as he went limp, for flat ground
+	twist: f32, // radians his waist may twist, more where he went limp past it
 	lies:  [len(LIMP_LINKS)][2]f32, // the links' limits, wider where he went limp past them
 }
 
@@ -223,6 +228,8 @@ limp_start :: proc(a: ^Animator) -> bool {
 	pose := animator_pose(a)
 	l.p = limp_points(a, pose)
 	limp_lies(&l, b, 0)
+	twist, _ := limp_twist(l.p)
+	l.twist = max(LIMP_TWIST, abs(twist))
 	a.limp = l
 	return true
 }
@@ -241,6 +248,57 @@ limp_lies :: proc(l: ^Limp, b: ^Limp_Body, dt: f32) {
 			lo, hi := min(is, link.lo), max(is, link.hi)
 			l.lies[i] = {lo, hi} if dt == 0 else {max(lo, l.lies[i][0]), min(hi, l.lies[i][1])}
 		}
+	}
+}
+
+// How far his chest is turned against his pelvis about the back, radians, and the back's direction.
+@(private = "file")
+limp_twist :: proc(p: [Limp_Point][3]f32) -> (angle: f32, back: [3]f32) {
+	back = linalg.normalize0(p[.Chest] - p[.Hips])
+	flat :: proc(v, n: [3]f32) -> [3]f32 {return linalg.normalize0(v - n * linalg.dot(v, n))}
+	low, high := flat(p[.Left_Hip] - p[.Right_Hip], back), flat(p[.Left_Shoulder] - p[.Right_Shoulder], back)
+	return math.atan2(linalg.dot(linalg.cross(low, high), back), linalg.dot(low, high)), back
+}
+
+// Turn pelvis and chest back towards each other where they are twisted too far: each about the
+// middle of its weight, and the lighter to turn the more, so neither moves nor spins him.
+@(private = "file")
+limp_waist :: proc(l: ^Limp, light: ^[Limp_Point]f32, most: f32) {
+	twist, back := limp_twist(l.p)
+	off := clamp(twist - clamp(twist, -l.twist, l.twist), -most, most)
+	if off == 0 do return
+	halves := [2][5]Limp_Point{{.Hips, .Left_Hip, .Right_Hip, .Belly, .Belly}, {.Chest, .Neck, .Left_Shoulder, .Right_Shoulder, .Breastbone}}
+	middle: [2][3]f32
+	eases: [2]f32 // how easily it turns; 0 where it is held
+	for half, k in halves {
+		half := half
+		points := half[:4 if k == 0 else 5]
+		heavy, hard: f32
+		held := false
+		for q in points {
+			if light[q] == 0 {
+				held = true
+				break
+			}
+			heavy += 1 / light[q]
+			middle[k] += l.p[q] / light[q]
+		}
+		if held do continue
+		middle[k] /= heavy
+		for q in points {
+			d := l.p[q] - middle[k]
+			d -= back * linalg.dot(d, back)
+			hard += linalg.dot(d, d) / light[q]
+		}
+		if hard > 1e-9 do eases[k] = 1 / hard
+	}
+	if eases[0] + eases[1] == 0 do return
+	for half, k in halves {
+		if eases[k] == 0 do continue
+		half := half
+		by := off * eases[k] / (eases[0] + eases[1]) * (1 if k == 0 else -1)
+		turn := linalg.quaternion_angle_axis_f32(by, back)
+		for q in half[:4 if k == 0 else 5] do l.p[q] = middle[k] + linalg.mul(turn, l.p[q] - middle[k])
 	}
 }
 
@@ -296,6 +354,7 @@ limp_update :: proc(a: ^Animator, dt: f32, pins: []Limp_Pin = nil, round: []Caps
 				l.p[link.a] += d * light[link.a]
 				l.p[link.b] -= d * light[link.b]
 			}
+			limp_waist(l, &light, LIMP_UNWIND * h)
 			for c in round do limp_keep_out(l, &light, c, LIMP_PUSH * h)
 			for &p, i in l.p {
 				if light[i] == 0 || LIMP_RADIUS[i] == 0 do continue
@@ -326,6 +385,8 @@ limp_update :: proc(a: ^Animator, dt: f32, pins: []Limp_Pin = nil, round: []Caps
 		}
 	}
 	limp_lies(l, b, dt)
+	twist, _ := limp_twist(l.p)
+	l.twist = clamp(abs(twist), LIMP_TWIST, l.twist)
 	fastest: f32
 	for v in l.v do fastest = max(fastest, linalg.length(v))
 	l.still = l.still + dt if fastest < LIMP_REST && len(pins) == 0 else 0
