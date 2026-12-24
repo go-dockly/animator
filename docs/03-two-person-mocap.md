@@ -264,4 +264,4 @@ that moment, less where the victim's body is.
   [MAMMA](https://github.com/toyxyz/toyxyz_RGBMocap/blob/main/docs/MAMMA.md),
   [PromptHMR](https://github.com/toyxyz/toyxyz_RGBMocap/blob/main/docs/models/PROMPTHMR.md),
   [third-party notices](https://github.com/toyxyz/toyxyz_RGBMocap/blob/main/THIRD_PARTY_NOTICES.md)
-- `anim/scene.odin` for everything a scene can say; `shotlist.md` for the solo moves still missing.
+- `anim/scene.odin` for everything a scene can say; `docs/05-missing-clips.md` for what to film.

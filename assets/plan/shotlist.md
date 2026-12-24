@@ -10,6 +10,8 @@ Worked out from the library itself (`library.tsv`): a slot counts as covered whe
 | missing everywhere | 18 | 114 |
 | dog: needs a quadruped skeleton | 6 | 17 |
 
+To film, work from `docs/05-missing-clips.md`: shorter, by props, without what can be made from other clips.
+
 Try Meshy with the search phrase first; what it doesn't have goes to the studio. *(extra)* marks a
 slot beyond the Commandos 2 core. One peek, cover-sneak, strafe or wall-climb clip serves both sides:
 the other is its mirror (`Tune.mirror`), so record one side only.

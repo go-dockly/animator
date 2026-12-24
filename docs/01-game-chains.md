@@ -19,7 +19,7 @@ loved for readable, characterful animation seen from far above; honour that.
 `stand_unarmed_death_back_1` .. `_5`, `prone_unarmed_crawl_back`. Takes with a trailing
 number form pools. `assets/plan/slots.tsv` maps 375 gameplay slots (167 core) to clips:
 133 core slots are covered. `assets/plan/shotlist.md` lists what is missing, grouped into
-studio capture sessions. The raw datasets (CMU, Rokoko, Mixamo/Meshy inboxes) are archived
+studio capture sessions; `docs/05-missing-clips.md` is what of it really has to be filmed. The raw datasets (CMU, Rokoko, Mixamo/Meshy inboxes) are archived
 off-repo; `assets/plan/library.tsv` records where every clip came from.
 
 **Engine (package `anim`).**
@@ -138,7 +138,14 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    carried (`stand_unarmed_carry_body_drop` with `air_unarmed_victim_put_down`, one recording), the hostage
    (`stand_pistol_hostage_take`, `_hold`, `_release` with `stand_unarmed_victim_hostage`), and dragging
    (`stand_unarmed_pull_heavy`, `_walk`, `_stop`). Not in Mixamo at all: cutting wire, tying up, binoculars,
-   a yawn, the dog.
+   a yawn, the dog: `docs/05-missing-clips.md` is the list to film from.
+10. **The man in his arms.** Pick a body up, carry it, lay it down.
+   *Done:* scenes `lift_body` and `put_down`, chains `carry` and `carried`, `anim/carry.odin`. New for scenes:
+   `"reverse"` (one recording, both ways), `"lies"` (he stays as he fell until he is touched, the stage laid along his
+   body), `"to_ground"` (it was filmed on a bed; the carrier's back and arms reach the 20 cm lower), `"carried"`,
+   `"speed"`. chaincheck picks him up from every way `death` leaves him, walks, runs and turns with him and lays him
+   down. Not there yet: walls (he sticks out a metre to each side), what happens when the carrier is shot, and a body
+   that is really limp: his arm lies round the carrier's neck, as it was acted. Next: the hostage, whose clips are here.
 
 ## How to work in this repo
 

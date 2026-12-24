@@ -99,6 +99,11 @@
     "stand_rifle_shield":            { "from": "stand_rifle_shield_to_kneel", "trim": [0.93, 0] }, // without the walk before it
     "stand_rifle_death_shot_left":   { "from": "stand_rifle_death_shot_right", "mirror": true },
     // Moves nobody recorded, made from ones somebody did.
+    // The standing man from the hips up on a kneeling one's legs.
+    "crouch_pistol_fire":            { "from": "stand_pistol_fire_2", "legs": "kneel_pistol_aim_idle" },
+    "crouch_pistol_reload":          { "from": "stand_pistol_walk_reload", "legs": "kneel_pistol_aim_idle" },
+    // How he hangs in the arms, a moment of being laid down.
+    "air_unarmed_victim_carried":    { "from": "air_unarmed_victim_put_down", "trim": [1.5, 1.6] },
     "stand_unarmed_carry_body_turn_right": { "from": "stand_unarmed_carry_body_turn_left", "mirror": true, "turn_root_motion": true },
     "stand_unarmed_ready_to_crouch": { "from": "crouch_unarmed_to_stand_2", "reverse": true },
     "crouch_unarmed_to_prone":       { "from": "prone_unarmed_to_crouch", "reverse": true },
@@ -147,6 +152,30 @@
       "attacker": { "clip": "stand_unarmed_kill_knife_behind", "from": "@commando_crouch.idle", "then": "@hit.ready" },
       "victim": { "clip": "stand_unarmed_victim_knife_behind", "at": [0.05, 1.75], "from": "@guard_idle" },
       "events": { "grab": 1.3, "cut": 4.3, "drop": 4.8 }
+    },
+    // One recording, played backwards to pick him up. Centred one by one, so "at" is fitted: his
+    // knees over the left hand, his back over the right. It was a bed they laid him on, 20 cm high:
+    // "to_ground" takes that out again and the hands follow. He may have fallen on his back or his
+    // face, and lies as he fell until the arms are under him.
+    "lift_body": {
+      "attacker": { "clip": "stand_unarmed_carry_body_drop", "from": "@commando_crouch.idle", "then": "@carry" },
+      "victim": { "clip": "air_unarmed_victim_put_down", "at": [0.04, 0.27], "from": "@death.front", "then": "@carried", "lies": 5.6, "to_ground": true },
+      "start": 1.6, "end": 7.9, "reverse": true, "speed": 1.4, "blend": 0.4, "carried": "after",
+      "contacts": [
+        { "hold": "attacker.left_hand", "on": "victim", "from": 1.6, "to": 5.9 },
+        { "hold": "attacker.right_hand", "on": "victim", "from": 1.6, "to": 5.9 }
+      ],
+      "events": { "touch": 5.6, "up": 2.5 }
+    },
+    "put_down": {
+      "attacker": { "clip": "stand_unarmed_carry_body_drop", "from": "@carry.walk", "then": "@commando_crouch" },
+      "victim": { "clip": "air_unarmed_victim_put_down", "at": [0.04, 0.27], "from": "@carried", "to_ground": true },
+      "start": 1.6, "end": 8.6, "speed": 1.4, "carried": "before",
+      "contacts": [
+        { "hold": "attacker.left_hand", "on": "victim", "from": 1.6, "to": 5.9 },
+        { "hold": "attacker.right_hand", "on": "victim", "from": 1.6, "to": 5.9 }
+      ],
+      "events": { "down": 4.8 }
     }
   },
   "chains": {
@@ -1089,7 +1118,15 @@
         "thrown": { "clip": "stand_rifle_hit_knocked_down", "loop": false, "next": [ { "to": "@soldier_down.prone_up", "on": "end", "align": "horizontal", "heading": "body", "blend": 0.35 } ] }
       }
     },
-    // A man over his arms: stand, walk, run, turn, lay him down.
+    // The man in someone's arms: he hangs there until the scene "put_down" takes him out.
+    "carried": {
+      "start": "held",
+      "states": {
+        "held": { "clip": "air_unarmed_victim_carried", "loop": false, "next": [ { "to": "done", "on": "freed" } ] }
+      }
+    },
+    // A man over his arms: stand, walk, run, turn. He comes there by the scene "lift_body" and out of
+    // it by "put_down"; anim/carry.odin keeps the man on his hands.
     "carry": {
       "start": "idle",
       "states": {
@@ -1100,7 +1137,7 @@
             { "to": "run", "on": "run", "align": "horizontal", "blend": 0.45 },
             { "to": "turn_left", "on": "turn_left", "align": "horizontal", "blend": 0.2 },
             { "to": "turn_right", "on": "turn_right", "align": "horizontal", "blend": 0.2 },
-            { "to": "put_down", "on": "drop", "align": "horizontal", "blend": 0.3 }
+            { "to": "done", "on": "drop" }
           ]
         },
         "walk": {
@@ -1118,8 +1155,7 @@
           ]
         },
         "turn_left": { "clip": "stand_unarmed_carry_body_turn_left", "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.25 } ] },
-        "turn_right": { "clip": "stand_unarmed_carry_body_turn_right", "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.25 } ] },
-        "put_down": { "clip": "stand_unarmed_carry_body_drop", "loop": false, "next": [ { "to": "done", "on": "end" } ] }
+        "turn_right": { "clip": "stand_unarmed_carry_body_turn_right", "next": [ { "to": "idle", "on": "end", "align": "horizontal", "blend": 0.25 } ] }
       }
     },
     // The rifle stays in his hands as he falls. By the side the shot came from, as "death".

@@ -318,6 +318,23 @@ attacker onto his spot; `scene_update` keeps them to each other as the actors we
 IK, until each goes on to his next chain. See `anim/scene.odin`, and `docs/03-two-person-mocap.md` for filming your
 own. In the sandbox: `-scene=pipe_takedown`.
 
+**A man over his arms.** The scene `lift_body` picks a man up wherever and however he fell, `put_down` lays him down;
+in between he hangs on the carrier's hands, whatever the chain `carry` has him do (`anim/carry.odin`):
+
+```odin
+if lifting && !anim.scene_update(&play, dt) {      // the scene lift_body is over: he has him
+    lifting = false
+    anim.carry_start(&carry, &commando, &guard)
+}
+if carrying do anim.carry_update(&carry, dt)       // instead of animator_update for the two
+// fire "walk", "run", "halt", "turn_left", "turn_right" at the commando; to lay him down:
+anim.scene_start(&play, chains, put_down, &commando, &guard) // and no carry_update from here on
+```
+
+Lift him once he lies still, and when the commando is near `scene_spot`. Both scenes are one recording, played
+backwards to lift (`"reverse"`). In the sandbox `-scene=lift_body` walks, runs and turns with him and lays him down;
+`-fire=walk@8,put_down@12` scripts it, `-victim=death.back` has him fall on his face first.
+
 More on the file:
 
 - `"legs": "stand_unarmed_idle_4"` on a clip puts its upper body on another clip's hips and legs: for a gesture
@@ -472,6 +489,7 @@ the exact fit.
 | `anim/clip.odin` | `.anim` loading and saving |
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
+| `anim/carry.odin` | a body in someone's arms, hung on the hands |
 | `anim/travel.odin` | travel for clips downloaded in place, from the feet or the hands |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK |

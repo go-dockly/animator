@@ -817,7 +817,7 @@ panel_scene :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 		mu.pop_id(ctx)
 	}
 	for c in scene.contacts {
-		value_row(ctx, anim.LIMB_NAMES[c.limb], fmt.tprintf("on %s, %.2f - %.2f s", c.on, c.from, c.to))
+		value_row(ctx, anim.LIMB_NAMES[c.limb], fmt.tprintf("on %s, %.2f - %.2f s", c.on if c.on != "" else "him", c.from, c.to))
 	}
 }
 

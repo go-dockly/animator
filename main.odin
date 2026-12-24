@@ -24,7 +24,9 @@
 // -way=90 sends him to his left in the states with ways (anim/ways.odin), -circle=8 round
 // all the ways in eight seconds, facing where he faces.
 // -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
-// Events section does the same with buttons.
+// Events section does the same with buttons. After a scene that leaves a man in the other's
+// arms it takes the flags of the chain "carry" and "put_down" (-scene=lift_body
+// -fire=walk@8,put_down@12); -victim=death.back has him fall another way first.
 package main
 
 import "core:fmt"
@@ -133,6 +135,8 @@ Sandbox :: struct {
 	clip:      int,
 	chain:     int,
 	scene:     int,
+	cues:      [dynamic]anim.Scene_Cue, // -fire, for scenes
+	victim_from: [2]int, // -victim: chain and state, -1 for the scene's own
 	scene_run: anim.Scene_Run,
 	squad:       bool, // four more characters playing the chain beside the run's, each his own man
 	squad_steps: [dynamic][SQUAD]anim.Animator, // one per step of the run
@@ -168,6 +172,7 @@ Args :: struct {
 	has_at:                 bool,
 	seed:                   u64,
 	fire:                   string,
+	victim:                 string,
 	squad:                  bool,
 	way, circle:            f32,
 	scene:                  string,
@@ -186,11 +191,12 @@ parse_args :: proc() -> (a: Args) {
 		case "-at":    a.at, a.has_at = strconv.parse_f32(value)
 		case "-scene": a.scene = value
 		case "-fire":  a.fire = value
+		case "-victim": a.victim = value
 		case "-squad": a.squad = true
 		case "-way":   a.way, _ = strconv.parse_f32(value)
 		case "-circle": a.circle, _ = strconv.parse_f32(value)
 		case "-seed":  a.seed, _ = strconv.parse_u64(value)
-		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -squad -way= -circle= -fire= -clip= -file= -source= -at= -cam=front|side|3/4|high -shot=)", arg)
+		case:          fmt.eprintfln("unknown argument %s (use -chain= -scene= -seed= -squad -way= -circle= -fire= -victim= -clip= -file= -source= -at= -cam=front|side|3/4|high -shot=)", arg)
 		}
 	}
 	return
@@ -269,6 +275,8 @@ main :: proc() {
 	defer anim.run_destroy(&s.run)
 	defer delete(s.squad_steps)
 	defer anim.scene_run_destroy(&s.scene_run)
+	defer delete(s.cues)
+	s.victim_from = -1
 	defer anim.run_options_destroy(&s.opts)
 
 	for c, i in s.clips do if c.name == "idle" do s.clip = i
@@ -284,6 +292,22 @@ main :: proc() {
 		if !found do fmt.eprintfln("no FBX file in %s/ matches %s", s.src_dir, args.file)
 	}
 	if args.scene != "" && s.chains != nil {
+		if args.fire != "" do for part in strings.split(args.fire, ",", context.temp_allocator) {
+			name, _, at := strings.partition(part, "@")
+			if t, ok := strconv.parse_f32(at); ok do append(&s.cues, anim.Scene_Cue{t, name})
+			else do fmt.eprintfln("-fire: %q is not flag@seconds", part)
+		}
+		if args.victim != "" {
+			chain, _, state := strings.partition(args.victim, ".")
+			s.victim_from[0] = anim.chain_find(s.chains, chain)
+			if s.victim_from[0] >= 0 {
+				for st, k in s.chains.chains[s.victim_from[0]].states do if st.name == state do s.victim_from[1] = k
+			}
+			if s.victim_from[1] < 0 {
+				fmt.eprintfln("-victim: no state %s", args.victim)
+				s.victim_from = -1
+			}
+		}
 		if i := anim.scene_find(s.chains, args.scene); i >= 0 do select_scene(&s, i)
 		else do fmt.eprintfln("no scene %s", args.scene)
 	}
@@ -475,8 +499,14 @@ select_scene :: proc(s: ^Sandbox, i: int) {
 	tune_reset(s)
 	s.mode, s.scene, s.t, s.held_end = .Scene, i, 0, 0
 	s.playing = true
-	anim.scene_record(&s.scene_run, s.chains, i, &s.rig)
+	cues := s.cues[:]
+	if len(cues) == 0 && s.chains.scenes[i].carried == .After do cues = CARRY_CUES
+	anim.scene_record(&s.scene_run, s.chains, i, &s.rig, cues = cues, victim_from = s.victim_from)
 }
+
+// What he does with the man on his arms unless told otherwise.
+@(rodata)
+CARRY_CUES := []anim.Scene_Cue{{7.5, "walk"}, {10.5, "run"}, {12.5, "halt"}, {13.5, "turn_left"}, {17, "put_down"}}
 
 // The two characters at the timeline's time.
 scene_step :: proc(s: ^Sandbox) -> ^[anim.Role]anim.Animator {

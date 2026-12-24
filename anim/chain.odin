@@ -249,6 +249,8 @@ Json_Role :: struct {
 	clip, then, from: string,
 	at:               [2]f32,
 	facing:           f32, // degrees
+	lies:             f32,
+	to_ground:        bool,
 }
 
 @(private)
@@ -263,6 +265,9 @@ Json_Scene :: struct {
 	attacker, victim: Json_Role,
 	start, end:       f32,
 	blend, settle:    Maybe(f32),
+	speed:            Maybe(f32),
+	reverse:          bool,
+	carried:          string, // "before" or "after"
 	contacts:         []Json_Contact,
 	events:           map[string]f32,
 }
@@ -426,6 +431,30 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		scene.name = strings.clone(sname)
 		scene.blend = js.blend.? or_else 0.25
 		scene.settle = js.settle.? or_else 0.35
+		speed := js.speed.? or_else 1
+		if speed <= 0 {
+			fail(&errors, "scenes: %s: \"speed\" must be more than 0, not %.2f", sname, speed)
+			speed = 1
+		}
+		// Seconds of the recording -> seconds of the scene. A stretch of it that plays backwards
+		// ends where it began.
+		scene_time :: proc(js: Json_Scene, end, speed, t: f32) -> f32 {
+			return (end - t if js.reverse else t - js.start) / speed
+		}
+		end := js.end
+		if i := clip_index(clips, js.attacker.clip); i >= 0 && end <= 0 do end = clip_duration(clips[i])
+		switch js.carried {
+		case "":
+		case "before": scene.carried = .Before
+		case "after":  scene.carried = .After
+		case:          fail(&errors, "scenes: %s: \"carried\" must be before or after, not %q", sname, js.carried)
+		}
+		if js.attacker.lies != 0 || js.attacker.to_ground do fail(&errors, "scenes: %s: \"lies\" and \"to_ground\" are the victim's", sname)
+		if js.victim.lies != 0 {
+			scene.lies = scene_time(js, end, speed, js.victim.lies)
+			if scene.lies <= 0 do fail(&errors, "scenes: %s: \"lies\" %.2f isn't after the start", sname, js.victim.lies)
+			if scene.carried == .Before do fail(&errors, "scenes: %s: he can't lie there and be carried", sname)
+		}
 		if scene.blend < 0 || scene.settle < 0 do fail(&errors, "scenes: %s: negative blend or settle", sname)
 		if sname in file.chains {
 			fail(&errors, "scenes: %s: there is a chain of that name, and the scene makes one", sname)
@@ -434,6 +463,7 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		jc := Json_Chain{start = "attacker"}
 		jc.states = make(map[string]Json_State, context.temp_allocator)
 		lengths: [Role]f32
+		sink: []f32 // how far "to_ground" lowers the victim at each frame
 		for jr, role in ([Role]Json_Role{.Attacker = js.attacker, .Victim = js.victim}) {
 			i := clip_index(clips, jr.clip)
 			if i < 0 {
@@ -447,7 +477,12 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 				fail(&errors, "scenes: %s: %.2f - %.2f s doesn't fit in the %.2f s of %q", sname, js.start, js.end, clip_duration(src), jr.clip)
 				continue
 			}
-			made, spot, facing := scene_clip(src, fmt.tprintf("%s_%s", sname, ROLE_NAMES[role]), first, last, clip_allocator)
+			made, spot, facing := scene_clip(src, fmt.tprintf("%s_%s", sname, ROLE_NAMES[role]), first, last, js.reverse, clip_allocator)
+			if jr.to_ground {
+				sink = clip_to_ground(&made, context.temp_allocator)
+				if sink == nil do fail(&errors, "scenes: %s: %q never goes down, so there is nothing to put on the ground", sname, jr.clip)
+			}
+			made.fps *= speed
 			lengths[role] = clip_duration(made)
 			append(grow, made)
 			clips = grow[:]
@@ -473,7 +508,8 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 		for c in js.contacts {
 			who, _, what := strings.partition(c.hold, ".")
 			other, _, bone := strings.partition(c.on, ".")
-			sc := Scene_Contact{on = strings.clone(bone), from = c.from - js.start, to = c.to - js.start, gap = c.gap.? or_else 0.08}
+			sc := Scene_Contact{on = strings.clone(bone), from = scene_time(js, end, speed, c.from), to = scene_time(js, end, speed, c.to), gap = c.gap.? or_else 0.08}
+			if js.reverse do sc.from, sc.to = sc.to, sc.from
 			found := false
 			for name, role in ROLE_NAMES do if name == who {
 				for limb_name, limb in LIMB_NAMES do if limb_name == what {
@@ -481,17 +517,29 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 				}
 			}
 			if !found do fail(&errors, "scenes: %s: \"hold\" must be attacker or victim, a dot and left_hand, right_hand, left_foot or right_foot, not %q", sname, c.hold)
-			if found && (other != ROLE_NAMES[.Victim if sc.role == .Attacker else .Attacker] || bone == "") {
+			if found && bone == "" && len(sink) > 0 && sc.role == .Attacker && other == ROLE_NAMES[.Victim] {
+				// when the hands are on him
+			} else if found && (other != ROLE_NAMES[.Victim if sc.role == .Attacker else .Attacker] || bone == "") {
 				fail(&errors, "scenes: %s: \"on\" must be the other one and a bone, like victim.RightHand, not %q", sname, c.on)
 			}
 			if sc.from < 0 || sc.to < sc.from || sc.to > scene.duration + 0.05 do fail(&errors, "scenes: %s: contact %.2f - %.2f s is outside the scene", sname, c.from, c.to)
 			append(&contacts, sc)
 		}
 		scene.contacts = contacts[:]
+		if sink != nil && lengths[.Attacker] > 0 {
+			a := &clips[scene.roles[.Attacker].clip]
+			for &s, f in sink {
+				on: f32
+				for c in contacts do if c.on == "" do on = max(on, contact_weight(c, f32(f) / a.fps))
+				s *= on
+			}
+			clip_reach_down(a, sink)
+		}
 		events := make([dynamic]Scene_Event)
 		for name, time in js.events {
-			if time < js.start || time - js.start > scene.duration do fail(&errors, "scenes: %s: event %q at %.2f s is outside the scene", sname, name, time)
-			append(&events, Scene_Event{strings.clone(name), time - js.start})
+			at := scene_time(js, end, speed, time)
+			if at < 0 || at > scene.duration do fail(&errors, "scenes: %s: event %q at %.2f s is outside the scene", sname, name, time)
+			append(&events, Scene_Event{strings.clone(name), at})
 		}
 		slice.sort_by(events[:], proc(a, b: Scene_Event) -> bool {return a.time < b.time})
 		scene.events = events[:]

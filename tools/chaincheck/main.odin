@@ -361,6 +361,29 @@ check_scene :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, ik: ^anim.Lim
 	fmt.printfln("    hips never closer than %.2f m", near)
 
 	for c in s.contacts {
+		if c.on == "" {
+			// A hand on him, wherever: to the nearest of his bones.
+			apart, at: f32
+			for i in r.first ..< len(r.steps) {
+				t := r.times[i]
+				if t < c.from || t > c.to do continue
+				both := &r.steps[i]
+				hand := anim.animator_bone(&both[c.role], anim.model_bone(rig.skel, anim.LIMB_END_BONES[c.limb]))
+				off := max(f32)
+				for b in 0 ..< len(rig.skel.bones) {
+					d := hand - anim.animator_bone(&both[.Victim if c.role == .Attacker else .Attacker], b)
+					off = min(off, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+				}
+				if off > apart do apart, at = off, t
+			}
+			fmt.printf("    %s.%s on him, %.2f - %.2f s: up to %.0f cm from the nearest bone (at %.2f s)", anim.ROLE_NAMES[c.role], anim.LIMB_NAMES[c.limb], c.from, c.to, apart * 100, at)
+			if apart > CONTACT_BAD {
+				fmt.print("  <-- APART")
+				append(problems, fmt.tprintf("%s.%s is %.0f cm from the man it holds", anim.ROLE_NAMES[c.role], anim.LIMB_NAMES[c.limb], apart * 100))
+			}
+			fmt.println()
+			continue
+		}
 		apart, miss: f32
 		at: f32
 		for i in r.first ..< len(r.steps) {
@@ -386,6 +409,45 @@ check_scene :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, ik: ^anim.Lim
 		}
 		fmt.println()
 	}
+}
+
+// A man picked up: from every way the chain he lies in can leave him, then carried about and laid
+// down by every scene that begins that way. Nobody may jump anywhere.
+check_carry :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, problems: ^[dynamic]string) {
+	s := &set.scenes[si]
+	if s.carried != .After do return
+	downs := make([dynamic]string, context.temp_allocator)
+	for &d in set.scenes do if d.carried == .Before do append(&downs, d.name)
+	if len(downs) == 0 do append(&downs, "")
+	from := s.roles[.Victim].before
+	states := len(set.chains[from[0]].states) if from[0] >= 0 && s.lies > 0 else 1
+	worst: f32
+	where_: string
+	runs := 0
+	for down in downs do for st in 0 ..< states do for seed in u64(1) ..= 4 {
+		cues := []anim.Scene_Cue{{8, "walk"}, {10, "run"}, {12, "halt"}, {13, "turn_left"}, {17, "turn_right"}, {21, down}}
+		r: anim.Scene_Run
+		defer anim.scene_run_destroy(&r)
+		victim_from := [2]int{from[0], st} if from[0] >= 0 && s.lies > 0 else {-1, -1}
+		anim.scene_record(&r, set, si, rig, seed = seed, cues = cues[:len(cues) - (0 if down != "" else 1)], victim_from = victim_from)
+		runs += 1
+		for i in r.first ..< len(r.steps) do for role in anim.Role {
+			d := anim.animator_hips(&r.steps[i][role]) - 2 * anim.animator_hips(&r.steps[i - 1][role]) + anim.animator_hips(&r.steps[i - 2][role])
+			if pop := math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z); pop > worst {
+				worst = pop
+				a := &r.steps[i][role]
+				where_ = fmt.tprintf("%s, %.2f s into the run, seed %d%s, %s.%s", anim.ROLE_NAMES[role], f32(i) * anim.RUN_DT, seed,
+					fmt.tprintf(", from %s.%s", set.chains[victim_from[0]].name, set.chains[victim_from[0]].states[st].name) if victim_from[0] >= 0 else "",
+					set.chains[a.player.chain].name, set.chains[a.player.chain].states[a.player.state].name)
+			}
+		}
+	}
+	fmt.printf("  picked up, carried and laid down %d times: worst pop %.1f cm (%s)", runs, worst * 100, where_)
+	if worst >= anim.POP_BAD {
+		fmt.print("  <-- POP")
+		append(problems, fmt.tprintf("carrying pops %.1f cm (%s)", worst * 100, where_))
+	}
+	fmt.println()
 }
 
 spot_distance :: proc(rig: ^anim.Rig, s: ^anim.Scene) -> f32 {
@@ -549,7 +611,10 @@ main :: proc() {
 		}
 
 		check_branches(&rig, set, clips[:], ci, branches, &problems)
-		for s, si in set.scenes do if s.chain == ci do check_scene(&rig, set, si, &ik, &problems)
+		for s, si in set.scenes do if s.chain == ci {
+			check_scene(&rig, set, si, &ik, &problems)
+			check_carry(&rig, set, si, &problems)
+		}
 
 		// Feet locked on their plants by IK, as the sandbox plays them.
 		lr := anim.run_lock_report(&r, &rig, &ik)
