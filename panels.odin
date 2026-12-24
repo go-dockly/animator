@@ -142,11 +142,17 @@ panel_library :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 			if select_button(ctx, c.name, s.mode == .Chain && s.chain == i) do select_chain(s, i)
 		}
 	}
-	if s.chains != nil && len(s.chains.scenes) > 0 && .ACTIVE in mu.header(ctx, fmt.tprintf("Scenes (%d)", len(s.chains.scenes)), {.EXPANDED}) {
+	if s.chains != nil && len(s.chains.scenes) > 0 && .ACTIVE in mu.header(ctx, fmt.tprintf("Scenes (%d)", len(s.chains.scenes) + len(s.chains.hauls)), {.EXPANDED}) {
 		mu.layout_row(ctx, {-1})
 		for c, i in s.chains.scenes {
 			mu.push_id(ctx, uintptr(i))
 			if select_button(ctx, c.name, s.mode == .Scene && s.scene == i) do select_scene(s, i)
+			mu.pop_id(ctx)
+		}
+		for h, k in s.chains.hauls {
+			i := len(s.chains.scenes) + k
+			mu.push_id(ctx, uintptr(i))
+			if select_button(ctx, h.name, s.mode == .Scene && s.scene == i) do select_scene(s, i)
 			mu.pop_id(ctx)
 		}
 	}
@@ -800,6 +806,14 @@ chain_state_name :: proc(s: ^Sandbox, a: ^anim.Animator) -> string {
 @(private = "file")
 panel_scene :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	if .ACTIVE not_in mu.header(ctx, "Scene", {.EXPANDED}) do return
+	if s.scene >= len(s.chains.scenes) {
+		w := &s.chains.hauls[s.scene - len(s.chains.scenes)]
+		mu.layout_row(ctx, {UI_KEY_W, -1})
+		value_row(ctx, "name", w.name)
+		value_row(ctx, "by", anim.HAUL_BY_NAMES[w.by])
+		value_row(ctx, "body", "limp from here on")
+		return
+	}
 	scene := &s.chains.scenes[s.scene]
 	mu.layout_row(ctx, {UI_KEY_W, -1})
 	value_row(ctx, "name", scene.name)
@@ -948,32 +962,34 @@ panel_timeline :: proc(ctx: ^mu.Context, s: ^Sandbox) {
 	} else if s.mode == .Scene {
 		// One lane each: what the attacker does above, the victim below; the events.
 		run := &s.scene_run
-		scene := &s.chains.scenes[s.scene]
+		haul := s.scene >= len(s.chains.scenes)
+		scene := &s.chains.scenes[0 if haul else s.scene]
 		lane := (r.h - 12) / 2
 		for role, l in anim.Role {
 			first := 0
 			for i in 1 ..= len(run.steps) {
 				if i < len(run.steps) {
 					p, q := &run.steps[i][role].player, &run.steps[first][role].player
-					if p.chain == q.chain && p.state == q.state do continue
+					limp := run.steps[i][role].limp.on == run.steps[first][role].limp.on
+					if p.chain == q.chain && p.state == q.state && limp do continue
 				}
 				a := &run.steps[first][role]
 				x0, x1 := x_of(r, f32(first) * anim.RUN_DT, total), x_of(r, f32(i) * anim.RUN_DT, total)
 				box := mu.Rect{x0, r.y + i32(l) * lane, max(x1 - x0 - 1, 1), lane - 1}
-				in_scene := a.player.chain == scene.chain
+				in_scene := a.limp.on || a.player.chain == (s.chains.hauls[s.scene - len(s.chains.scenes)].chain if haul else scene.chain)
 				mu.draw_rect(ctx, box, STATE_COLORS[l] if in_scene else mu.Color{52, 55, 64, 255})
 				mu.push_clip_rect(ctx, box)
-				mu.draw_text(ctx, font, chain_state_name(s, a), {x0 + 5, box.y + 1}, {235, 236, 240, 255})
+				mu.draw_text(ctx, font, "limp" if a.limp.on else chain_state_name(s, a), {x0 + 5, box.y + 1}, {235, 236, 240, 255})
 				mu.pop_clip_rect(ctx)
 				first = i
 			}
 		}
 		start := f32(run.first) * anim.RUN_DT
-		for e in scene.events {
+		if !haul do for e in scene.events {
 			x := x_of(r, start + e.time, total)
 			mu.draw_rect(ctx, {x, r.y, 2, r.h - 12}, COL_BAD)
 		}
-		for c in scene.contacts {
+		if !haul do for c in scene.contacts {
 			x0, x1 := x_of(r, start + c.from, total), x_of(r, start + c.to, total)
 			mu.draw_rect(ctx, {x0, r.y + r.h - 9, max(x1 - x0, 2), 4}, {235, 205, 110, 255})
 		}

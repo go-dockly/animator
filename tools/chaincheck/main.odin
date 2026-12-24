@@ -450,6 +450,98 @@ check_carry :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, si: int, problems: ^[d
 	fmt.println()
 }
 
+// A body moved by one man, from every way "death" leaves it: it must stay whole, hold on to him,
+// come along, and lie still on the ground in the end.
+HAUL_LENGTH :: f32(0.03) // metres a bone may give
+HAUL_FAST   :: f32(9)    // metres a second a joint may go
+HAUL_THROUGH :: f32(0.03) // metres a joint may be in the ground
+HAUL_FOLDED :: f32(0.75) // head to knees when he lies there, of what it is on a man who stands straight
+
+check_haul :: proc(rig: ^anim.Rig, set: ^anim.Chain_Set, k: int) -> (failed: bool) {
+	w := &set.hauls[k]
+	death := anim.chain_find(set, "death")
+	if death < 0 do return
+	fmt.printfln("\n== haul %s, by the %s", w.name, anim.HAUL_BY_NAMES[w.by])
+	cues := []anim.Scene_Cue{{3, "walk"}, {5, "left"}, {7, "right"}, {9, "straight"}, {10, "drop"}}
+	if w.by == .Shoulder do cues = {{6.5, "walk"}, {8.5, "left"}, {10.5, "right"}, {12.5, "halt"}, {13.5, "drop"}}
+	limb := [?][2]anim.Limp_Point{{.Left_Shoulder, .Left_Elbow}, {.Left_Elbow, .Left_Wrist}, {.Right_Shoulder, .Right_Elbow}, {.Right_Elbow, .Right_Wrist},
+		{.Left_Hip, .Left_Knee}, {.Left_Knee, .Left_Ankle}, {.Right_Hip, .Right_Knee}, {.Right_Knee, .Right_Ankle}, {.Neck, .Head}, {.Hips, .Belly}}
+	gives, fast, through, off, near, moved, rest: f32 = 0, 0, 0, 0, max(f32), max(f32), 0
+	runs, restless := 0, 0
+	gives_at, fast_at, folded_at, high_at: string
+	high: f32
+	folded := max(f32)
+	for st, si in set.chains[death].states do for seed in u64(1) ..= 2 {
+		r: anim.Scene_Run
+		defer anim.scene_run_destroy(&r)
+		anim.haul_record(&r, set, k, rig, cues, {death, si}, seed)
+		runs += 1
+		start := r.steps[r.first][.Victim].limp.p[.Hips]
+		for i in r.first ..< len(r.steps) {
+			c, b := &r.steps[i][.Attacker], &r.steps[i][.Victim]
+			if !b.limp.on do continue
+			at := fmt.tprintf("%s, seed %d, %.2f s, %s", st.name, seed, r.times[i], set.chains[c.player.chain].states[c.player.state].name)
+			for pair in limb {
+				d := b.limp.p[pair[0]] - b.limp.p[pair[1]]
+				want := rig.limp.rest[pair[0]] - rig.limp.rest[pair[1]]
+				if g := abs(math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) - math.sqrt(want.x * want.x + want.y * want.y + want.z * want.z)); g > gives do gives, gives_at = g, fmt.tprintf("%v to %v, %s", pair[0], pair[1], at)
+			}
+			for p, point in b.limp.p {
+				if anim.LIMP_RADIUS[point] == 0 do continue
+				through = max(through, -p.y)
+				d := p - r.steps[i - 1][.Victim].limp.p[point]
+				if !r.steps[i - 1][.Victim].limp.on do continue
+				if v := math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) / anim.RUN_DT; !(v <= fast) do fast, fast_at = v, fmt.tprintf("%v, %s", point, at)
+			}
+			// In between: where he has him.
+			t := r.times[i]
+			if t < cues[0].time || t > cues[len(cues) - 1].time do continue
+			if w.by == .Shoulder {
+				d := b.limp.p[.Hips] - anim.animator_bone(c, anim.model_bone(rig.skel, "RightArm"))
+				off = max(off, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+			} else {
+				for hand in ([2]string{"LeftHand", "RightHand"}) {
+					h := anim.animator_bone(c, anim.model_bone(rig.skel, hand))
+					a, z := b.limp.p[.Left_Wrist] - h, b.limp.p[.Right_Wrist] - h
+					off = max(off, math.sqrt(min(a.x * a.x + a.y * a.y + a.z * a.z, z.x * z.x + z.y * z.y + z.z * z.z)))
+				}
+			}
+			d := anim.animator_hips(c) - b.limp.p[.Hips]
+			near = min(near, math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z))
+		}
+		last := &r.steps[len(r.steps) - 1][.Victim]
+		if !anim.limp_asleep(last) do restless += 1
+		for p, point in last.limp.p do if p.y > high do high, high_at = p.y, fmt.tprintf("%v, %s, seed %d", point, st.name, seed)
+		rest = max(rest, last.limp.p[.Hips].y)
+		straight := proc(p: [anim.Limp_Point][3]f32) -> f32 {
+			d := p[.Head] - (p[.Left_Knee] + p[.Right_Knee]) / 2
+			return math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z)
+		}
+		if f := straight(last.limp.p) / straight(rig.limp.rest); f < folded do folded, folded_at = f, fmt.tprintf("%s, seed %d", st.name, seed)
+		d := last.limp.p[.Hips] - start
+		moved = min(moved, math.sqrt(d.x * d.x + d.z * d.z))
+	}
+	bad :: proc(failed: ^bool, is_bad: bool, format: string, args: ..any) {
+		fmt.print("    ")
+		fmt.printf(format, ..args)
+		if is_bad {
+			fmt.print("  <-- FAIL")
+			failed^ = true
+		}
+		fmt.println()
+	}
+	fmt.printfln("  %d bodies", runs)
+	bad(&failed, gives > HAUL_LENGTH, "bones give up to %.1f cm (%s)", gives * 100, gives_at)
+	bad(&failed, !(fast <= HAUL_FAST), "joints go up to %.1f m/s (%s)", fast, fast_at)
+	bad(&failed, through > HAUL_THROUGH, "at most %.1f cm into the ground", max(through, 0) * 100)
+	bad(&failed, off > (0.32 if w.by == .Shoulder else 0.15), "%s at most %.0f cm away", "hips from the shoulder" if w.by == .Shoulder else "wrists from his hands", off * 100)
+	bad(&failed, moved < 1, "every body moved %.1f m or more", moved)
+	bad(&failed, restless > 0 || rest > 0.35, "%d still moving in the end, hips up to %.0f cm high", restless, rest * 100)
+	bad(&failed, high > 0.4, "nothing of him higher than %.0f cm then (%s)", high * 100, high_at)
+	bad(&failed, folded < HAUL_FOLDED, "lies stretched out to %.0f%% or more (%s)", folded * 100, folded_at)
+	return
+}
+
 spot_distance :: proc(rig: ^anim.Rig, s: ^anim.Scene) -> f32 {
 	a, _ := anim.scene_role_at(s, rig, .Attacker, 0)
 	v, _ := anim.scene_role_at(s, rig, .Victim, 0)
@@ -688,8 +780,12 @@ main :: proc() {
 		anim.run_options_destroy(&opts)
 		free_all(context.temp_allocator)
 	}
+	for k in 0 ..< len(set.hauls) {
+		if check_haul(&rig, set, k) do failed += 1
+		else do fmt.println("  ok")
+	}
 	if failed > 0 {
-		fmt.printfln("\n%d of %d chains failed", failed, len(set.chains))
+		fmt.printfln("\n%d of %d chains and hauls failed", failed, len(set.chains) + len(set.hauls))
 		os.exit(1)
 	}
 }

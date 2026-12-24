@@ -41,6 +41,8 @@ package anim
 //             travel  "feet" or "hands": a clip downloaded "in place" gets the way it goes
 //                    from what holds still on the ground, or on the ledge (clip_travel).
 //                    Applied first of all; a clip made from it needs one of its own.
+//             hands_down  metres his hands are brought down, the arms stretched and the back
+//                    bent for it (clip_reach_down): pulling at something lower.
 //             turn   degrees: turn the whole clip about the hips' start (clip_turn_by), for
 //                    a clip recorded facing another way than the clips around it.
 //                    Applied before the rest; positive turns towards +X (left), 180 faces it round.
@@ -191,6 +193,7 @@ Ladder_Hint :: struct {
 Chain_Set :: struct {
 	chains: []Chain,
 	scenes: []Scene,  // two characters in one recording (scene.odin)
+	hauls:  []Haul_Way, // moving a limp body (haul.odin)
 	flags:  []string, // every flag name used in the file
 	arena:  virtual.Arena,
 }
@@ -242,6 +245,7 @@ Json_Clip :: struct {
 	intensity:            Maybe(f32), // 0 .. 100, 50 as recorded
 	legs:                 string, // hips and legs from this clip
 	travel:               string, // "feet" or "hands"
+	hands_down:           f32,    // metres
 }
 
 @(private)
@@ -273,10 +277,17 @@ Json_Scene :: struct {
 }
 
 @(private)
+Json_Haul :: struct {
+	chain, by, spot, from: string,
+	touch, let_go:         f32,
+}
+
+@(private)
 Json_File :: struct {
 	clips:  map[string]Json_Clip,
 	chains: map[string]Json_Chain,
 	scenes: map[string]Json_Scene,
+	hauls:  map[string]Json_Haul,
 }
 
 // Load a chain file. Clip names are resolved against `clips` (the same slice you
@@ -573,6 +584,12 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 			} else if _, _, moved := clip_travel(&clips[i], by); !moved {
 				fail(&errors, "clips: %q: its %s never stand still, so there is no travel to work out", name, opt.travel)
 			}
+		}
+		if opt.hands_down != 0 {
+			if opt.hands_down < 0 || opt.hands_down > 0.6 do fail(&errors, "clips: %q: \"hands_down\" is 0 to 0.6 m, not %.2f", name, opt.hands_down)
+			down := make([]f32, clips[i].frame_count, context.temp_allocator)
+			for &d in down do d = opt.hands_down
+			clip_reach_down(&clips[i], down)
 		}
 		if opt.turn != 0 do clip_turn_by(&clips[i], math.to_radians(opt.turn))
 		if opt.legs != "" {
@@ -896,6 +913,41 @@ chain_load_file :: proc(path: string, clips_in: []Clip, grow: ^[dynamic]Clip, kn
 	for &c in set.chains {
 		for &s in c.states do for &t in s.next do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
 		for &t in c.interrupts do if t.to_state == -2 do t.to_state = set.chains[t.to_chain].start
+	}
+
+	// Ways to move a body.
+	haul_names := make([dynamic]string, context.temp_allocator)
+	for name in file.hauls do append(&haul_names, name)
+	slice.sort(haul_names[:])
+	set.hauls = make([]Haul_Way, len(haul_names))
+	for name, n in haul_names {
+		jh := file.hauls[name]
+		w := &set.hauls[n]
+		w^ = {name = strings.clone(name), chain = -1, touch = jh.touch, let_go = jh.let_go, heave = -1, leave = -1, spot = -1, before = -1}
+		found := false
+		for by_name, by in HAUL_BY_NAMES do if by_name == jh.by do w.by, found = by, true
+		if !found do fail(&errors, "hauls: %s: \"by\" must be wrists or shoulder, not %q", name, jh.by)
+		for c, i in chain_names do if c == jh.chain do w.chain = i
+		if w.chain < 0 {
+			fail(&errors, "hauls: %s: no chain %q", name, jh.chain)
+			continue
+		}
+		for st, i in set.chains[w.chain].states {
+			if st.name == "let_go" do w.leave = i
+			if st.name == "heave" do w.heave = i
+		}
+		if w.leave < 0 do fail(&errors, "hauls: %s: the chain %s has no state \"let_go\"", name, jh.chain)
+		if w.by == .Shoulder && w.heave < 0 do fail(&errors, "hauls: %s: the chain %s has no state \"heave\"", name, jh.chain)
+		if jh.spot != "" {
+			for sc, i in set.scenes do if sc.name == jh.spot do w.spot = i
+			if w.spot < 0 do fail(&errors, "hauls: %s: no scene %q to begin where its attacker does", name, jh.spot)
+		}
+		target, _, state := strings.partition(strings.trim_prefix(jh.from, "@"), ".")
+		for c, i in chain_names do if c == target {
+			w.before = {i, set.chains[i].start}
+			for st, k in set.chains[i].states do if st.name == state do w.before[1] = k
+		}
+		if w.before[0] < 0 do fail(&errors, "hauls: %s: \"from\" must be a chain he comes from, not %q", name, jh.from)
 	}
 
 	// The scenes' chains and what comes before them, now that everything has an index.

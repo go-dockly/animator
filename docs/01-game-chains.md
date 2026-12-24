@@ -139,13 +139,18 @@ Each step: a patch with tests, CI green, chaincheck passing, a short sandbox rec
    (`stand_pistol_hostage_take`, `_hold`, `_release` with `stand_unarmed_victim_hostage`), and dragging
    (`stand_unarmed_pull_heavy`, `_walk`, `_stop`). Not in Mixamo at all: cutting wire, tying up, binoculars,
    a yawn, the dog: `docs/05-missing-clips.md` is the list to film from.
-10. **The man in his arms.** Pick a body up, carry it, lay it down.
-   *Done:* scenes `lift_body` and `put_down`, chains `carry` and `carried`, `anim/carry.odin`. New for scenes:
-   `"reverse"` (one recording, both ways), `"lies"` (he stays as he fell until he is touched, the stage laid along his
-   body), `"to_ground"` (it was filmed on a bed; the carrier's back and arms reach the 20 cm lower), `"carried"`,
-   `"speed"`. chaincheck picks him up from every way `death` leaves him, walks, runs and turns with him and lays him
-   down. Not there yet: walls (he sticks out a metre to each side), what happens when the carrier is shot, and a body
-   that is really limp: his arm lies round the carrier's neck, as it was acted. Next: the hostage, whose clips are here.
+10. **Men who can't walk.** The wounded carried, the dead moved out of sight.
+   *Done, the wounded:* scenes `lift_wounded` and `lay_wounded_down`, chains `wounded`, `carry` and `carried`, `anim/carry.odin`.
+   The recording has him put an arm round the other's neck, so it is for a comrade who is brought to where he can be
+   bandaged. New for scenes: `"reverse"` (one recording, both ways), `"lies"` (he stays as he lay until he is
+   touched, the stage laid along his body), `"to_ground"` (it was filmed on a bed; the carrier's back and arms reach the
+   20 cm lower), `"carried"`, `"speed"`.
+   *Done, the dead:* as in the real game the strong one has a body over his shoulder and the others drag it. No clip for
+   the body: `anim/limp.odin` makes it limp from any pose, `anim/haul.odin` holds it by the wrists or lays it over the
+   shoulder, chains `drag` and `shoulder`. chaincheck moves twelve bodies each way: bones keep their length, nothing goes
+   into the ground, each lies there stretched out and still in the end.
+   Not there yet: bodies run into the ground and the man who carries them, not into walls or each other; first aid
+   itself (`kneel_unarmed_bandage` is to be filmed). Next: the hostage, whose clips are here.
 
 ## How to work in this repo
 

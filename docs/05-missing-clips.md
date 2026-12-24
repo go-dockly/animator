@@ -73,7 +73,7 @@ A mat.
 | [ ] | `stand_unarmed_grenade_pull_pin` | 1 | 1 | pulls the pin and holds it ready; the throw we have |
 | [ ] | `stand_unarmed_throw_smoke` | 1 | 1.5 | underarm, rolls it along the ground |
 | [ ] | `stand_unarmed_stash_uniform` | 1 | 4 | bundles clothes up, pushes them behind something |
-| [ ] | `kneel_unarmed_bandage` | ∞ | 4 | on one knee, winds a bandage round somebody's arm |
+| [ ] | `kneel_unarmed_bandage` | ∞ | 4 | on one knee, winds a bandage round somebody's arm. For the comrade who was carried out; also the wounded one, sitting against a wall (`sit_unarmed_bandaged`) |
 
 ## 4. Binoculars, a map, a newspaper, a cup
 
@@ -107,10 +107,14 @@ A mat.
 | [ ] | `stand_knife_block` | 1 | 1 | forearm up against a blow from above |
 | [ ] | `prone_knife_stab` | 1 | 1.5 | from the ground at somebody's ankle |
 
-## 6. A door, a window, a ladder, a chair, a bike
+## 6. A heavy sack, a door, a window, a ladder, a chair, a bike
 
 | | clip | plays | seconds | what to do |
 |---|---|---|---|---|
+| [ ] | `stand_unarmed_shoulder_lift` | 1 | 3 | gets a sack of 20 kg or more off the ground and over the right shoulder in one go. The body needs no actor; now he picks it up like a child first |
+| [ ] | `stand_unarmed_shoulder_walk` | ∞ | 1.1 | walks under it, right arm round it, bent a little to the left. Go 3 m |
+| [ ] | `stand_unarmed_shoulder_drop` | 1 | 2 | lets it slide down in front of him |
+| [ ] | `stand_unarmed_drag_take` | 1 | 1.5 | bends down, takes hold of two handles on the ground with both hands, leans back into it |
 | [ ] | ★ `stand_unarmed_window_in` | 1 | 3 | hands on a sill at waist height, one leg after the other over it, lands low |
 | [ ] | `stand_unarmed_door_close` | 1 | 2 | pulls it shut behind him without a sound |
 | [ ] | `crouch_unarmed_squeeze` | 1 | 3 | on hands and knees through a hole, shoulders in. Go 1.5 m |
@@ -128,8 +132,6 @@ start and the end. The names get `_attacker` and `_victim`.
 |---|---|---|---|
 | [ ] | ★ `tie_up` | 5 | the victim kneels, hands on his back; the other ties them and gives a pull. `kneel_unarmed_tie_up`, `kneel_unarmed_tied_idle` |
 | [ ] | ★ `kneel_unarmed_tied_idle` | ∞ 6 | straight on from it: sits there bound, tugs at the cord, looks up. One person |
-| [ ] | `shoulder_lift` | 5 | a limp man off the ground and over the shoulder. Then ten steps with him, turn, and down again: that is four clips. In our arms he still holds on to the carrier's neck, as the recording had it |
-| [ ] | `drag` | ∞ 2 | under the arms, backwards, heels trailing. Go 2 m. The one who pulls we have (`stand_unarmed_pull_heavy_walk`), the one who is pulled we don't |
 | [ ] | `strangle` | 5 | cord over the head from behind, down to the floor together, slowly |
 | [ ] | `crouch_unarmed_kill_knife` | 3 | from the crouch at somebody sitting with his back to you, hand over his mouth |
 | [ ] | `kneel_unarmed_gag` | 3 | cloth over the mouth of the one who is tied |
@@ -173,7 +175,8 @@ Open in the shot list, but there in the chains already or to be made from what w
 | `climb_unarmed_wall_sideways` | `climb_unarmed_wall_right` and its mirror |
 | everything `smg` and `shotgun` | held and fired like the rifle. A pump-action reload would be worth filming |
 | `crouch_*_bash`, `*_holster`, `*_draw` | the standing one from the hips up on crouched legs (`"legs"`), draws backwards |
-| `stand_unarmed_carry_body_pickup` | `lift_body`, the laying down backwards |
+| a dead man, however he is moved | he is limp (`anim/limp.odin`): dragged by the wrists or over a shoulder |
+| `stand_unarmed_carry_body_pickup` | `lift_wounded`, the laying down backwards |
 | `stand_unarmed_to_swim` | the way out of the water backwards, once we have it |
 
 ## When a clip is done

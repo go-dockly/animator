@@ -31,6 +31,7 @@ Rig :: struct {
 	to_world: quaternion128, // model space -> character space (Y up, facing +Z)
 	scale:    f32,          // metres per model unit
 	ik:       Limb_IK,      // made on first use (animator_hold); the model's limbs for IK
+	limp:     Limp_Body,    // made on first use (limp_start)
 }
 
 // Retarget every clip onto the model. Load chains (chain_load) before this: its clip
@@ -66,6 +67,7 @@ rig_destroy :: proc(rig: ^Rig, allocator := context.allocator) {
 	for &rt in rig.rts do retarget_destroy(&rt, allocator)
 	delete(rig.rts, allocator)
 	limb_ik_destroy(&rig.ik)
+	delete(rig.limp.turns)
 	rig^ = {}
 }
 
@@ -101,6 +103,7 @@ Animator :: struct {
 	ground_user: rawptr,
 	ground_state: Ground_State, // eases the ground's changes over time
 	last_dt:     f32,
+	limp:        Limp, // he no longer plays but hangs and falls (limp.odin); animator_update leaves him be
 }
 
 // A hand or foot held on a point in the world (a rung, a ledge, a step): weight 0 lets
@@ -172,6 +175,7 @@ animator_update :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 @(private)
 animator_step :: proc(a: ^Animator, dt: f32) -> (moved: [3]f32) {
 	a.last_dt = dt
+	if a.limp.on do return
 	local: [3]f32
 	turn: f32
 	if a.in_chain {
@@ -202,6 +206,10 @@ animator_pose :: proc(a: ^Animator) -> []Transform {
 		rt := a.rig.rts[a.clip]
 		sample_pose(rt, frame_at(rt, a.time, a.loop), ik.pose)
 	}
+	if a.limp.on {
+		limp_pose(a, ik.pose)
+		return ik.pose
+	}
 	// Ground first, so held hands and feet still go where they're held.
 	if a.ground != nil {
 		limb_ground(ik, a.rig, a.ground, a.ground_user, a.position, yaw_rotation(a.yaw), &a.ground_state, a.last_dt)
@@ -227,6 +235,7 @@ animator_place :: proc(a: ^Animator) -> matrix[4, 4]f32 {
 
 // The hips in world metres (for cameras, picking, line of sight).
 animator_hips :: proc(a: ^Animator) -> [3]f32 {
+	if a.limp.on do return a.limp.p[.Hips]
 	local: [3]f32
 	if a.in_chain {
 		local = pose_bone(&a.player, a.rig.rts, a.rig.rts[0].hips)

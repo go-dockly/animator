@@ -1,19 +1,20 @@
 package anim
 
-// One character carried by another: a man over his arms.
+// One character carried by another in his arms: a wounded man brought to safety. He holds on, an
+// arm round the other's neck. The dead don't: they are hauled, limp (haul.odin).
 //
 // The body hangs on the carrier's hands, not on his root: it lies over the middle of the two
 // and turns with the line between them, so it goes along with every step and turn of whatever
 // he plays (the chain "carry"). The carried one plays a chain of his own meanwhile ("carried").
 //
-//   scene "lift_body"  ->  carry_start  ->  carry_update every frame  ->  scene "put_down"
+//   scene "lift_wounded"  ->  carry_start  ->  carry_update every frame  ->  scene "lay_wounded_down"
 //
 //   carry: anim.Carry
-//   if !anim.scene_update(&play, dt) do anim.carry_start(&carry, &commando, &guard) // he has him
+//   if !anim.scene_update(&play, dt) do anim.carry_start(&carry, &commando, &comrade) // he has him
 //   // every frame, instead of animator_update for these two:
 //   anim.carry_update(&carry, dt)
 //   // and to lay him down, instead of carry_update from then on:
-//   anim.scene_start(&play, chains, put_down, &commando, &guard)
+//   anim.scene_start(&play, chains, lay_wounded_down, &commando, &comrade)
 //
 // Nothing here looks at walls: the body sticks out about a metre to each side.
 

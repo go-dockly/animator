@@ -318,22 +318,41 @@ attacker onto his spot; `scene_update` keeps them to each other as the actors we
 IK, until each goes on to his next chain. See `anim/scene.odin`, and `docs/03-two-person-mocap.md` for filming your
 own. In the sandbox: `-scene=pipe_takedown`.
 
-**A man over his arms.** The scene `lift_body` picks a man up wherever and however he fell, `put_down` lays him down;
-in between he hangs on the carrier's hands, whatever the chain `carry` has him do (`anim/carry.odin`):
+**Moving a dead man.** He doesn't play a clip: he goes limp in whatever pose he died in (`anim/limp.odin`, a
+small ragdoll, about 40 microseconds a frame while he moves, nothing once he lies still). Who moves him decides how
+(`"hauls"` in `chains.json`, `anim/haul.odin`): `shoulder_body` throws him over the shoulder, for the strong one;
+`drag_body` drags him by the wrists, for everybody else.
 
 ```odin
-if lifting && !anim.scene_update(&play, dt) {      // the scene lift_body is over: he has him
+h: anim.Haul
+at, yaw := anim.haul_spot(chains, way, &commando, &guard)  // where to walk to first
+anim.haul_start(&h, chains, way, &commando, &guard)
+if !anim.haul_update(&h, dt) { ... }                       // every frame, instead of animator_update for the two;
+                                                           // false once he lies still again
+anim.chain_fire(&commando.player, "walk")                  // "halt", "drop"; turn commando.yaw to steer
+```
+
+If the carrier is shot, or anything else takes him out of his chain, the body falls. On its own a limp body is
+`limp_start` and `limp_update`: for a shot man on a slope, or one who falls off a roof. In the sandbox:
+`-scene=shoulder_body`, `-scene=drag_body`, with `-victim=death.back` for another way to have died and
+`-fire=walk@7,left@9,straight@11,drop@13` to script it.
+
+**Carrying a wounded comrade.** The scene `lift_wounded` picks up a man who lies there hurt (the chain `wounded`),
+`lay_wounded_down` sets him down where somebody can see to him; in between he lies in the other's arms, one arm round his
+neck, whatever the chain `carry` has them do (`anim/carry.odin`):
+
+```odin
+if lifting && !anim.scene_update(&play, dt) {      // the scene lift_wounded is over: he has him
     lifting = false
-    anim.carry_start(&carry, &commando, &guard)
+    anim.carry_start(&carry, &commando, &comrade)
 }
 if carrying do anim.carry_update(&carry, dt)       // instead of animator_update for the two
 // fire "walk", "run", "halt", "turn_left", "turn_right" at the commando; to lay him down:
-anim.scene_start(&play, chains, put_down, &commando, &guard) // and no carry_update from here on
+anim.scene_start(&play, chains, lay_wounded_down, &commando, &comrade) // and no carry_update from here on
 ```
 
-Lift him once he lies still, and when the commando is near `scene_spot`. Both scenes are one recording, played
-backwards to lift (`"reverse"`). In the sandbox `-scene=lift_body` walks, runs and turns with him and lays him down;
-`-fire=walk@8,put_down@12` scripts it, `-victim=death.back` has him fall on his face first.
+Both scenes are one recording, played backwards to lift (`"reverse"`). In the sandbox `-scene=lift_wounded` walks, runs
+and turns with him and lays him down; `-fire=walk@8,lay_wounded_down@12` scripts it.
 
 More on the file:
 
@@ -342,6 +361,7 @@ More on the file:
   a joint that never leaves the rest pose while the rest of him moves.
 - `"travel": "feet"` on a clip downloaded in place gives it back the way it goes, worked out from the feet that
   stand; `"hands"` from the hands on a ledge. See `docs/04-in-place-clips.md`.
+- `"hands_down": 0.35` brings a clip's hands down by so many metres, the arms stretched and the back bent for it.
 - Leave a gait on `"loop": true` when the state only lasts one round of it (`"on": "end"` fires at the end of a cycle
   too): a clip that has ended stands still during the crossfade, one that loops keeps walking (`hit_run`, `stumble`).
 - `"at": "cycle_end"` latches the flag and switches at the end of the current
@@ -489,7 +509,9 @@ the exact fit.
 | `anim/clip.odin` | `.anim` loading and saving |
 | `anim/bones.odin` | other skeletons' bone names → Mixamo's, left ↔ right names |
 | `anim/tune.odin` | overdrive, arm space / height, intensity, height, elbows, trim, mirror: a tuned copy of a clip |
-| `anim/carry.odin` | a body in someone's arms, hung on the hands |
+| `anim/limp.odin` | a limp body: a small ragdoll that takes over from any pose |
+| `anim/haul.odin` | a dead man dragged by the wrists or thrown over a shoulder |
+| `anim/carry.odin` | a wounded man in someone's arms, hung on the hands |
 | `anim/travel.odin` | travel for clips downloaded in place, from the feet or the hands |
 | `anim/ik.odin` | two-bone IK (thigh-shin-foot, upper arm-forearm-hand) on world poses |
 | `anim/limbs.odin` | the model's hands and feet on targets: pose sampling, limb IK |

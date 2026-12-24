@@ -25,8 +25,10 @@
 // all the ways in eight seconds, facing where he faces.
 // -fire=heard_noise@12,all_clear@30 scripts the game's events, in seconds; the panels'
 // Events section does the same with buttons. After a scene that leaves a man in the other's
-// arms it takes the flags of the chain "carry" and "put_down" (-scene=lift_body
-// -fire=walk@8,put_down@12); -victim=death.back has him fall another way first.
+// arms it takes the flags of the chain "carry" and "lay_wounded_down" (-scene=lift_wounded
+// -fire=walk@8,lay_wounded_down@12). -scene=drag_body and shoulder_body are the ways to move a dead
+// man ("hauls"), their times counted from the moment he bends down; -victim=death.back has him
+// fall another way.
 package main
 
 import "core:fmt"
@@ -309,6 +311,7 @@ main :: proc() {
 			}
 		}
 		if i := anim.scene_find(s.chains, args.scene); i >= 0 do select_scene(&s, i)
+		else if k := anim.haul_find(s.chains, args.scene); k >= 0 do select_scene(&s, len(s.chains.scenes) + k)
 		else do fmt.eprintfln("no scene %s", args.scene)
 	}
 	if args.chain != "" && s.chains != nil {
@@ -499,6 +502,13 @@ select_scene :: proc(s: ^Sandbox, i: int) {
 	tune_reset(s)
 	s.mode, s.scene, s.t, s.held_end = .Scene, i, 0, 0
 	s.playing = true
+	if i >= len(s.chains.scenes) {
+		haul := i - len(s.chains.scenes)
+		from := s.victim_from
+		if from[0] < 0 do from = {anim.chain_find(s.chains, "death"), -1}
+		anim.haul_record(&s.scene_run, s.chains, haul, &s.rig, s.cues[:] if len(s.cues) > 0 else HAUL_CUES[s.chains.hauls[haul].by], from, max(s.opts.seed, 1))
+		return
+	}
 	cues := s.cues[:]
 	if len(cues) == 0 && s.chains.scenes[i].carried == .After do cues = CARRY_CUES
 	anim.scene_record(&s.scene_run, s.chains, i, &s.rig, cues = cues, victim_from = s.victim_from)
@@ -506,7 +516,13 @@ select_scene :: proc(s: ^Sandbox, i: int) {
 
 // What he does with the man on his arms unless told otherwise.
 @(rodata)
-CARRY_CUES := []anim.Scene_Cue{{7.5, "walk"}, {10.5, "run"}, {12.5, "halt"}, {13.5, "turn_left"}, {17, "put_down"}}
+CARRY_CUES := []anim.Scene_Cue{{7.5, "walk"}, {10.5, "run"}, {12.5, "halt"}, {13.5, "turn_left"}, {17, "lay_wounded_down"}}
+
+@(rodata)
+HAUL_CUES := [anim.Haul_By][]anim.Scene_Cue {
+	.Wrists   = {{2.5, "walk"}, {6, "left"}, {9.5, "straight"}, {12, "drop"}},
+	.Shoulder = {{7, "walk"}, {9, "left"}, {11, "straight"}, {12, "halt"}, {13.5, "drop"}},
+}
 
 // The two characters at the timeline's time.
 scene_step :: proc(s: ^Sandbox) -> ^[anim.Role]anim.Animator {
@@ -600,7 +616,7 @@ select_next :: proc(s: ^Sandbox, d: int) {
 		n := len(s.chains.chains)
 		select_chain(s, (s.chain + d + n) % n)
 	case .Scene:
-		n := len(s.chains.scenes)
+		n := len(s.chains.scenes) + len(s.chains.hauls)
 		select_scene(s, (s.scene + d + n) % n)
 	case .Clip:
 		n := len(s.clips)

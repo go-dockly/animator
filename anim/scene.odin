@@ -470,6 +470,7 @@ LIMB_END_BONES := [Limb]string{.Left_Hand = "LeftHand", .Right_Hand = "RightHand
 // A bone in world metres, as animated (without holds and ground).
 animator_bone :: proc(a: ^Animator, bone: int) -> [3]f32 {
 	if bone < 0 do return a.position
+	if a.limp.on do return limp_bone(a, bone)
 	local: [3]f32
 	if a.in_chain {
 		local = pose_bone(&a.player, a.rig.rts, bone)
@@ -582,7 +583,7 @@ scene_record :: proc(r: ^Scene_Run, set: ^Chain_Set, scene: int, rig: ^Rig, off:
 	if s.lies > 0 && lead > 0 {
 		falls := victim^
 		for n in 0 ..< 10 * SCENE_LEAD {
-			if animator_finished(&falls) do break
+			if animator_finished(&falls) || falls.in_chain && chain_current(&falls.player).loop do break
 			animator_update(&falls, RUN_DT)
 			lead = max(lead, n + SCENE_LEAD / 5)
 		}
